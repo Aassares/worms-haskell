@@ -9,6 +9,7 @@ Módulo que define funções auxiliares que serão úteis na resolução do trab
 module Tarefa0_2025 where
     
 import Labs2025
+import GHC.Generics (M1(M1))
 
 -- | Retorna a quantidade de munições disponíveis de uma minhoca para uma dada arma.
 encontraQuantidadeArmaMinhoca :: TipoArma -> Minhoca -> Int
@@ -62,16 +63,20 @@ ePosicaoMapaLivre (m, n) matriz
 -- __NB:__ Uma posição está livre se o mapa estiver livre e se não estiver já uma minhoca ou um barril nessa posição.
 
 --ePosicaoEstadoLivre :: Posicao -> Estado -> Bool
-ePosicaoEstadoLivre :: (Int, Int) -> Estado -> Bool
-ePosicaoEstadoLivre (m, n) e = ePosicaoMapaLivre (m, n) matriz 
- where 
-    matriz = mapaEstado e
+--ePosicaoEstadoLivre :: Posicao -> Estado -> Bool
+--ePosicaoEstadoLivre (m, n) e = ePosicaoMapaLivre (m, n) matriz 
+ --where 
+   -- matriz = mapaEstado e
 
 
---ePosicaoEstadoLivre (m, n) e = 
 -- | Verifica se numa lista de objetos já existe um disparo feito para uma dada arma por uma dada minhoca.
 minhocaTemDisparo :: TipoArma -> NumMinhoca -> [Objeto] -> Bool
-minhocaTemDisparo = undefined
+minhocaTemDisparo _ _ [] = False
+minhocaTemDisparo arma n (Disparo _ _ t _ d:objs)                                     --Fazemos uma recursiva onde os elementos são do tipo objeto, mas nós só queremos disparo, por isso só vamos procurar disparo. Mas o disparo tem 5 merdas diferentes, então 
+    | t == arma && d == n = True                                                      --cada elemento é do tipo disparo mais as 5 cenas do disparo, mas neste caso só nos interessa o tipo da arma do disparo e o utilizador que disparou 
+    | otherwise = False                                                               --Nestas 3 linhas é basicamente se o 1º elemento for Disparo, se for, testa o tipoDisparo e o donoDisparo e vê se são iguais, senão dá False
+minhocaTemDisparo arma n (x:xs) = minhocaTemDisparo arma n xs                         --Esta linha é uma recursiva que caso o elemento da lista não for Disparo, ele caga e passa a testar o próximo 
+
 
 -- | Destrói uma dada posição no mapa (tipicamente como consequência de uma explosão).
 --
