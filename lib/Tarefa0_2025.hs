@@ -82,13 +82,15 @@ minhocaTemDisparo arma n (x:xs) = minhocaTemDisparo arma n xs                   
 --
 -- __NB__: Só terrenos @Terra@ pode ser destruídos.
 destroiPosicao :: Posicao -> Mapa -> Mapa
-destroiPosicao = undefined
+destroiPosicao (m, n) matriz
+    | encontraPosicaoMatriz (m, n) matriz == Just Terra = atualizaPosicaoMatriz (m, n) Ar matriz               -- Primeiro, atraves da função encontraPosicaoMatriz verificamos se na posição que escolhemos está Terra, se sim, substituimos a Terra por Ar 
+    | otherwise = matriz                                                                                       -- Senão, deixamos estar o mesmo mapa, nada se altera
 
 -- Adiciona um novo objeto a um estado.
 --
 -- __NB__: A posição onde é inserido não é relevante.
 adicionaObjeto :: Objeto -> Estado -> Estado
-adicionaObjeto = undefined
+adicionaObjeto obj (Estado mapa objs mins) = Estado mapa (obj:objs) mins 
 
 
 
