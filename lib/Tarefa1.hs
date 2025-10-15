@@ -10,5 +10,5 @@ import Labs2025
 
 -- | Função principal da Tarefa 1. Recebe um estado e retorna se este é válido ou não.
 validaEstado :: Estado -> Bool
-validaEstado  = undefined
+validaEstado e = undefined
 
