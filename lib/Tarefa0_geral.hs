@@ -113,10 +113,11 @@ atualizaIndiceLista n t (x:xs) = x : atualizaIndiceLista (n-1) t xs
 --
 -- __NB:__ Retorna @Nothing@ se a posição não existir.
 encontraPosicaoMatriz :: Posicao -> Matriz a -> Maybe a
-encontraPosicaoMatriz (l, c) matriz =
-    case encontraIndiceLista l matriz of 
-        Nothing -> Nothing 
-        Just linha -> encontraIndiceLista c linha
+encontraPosicaoMatriz (m, n) matriz 
+    | ePosicaoMatrizValida (m, n) matriz =
+        let l = matriz !! m
+        in Just (l !! n)
+    | otherwise = Nothing
 
 
 -- | Modifica um elemento numa dada posição de uma matriz.

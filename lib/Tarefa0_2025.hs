@@ -22,11 +22,11 @@ encontraQuantidadeArmaMinhoca Dinamite minhoca = dinamiteMinhoca minhoca
 
 -- | Atualia a quantidade de munições disponíveis de uma minhoca para uma dada arma.
 atualizaQuantidadeArmaMinhoca :: TipoArma -> Minhoca -> Int -> Minhoca
-atualizaQuantidadeArmaMinhoca Jetpack minhoca n = minhoca {jetpackMinhoca = n}
-atualizaQuantidadeArmaMinhoca Escavadora minhoca n = minhoca {escavadoraMinhoca = n} 
-atualizaQuantidadeArmaMinhoca Bazuca minhoca n = minhoca {bazucaMinhoca = n} 
-atualizaQuantidadeArmaMinhoca Mina minhoca n = minhoca {minaMinhoca = n}
-atualizaQuantidadeArmaMinhoca Dinamite minhoca n = minhoca {dinamiteMinhoca = n} 
+atualizaQuantidadeArmaMinhoca Jetpack minhoca n = minhoca {jetpackMinhoca = jetpackMinhoca minhoca + n}
+atualizaQuantidadeArmaMinhoca Escavadora minhoca n = minhoca {escavadoraMinhoca = escavadoraMinhoca minhoca + n} 
+atualizaQuantidadeArmaMinhoca Bazuca minhoca n = minhoca {bazucaMinhoca = bazucaMinhoca minhoca + n} 
+atualizaQuantidadeArmaMinhoca Mina minhoca n = minhoca {minaMinhoca = minaMinhoca minhoca + n}
+atualizaQuantidadeArmaMinhoca Dinamite minhoca n = minhoca {dinamiteMinhoca = dinamiteMinhoca minhoca + n} 
 
 -- | Verifica se um tipo de terreno é destrutível, i.e., pode ser destruído por explosões.
 --
@@ -51,14 +51,24 @@ eTerrenoOpaco Pedra = True
 --
 -- __NB:__ Uma posição está livre se não contiver um terreno opaco.
 ePosicaoMapaLivre :: Posicao -> Mapa -> Bool
-ePosicaoMapaLivre = undefined
+ePosicaoMapaLivre (m, n) matriz
+    | ePosicaoMatrizValida (m, n) matriz = 
+        let Just t = encontraPosicaoMatriz (m, n) matriz  
+        in not (eTerrenoOpaco t)
+    | otherwise = False 
 
 -- | Verifica se uma posição do estado está livre, i.e., pode ser ocupada por um objeto ou minhoca.
 --
 -- __NB:__ Uma posição está livre se o mapa estiver livre e se não estiver já uma minhoca ou um barril nessa posição.
-ePosicaoEstadoLivre :: Posicao -> Estado -> Bool
-ePosicaoEstadoLivre = undefined
 
+--ePosicaoEstadoLivre :: Posicao -> Estado -> Bool
+ePosicaoEstadoLivre :: (Int, Int) -> Estado -> Bool
+ePosicaoEstadoLivre (m, n) e = ePosicaoMapaLivre (m, n) matriz 
+ where 
+    matriz = mapaEstado e
+
+
+--ePosicaoEstadoLivre (m, n) e = 
 -- | Verifica se numa lista de objetos já existe um disparo feito para uma dada arma por uma dada minhoca.
 minhocaTemDisparo :: TipoArma -> NumMinhoca -> [Objeto] -> Bool
 minhocaTemDisparo = undefined
