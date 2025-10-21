@@ -7,7 +7,7 @@ Módulo que define funções auxiliares que serão úteis na resolução do trab
 
 -- | Este módulo define funções auxiliares para manipulação de estados, mapas, minhocas e objetos.
 module Tarefa0_2025 where
-    
+
 import Labs2025
 
 -- | Retorna a quantidade de munições disponíveis de uma minhoca para uma dada arma.
@@ -58,10 +58,10 @@ ePosicaoMapaLivre (l, c) mapa
 --
 -- __NB:__ Uma posição está livre se o mapa estiver livre e se não estiver já uma minhoca ou um barril nessa posição.
 ePosicaoEstadoLivre :: Posicao -> Estado -> Bool
-ePosicaoEstadoLivre (l, c) e = 
-    ePosicaoMapaLivre (l, c) (mapaEstado e) && 
-    ePosicaoMinhocaLivre (l, c) (minhocasEstado e) && 
-    ePosicaoBarrilLivre (l, c) (objetosEstado e) && 
+ePosicaoEstadoLivre (l, c) e =
+    ePosicaoMapaLivre (l, c) (mapaEstado e) &&
+    ePosicaoMinhocaLivre (l, c) (minhocasEstado e) &&
+    ePosicaoBarrilLivre (l, c) (objetosEstado e) &&
     ePosicaoDisparoLivre (l, c) (objetosEstado e)
 
 -- | Verifica se não existe uma minhoca na posição dada.
@@ -69,7 +69,7 @@ ePosicaoMinhocaLivre :: Posicao -> [Minhoca] -> Bool
 ePosicaoMinhocaLivre (l, c) [] = True
 ePosicaoMinhocaLivre (l, c) (h:t)
     | posicaoMinhoca h == Just (l, c) = False
-    | otherwise = ePosicaoMinhocaLivre (l, c) t 
+    | otherwise = ePosicaoMinhocaLivre (l, c) t
 
 -- | Verifica se não existe um barril na posição dada.
 ePosicaoBarrilLivre :: Posicao -> [Objeto] -> Bool
@@ -90,7 +90,8 @@ minhocaTemDisparo :: TipoArma -> NumMinhoca -> [Objeto] -> Bool
 minhocaTemDisparo _ _ [] = False
 minhocaTemDisparo arma n (Disparo _ _ t _ d:objs)                                     --Fazemos uma recursiva onde os elementos são do tipo objeto, mas nós só queremos disparo, por isso só vamos procurar disparo. Mas o disparo tem 5 merdas diferentes, então 
     | t == arma && d == n = True                                                      --cada elemento é do tipo disparo mais as 5 cenas do disparo, mas neste caso só nos interessa o tipo da arma do disparo e o utilizador que disparou 
-    | otherwise = minhocaTemDisparo arma n objs                                                                --Nestas 3 linhas é basicamente se o 1º elemento for Disparo, se for, testa o tipoDisparo e o donoDisparo e vê se são iguais, senão dá False
+    | otherwise = minhocaTemDisparo arma n objs
+minhocaTemDisparo arma n (x:xs) = minhocaTemDisparo arma n xs                                                          --Nestas 3 linhas é basicamente se o 1º elemento for Disparo, se for, testa o tipoDisparo e o donoDisparo e vê se são iguais, senão dá False
 
 -- | Destrói uma dada posição no mapa (tipicamente como consequência de uma explosão).
 --
@@ -104,11 +105,12 @@ destroiPosicao (l, c) mapa
 --
 -- __NB__: A posição onde é inserido não é relevante.
 adicionaObjeto :: Objeto -> Estado -> Estado
-adicionaObjeto obj (Estado mapa objs mins) = Estado mapa (obj:objs) mins
+adicionaObjeto obj (Estado mapa objs mins) = Estado { mapaEstado = mapa, objetosEstado = obj:objs, minhocasEstado = mins}
 
 
 -- Tipos de dados --
 
+m :: [[Terreno]]
 m = [[Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar]
     ,[Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar]
     ,[Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar]
