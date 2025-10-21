@@ -26,8 +26,26 @@ mapaValido mapa = not (null mapa) && eMatrizValida mapa
 
 
 
+-------------------------------------------------
+--OBJETOS 
+-------------------------------------------------
+posValida :: Posicao -> Mapa -> Bool
+posValida _ [] = False 
+posValida (l, c) mapa = ePosicaoMatrizValida (l, c) mapa
 
-               --Aqui para baixo defines as funções para os objetos e para a minhoca
+
+{-posicaoOpaca :: Posicao -> Mapa -> Bool 
+posicaoOpaca (l, c) mapa = 
+    case encontraPosicaoMatriz (l, c) mapa of 
+        Just t -> eTerrenoOpaco t
+        _ -> False 
+-}
+
+
+
+
+
+
 
 
 
