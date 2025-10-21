@@ -88,11 +88,10 @@ ePosicaoDisparoLivre (l, c) (h:t)
 -- | Verifica se numa lista de objetos já existe um disparo feito para uma dada arma por uma dada minhoca.
 minhocaTemDisparo :: TipoArma -> NumMinhoca -> [Objeto] -> Bool
 minhocaTemDisparo _ _ [] = False
-minhocaTemDisparo arma n (Disparo _ _ t _ d:objs)                                     --Fazemos uma recursiva onde os elementos são do tipo objeto, mas nós só queremos disparo, por isso só vamos procurar disparo. Mas o disparo tem 5 merdas diferentes, então 
-    | t == arma && d == n = True                                                      --cada elemento é do tipo disparo mais as 5 cenas do disparo, mas neste caso só nos interessa o tipo da arma do disparo e o utilizador que disparou 
+minhocaTemDisparo arma n (Disparo _ _ t _ d:objs)                                     
+    | t == arma && d == n = True                                                      
     | otherwise = minhocaTemDisparo arma n objs
-minhocaTemDisparo arma n (x:xs) = minhocaTemDisparo arma n xs                                                          --Nestas 3 linhas é basicamente se o 1º elemento for Disparo, se for, testa o tipoDisparo e o donoDisparo e vê se são iguais, senão dá False
-
+minhocaTemDisparo arma n (x:xs) = minhocaTemDisparo arma n xs                                                  
 -- | Destrói uma dada posição no mapa (tipicamente como consequência de uma explosão).
 --
 -- __NB__: Só terrenos @Terra@ podem ser destruídos.
@@ -103,9 +102,9 @@ destroiPosicao (l, c) mapa
 
 -- | Adiciona um novo objeto a um estado.
 --
--- __NB__: A posição onde é inserido não é relevante.
+-- __NB__: A posição onde é inserido não é relevante. (a alterar)
 adicionaObjeto :: Objeto -> Estado -> Estado
-adicionaObjeto obj (Estado mapa objs mins) = Estado { mapaEstado = mapa, objetosEstado = obj:objs, minhocasEstado = mins}
+adicionaObjeto obj e = e {objetosEstado = objetosEstado e ++ [obj]}
 
 
 -- Tipos de dados --
@@ -119,12 +118,17 @@ m = [[Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar]
     ,[Terra,Terra,Terra,Terra,Terra,Pedra,Pedra,Agua,Agua,Agua]
     ]
 
+o1 :: Objeto
 o1 = Barril { posicaoBarril = (3,0), explodeBarril = False }
+o2 :: Objeto
 o2 = Disparo { posicaoDisparo = (3,3), direcaoDisparo = Oeste, tipoDisparo = Bazuca, tempoDisparo = Nothing, donoDisparo = 0 }
-o3 = Disparo { posicaoDisparo = (3,3), direcaoDisparo = Oeste, tipoDisparo = Mina, tempoDisparo = Nothing, donoDisparo = 1 }
+os :: [Objeto]
 os = [o1,o2]
+m1 :: Minhoca
 m1 = Minhoca { posicaoMinhoca = Just (3,4), vidaMinhoca = Viva 100, jetpackMinhoca = 1, escavadoraMinhoca = 1, bazucaMinhoca = 1, minaMinhoca = 1, dinamiteMinhoca = 1 }
+m2 :: Minhoca
 m2 = Minhoca { posicaoMinhoca = Just (2,0), vidaMinhoca = Viva 100, jetpackMinhoca = 1, escavadoraMinhoca = 1, bazucaMinhoca = 1, minaMinhoca = 1, dinamiteMinhoca = 1 }
+ms :: [Minhoca]
 ms = [m1,m2]
 
 
