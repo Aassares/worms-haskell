@@ -10,5 +10,24 @@ import Labs2025
 
 -- | Função principal da Tarefa 1. Recebe um estado e retorna se este é válido ou não.
 validaEstado :: Estado -> Bool
-validaEstado e = undefined
+validaEstado (Estado mapa objetos minhoca) =  undefined    --Depois aqui continuas a meter "&& e as funções que fores defenindo agora para os objetos e minhoca"
+
+
+
+
+
+
+-------------------------------------------------
+--MAPA
+-------------------------------------------------
+mapaValido :: Mapa -> Bool
+mapaValido mapa = not (null mapa) && eMatrizValida mapa 
+
+
+
+
+
+               --Aqui para baixo defines as funções para os objetos e para a minhoca
+
+
 

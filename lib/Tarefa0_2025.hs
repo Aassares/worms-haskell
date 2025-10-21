@@ -62,11 +62,32 @@ ePosicaoMapaLivre (m, n) matriz
 --
 -- __NB:__ Uma posição está livre se o mapa estiver livre e se não estiver já uma minhoca ou um barril nessa posição.
 
---ePosicaoEstadoLivre :: Posicao -> Estado -> Bool
---ePosicaoEstadoLivre :: Posicao -> Estado -> Bool
---ePosicaoEstadoLivre (m, n) e = ePosicaoMapaLivre (m, n) matriz 
- --where 
-   -- matriz = mapaEstado e
+ePosicaoEstadoLivre :: Posicao -> Estado -> Bool
+ePosicaoEstadoLivre (m, n) e = ePosicaoMapaLivre (m, n) (mapaEstado e) && (ePosicaoMinhocaLivre (m, n) (minhocasEstado e)) && (ePosicaoBarrilLivre (m, n) (objetosEstado e)) && (ePosicaoDisparoLivre (m, n) (objetosEstado e))
+
+
+
+ePosicaoMinhocaLivre :: Posicao -> [Minhoca] -> Bool
+ePosicaoMinhocaLivre (x, y) [] = True 
+ePosicaoMinhocaLivre (x, y) (h:t)
+    | posicaoMinhoca h == Just (x, y) = False 
+    | otherwise = ePosicaoMinhocaLivre (x, y) t 
+
+ePosicaoBarrilLivre :: Posicao -> [Objeto] -> Bool
+ePosicaoBarrilLivre (x, y) [] = True 
+ePosicaoBarrilLivre (x, y) (h:t) 
+    | posicaoBarril h == (x, y) = False 
+    | otherwise = ePosicaoBarrilLivre (x, y) t
+
+
+ePosicaoDisparoLivre :: Posicao -> [Objeto] -> Bool
+ePosicaoDisparoLivre (x, y) [] = True 
+ePosicaoDisparoLivre (x, y) (h:t) 
+    | posicaoDisparo h == (x, y) = False 
+    | otherwise = ePosicaoDisparoLivre (x, y) t
+
+
+
 
 
 -- | Verifica se numa lista de objetos já existe um disparo feito para uma dada arma por uma dada minhoca.
