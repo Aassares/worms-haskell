@@ -7,7 +7,7 @@ Módulo que define funções auxiliares que serão úteis na resolução do trab
 
 -- | Este módulo define funções auxiliares para manipulação de estados, mapas, minhocas e objetos.
 module Tarefa0_2025 where
-
+    
 import Labs2025
 
 -- | Retorna a quantidade de munições disponíveis de uma minhoca para uma dada arma.
