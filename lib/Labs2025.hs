@@ -6,7 +6,10 @@ Módulo com os tipos de dados que vão ser utilizados para modelar as tarefas do
 -}
 
 -- | 
-module Labs2025 where
+module Labs2025
+    ( module Labs2025,
+      module Tarefa0_geral
+    ) where
 
 import Tarefa0_geral
 

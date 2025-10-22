@@ -18,7 +18,7 @@ encontraQuantidadeArmaMinhoca  Bazuca m = bazucaMinhoca m
 encontraQuantidadeArmaMinhoca  Mina m = minaMinhoca m
 encontraQuantidadeArmaMinhoca  Dinamite m = dinamiteMinhoca m
 
--- | Atualiza a quantidade de munições disponíveis de uma minhoca para uma dada arma.
+-- | Atualiza a quantidade deimport Labs2025 (Estado (mapaEstado, objetosEstado, minhocasEstado)) munições disponíveis de uma minhoca para uma dada arma.
 atualizaQuantidadeArmaMinhoca :: TipoArma -> Minhoca -> Int -> Minhoca
 atualizaQuantidadeArmaMinhoca Jetpack m n = m { jetpackMinhoca = jetpackMinhoca m + n }
 atualizaQuantidadeArmaMinhoca Escavadora m n = m { escavadoraMinhoca = jetpackMinhoca m + n }
@@ -91,7 +91,8 @@ minhocaTemDisparo _ _ [] = False
 minhocaTemDisparo arma n (Disparo _ _ t _ d:objs)                                     
     | t == arma && d == n = True                                                      
     | otherwise = minhocaTemDisparo arma n objs
-minhocaTemDisparo arma n (x:xs) = minhocaTemDisparo arma n xs                                                  
+minhocaTemDisparo arma n (x:xs) = minhocaTemDisparo arma n xs  
+                                                
 -- | Destrói uma dada posição no mapa (tipicamente como consequência de uma explosão).
 --
 -- __NB__: Só terrenos @Terra@ podem ser destruídos.
@@ -102,9 +103,9 @@ destroiPosicao (l, c) mapa
 
 -- | Adiciona um novo objeto a um estado.
 --
--- __NB__: A posição onde é inserido não é relevante. (a alterar)
+-- __NB__: A posição onde é inserido não é relevante.
 adicionaObjeto :: Objeto -> Estado -> Estado
-adicionaObjeto obj e = e {objetosEstado = objetosEstado e ++ [obj]}
+adicionaObjeto obj (Estado mapa objetos minhocas) = Estado mapa (obj:objetos) minhocas
 
 
 -- Tipos de dados --
