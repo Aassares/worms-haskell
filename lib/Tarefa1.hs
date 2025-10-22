@@ -82,7 +82,7 @@ disparoBazuca arma (l, c) dir mapa =
  where 
     posAnt = posAnterior dir (l, c) 
  
---barrilValido :: Objeto -> Estado -> Bool 
+
 
 
 
