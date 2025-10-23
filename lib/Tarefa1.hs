@@ -13,12 +13,18 @@ module Tarefa1 where
 import Labs2025
 import Tarefa0_2025
 import Tarefa0_geral
+import Tarefa0_geral (Posicao)
+import Labs2025 (Objeto (Barril, Disparo), Estado (objetosEstado, minhocasEstado, Estado), TipoArma)
+import Data.Bool (Bool (True))
+import Tarefa0_2025 (ePosicaoBarrilLivre, ePosicaoMinhocaLivre)
+import GHC.ExecutionStack (Location(objectName))
 
 -- | Função principal que valida o estado completo
 validaEstado :: Estado -> Bool
 validaEstado (Estado mapa objetos minhocas) =
     mapaValido mapa &&
-    posObjetoValida objetos mapa
+    eObjetoValido objetos mapa &&
+    ePosObjetoValido objetos (Estado mapa objetos minhocas)
 
 -- Mapa --
 --1.
@@ -31,24 +37,18 @@ mapaValido mapa = eMatrizValida mapa
 --2.
 --a)
 
-posObjetoValida :: [Objeto] -> Mapa -> Bool
-posObjetoValida [] _ = True
-posObjetoValida (obj:objs) mapa = objetoValido obj mapa && posObjetoValida objs mapa
+eObjetoValido :: [Objeto] -> Mapa -> Bool
+eObjetoValido [] _ = True
+eObjetoValido (obj:objs) mapa = objetoValido obj mapa && eObjetoValido objs mapa
 
 objetoValido :: Objeto -> Mapa -> Bool
 objetoValido (Barril pos _) mapa = ePosicaoMatrizValida pos mapa && ePosicaoMapaLivre pos mapa
 objetoValido (Disparo pos dir tipo _ _) mapa =
-    let posAnterior = movePosicao (opostaDirecao dir) pos                                         -- Retorna a posição anterior do disparo                                              
+    let posAnterior = movePosicao (opostaDirecao dir) pos                                    
     in case tipo of
-        Bazuca -> ePosicaoMatrizValida pos mapa && 
-                  (not (eTerrenoOpaco (getTerreno pos mapa)) || not (eTerrenoOpaco (getTerreno posAnterior mapa)))     
+        Bazuca -> ePosicaoMatrizValida pos mapa &&
+                  (ePosicaoMapaLivre pos mapa || ePosicaoMapaLivre posAnterior mapa)
         _ -> ePosicaoMatrizValida pos mapa && ePosicaoMapaLivre pos mapa
-
-getTerreno :: Posicao -> Mapa -> Terreno          -- Retorna o terreno da posição atual
-getTerreno pos mapa =
-    case encontraPosicaoMatriz pos mapa of
-        Just terreno -> terreno
-        Nothing -> Ar
 
 opostaDirecao :: Direcao -> Direcao
 opostaDirecao Norte = Sul
@@ -60,7 +60,23 @@ opostaDirecao Sudoeste = Nordeste
 opostaDirecao Oeste = Este
 opostaDirecao Noroeste = Sudeste
 
+
+
 --b)
+
+ePosObjetoValido :: [Objeto] -> Estado -> Bool
+ePosObjetoValido [] _ = True
+ePosObjetoValido (obj:objs) estado =
+    case obj of
+        Barril pos _ -> ePosicaoBarrilLivre pos (objetosEstado estado) && ePosicaoMinhocaLivre pos (minhocasEstado estado) 
+        Disparo pos _ tipo _ _ 
+            | tipo == Mina || tipo == Dinamite -> ePosicaoBarrilLivre pos (objetosEstado estado)                                       
+        _ -> ePosObjetoValido objs estado
+
+--c)
+
+
+
 
 
 
