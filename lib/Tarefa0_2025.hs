@@ -12,19 +12,19 @@ import Labs2025
 
 -- | Retorna a quantidade de munições disponíveis de uma minhoca para uma dada arma.
 encontraQuantidadeArmaMinhoca :: TipoArma -> Minhoca -> Int
-encontraQuantidadeArmaMinhoca  Jetpack m = jetpackMinhoca m
-encontraQuantidadeArmaMinhoca  Escavadora m = escavadoraMinhoca m
-encontraQuantidadeArmaMinhoca  Bazuca m = bazucaMinhoca m
-encontraQuantidadeArmaMinhoca  Mina m = minaMinhoca m
-encontraQuantidadeArmaMinhoca  Dinamite m = dinamiteMinhoca m
+encontraQuantidadeArmaMinhoca Jetpack m = jetpackMinhoca m
+encontraQuantidadeArmaMinhoca Escavadora m = escavadoraMinhoca m
+encontraQuantidadeArmaMinhoca Bazuca m = bazucaMinhoca m
+encontraQuantidadeArmaMinhoca Mina m = minaMinhoca m
+encontraQuantidadeArmaMinhoca Dinamite m = dinamiteMinhoca m
 
--- | Atualiza a quantidade deimport Labs2025 (Estado (mapaEstado, objetosEstado, minhocasEstado)) munições disponíveis de uma minhoca para uma dada arma.
+-- | Atualiza a quantidade de munições disponíveis de uma minhoca para uma dada arma.
 atualizaQuantidadeArmaMinhoca :: TipoArma -> Minhoca -> Int -> Minhoca
-atualizaQuantidadeArmaMinhoca Jetpack m n = m { jetpackMinhoca = jetpackMinhoca m + n }
-atualizaQuantidadeArmaMinhoca Escavadora m n = m { escavadoraMinhoca = jetpackMinhoca m + n }
-atualizaQuantidadeArmaMinhoca Bazuca m n = m { bazucaMinhoca = jetpackMinhoca m + n }
-atualizaQuantidadeArmaMinhoca Mina m n = m { minaMinhoca = jetpackMinhoca m + n }
-atualizaQuantidadeArmaMinhoca Dinamite m n = m { dinamiteMinhoca = jetpackMinhoca m + n }
+atualizaQuantidadeArmaMinhoca Jetpack m n = m { jetpackMinhoca = jetpackMinhoca m + n } 
+atualizaQuantidadeArmaMinhoca Escavadora m n = m { escavadoraMinhoca = escavadoraMinhoca m + n }
+atualizaQuantidadeArmaMinhoca Bazuca m n = m { bazucaMinhoca = bazucaMinhoca m + n }
+atualizaQuantidadeArmaMinhoca Mina m n = m { minaMinhoca = minaMinhoca m + n }
+atualizaQuantidadeArmaMinhoca Dinamite m n = m { dinamiteMinhoca = dinamiteMinhoca m + n }
 
 -- | Verifica se um tipo de terreno é destrutível, i.e., pode ser destruído por explosões.
 --
@@ -66,24 +66,26 @@ ePosicaoEstadoLivre (l, c) e =
 
 -- | Verifica se não existe uma minhoca na posição dada.
 ePosicaoMinhocaLivre :: Posicao -> [Minhoca] -> Bool
-ePosicaoMinhocaLivre (l, c) [] = True
-ePosicaoMinhocaLivre (l, c) (h:t)
-    | posicaoMinhoca h == Just (l, c) = False
-    | otherwise = ePosicaoMinhocaLivre (l, c) t
+ePosicaoMinhocaLivre pos [] = True
+ePosicaoMinhocaLivre pos (h:t)
+    | posicaoMinhoca h == Just pos = False
+    | otherwise = ePosicaoMinhocaLivre pos t
 
 -- | Verifica se não existe um barril na posição dada.
 ePosicaoBarrilLivre :: Posicao -> [Objeto] -> Bool
-ePosicaoBarrilLivre (l, c) [] = True
-ePosicaoBarrilLivre (l, c) (h:t)
-    | posicaoBarril h == (l, c) = False
-    | otherwise = ePosicaoBarrilLivre (l, c) t
+ePosicaoBarrilLivre _ [] = True
+ePosicaoBarrilLivre pos (Barril p _:t)
+    | pos == p = False
+    | otherwise = ePosicaoBarrilLivre pos t
+ePosicaoBarrilLivre pos (_:t) = ePosicaoBarrilLivre pos t
 
 -- | Verifica se não existe um disparo na posição dada.
 ePosicaoDisparoLivre :: Posicao -> [Objeto] -> Bool
-ePosicaoDisparoLivre (l, c) [] = True
-ePosicaoDisparoLivre (l, c) (h:t)
-    | posicaoDisparo h == (l, c) = False
-    | otherwise = ePosicaoDisparoLivre (l, c) t
+ePosicaoDisparoLivre _ [] = True
+ePosicaoDisparoLivre pos (Disparo p _ _ _ _ :t)
+    | pos == p = False
+    | otherwise = ePosicaoDisparoLivre pos t
+ePosicaoDisparoLivre pos (_:t) = ePosicaoDisparoLivre pos t
 
 -- | Verifica se numa lista de objetos já existe um disparo feito para uma dada arma por uma dada minhoca.
 minhocaTemDisparo :: TipoArma -> NumMinhoca -> [Objeto] -> Bool
@@ -97,9 +99,10 @@ minhocaTemDisparo arma n (x:xs) = minhocaTemDisparo arma n xs
 --
 -- __NB__: Só terrenos @Terra@ podem ser destruídos.
 destroiPosicao :: Posicao -> Mapa -> Mapa
-destroiPosicao (l, c) mapa
-    | encontraPosicaoMatriz (l, c) mapa == Just Terra = atualizaPosicaoMatriz (l, c) Ar mapa
-    | otherwise = mapa
+destroiPosicao pos mapa =
+    case encontraPosicaoMatriz pos mapa of 
+        Just Terra -> atualizaPosicaoMatriz pos Ar mapa
+        _ -> mapa
 
 -- | Adiciona um novo objeto a um estado.
 --
@@ -108,29 +111,7 @@ adicionaObjeto :: Objeto -> Estado -> Estado
 adicionaObjeto obj (Estado mapa objetos minhocas) = Estado mapa (obj:objetos) minhocas
 
 
--- Tipos de dados --
 
-m :: [[Terreno]]
-m = [[Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar]
-    ,[Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar]
-    ,[Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar]
-    ,[Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar]
-    ,[Terra,Terra,Terra,Terra,Terra,Ar,Ar,Ar,Ar,Ar]
-    ,[Terra,Terra,Terra,Terra,Terra,Pedra,Pedra,Agua,Agua,Agua]
-    ]
-
-o1 :: Objeto
-o1 = Barril { posicaoBarril = (3,0), explodeBarril = False }
-o2 :: Objeto
-o2 = Disparo { posicaoDisparo = (3,3), direcaoDisparo = Oeste, tipoDisparo = Bazuca, tempoDisparo = Nothing, donoDisparo = 0 }
-os :: [Objeto]
-os = [o1,o2]
-m1 :: Minhoca
-m1 = Minhoca { posicaoMinhoca = Just (3,4), vidaMinhoca = Viva 100, jetpackMinhoca = 1, escavadoraMinhoca = 1, bazucaMinhoca = 1, minaMinhoca = 1, dinamiteMinhoca = 1 }
-m2 :: Minhoca
-m2 = Minhoca { posicaoMinhoca = Just (2,0), vidaMinhoca = Viva 100, jetpackMinhoca = 1, escavadoraMinhoca = 1, bazucaMinhoca = 1, minaMinhoca = 1, dinamiteMinhoca = 1 }
-ms :: [Minhoca]
-ms = [m1,m2]
 
 
 

@@ -52,6 +52,7 @@ dimensaoMatriz matriz = (length matriz, length (head matriz))
 
 -- | Verifica se a posição pertence à matriz.
 ePosicaoMatrizValida :: Posicao -> Matriz a -> Bool 
+ePosicaoMatrizValida _ [] = False
 ePosicaoMatrizValida (l, c) matriz = eIndiceListaValido l matriz && eIndiceListaValido c (head matriz)
 
 
