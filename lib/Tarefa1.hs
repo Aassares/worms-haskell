@@ -14,6 +14,9 @@ module Tarefa1 where
 import Labs2025
 import Tarefa0_2025
 import Tarefa0_geral
+import Labs2025 (TipoArma(Dinamite, Bazuca), Objeto (Barril), Ticks)
+import Data.Bool (Bool (True, False))
+import Data.Maybe (Maybe (Nothing))
 
 
 -- | Função principal que valida o estado completo
@@ -58,7 +61,7 @@ posObjetoValido (Barril pos _) estado = ePosicaoBarrilLivre pos (objetosEstado e
 posObjetoValido (Disparo pos _ tipo _ _) estado =
     case tipo of 
         Mina -> ePosicaoBarrilLivre pos (objetosEstado estado)
-        Bazuca -> ePosicaoBarrilLivre pos (objetosEstado estado)
+        Dinamite -> ePosicaoBarrilLivre pos (objetosEstado estado)
         _ -> True
 
 
@@ -67,6 +70,25 @@ posObjetoValido (Disparo pos _ tipo _ _) estado =
 configDisparo :: Objeto -> Bool
 configDisparo (Barril _ _) = True
 configDisparo (Disparo _ _ tipo _ _) = not (tipo `elem` [Jetpack, Escavadora])
+
+tempoDisparo :: TipoArma -> Maybe Ticks -> Bool
+tempoDisparo Bazuca Nothing = True 
+tempoDisparo Bazuca (Just _) = False 
+tempoDisparo Mina Nothing = True
+tempoDisparo Mina (Just t) = t >= 0 && t <= 2
+tempoDisparo Dinamite Nothing = False 
+tempoDisparo Dinamite (Just t) = t >= 0 && t <= 4
+tempoDisparo _ _ = False
+
+
+--3.
+
+
+
+
+
+
+    
 
 
 
