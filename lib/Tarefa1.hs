@@ -23,13 +23,12 @@ validaEstado (Estado mapa objetos minhoca) =  undefined    --Depois aqui continu
 
 
 
-
-
 -------------------------------------------------
 --VALIDAÇÃO MAPA
 -------------------------------------------------
 mapaValido :: Mapa -> Bool
-mapaValido mapa = not (null mapa) && eMatrizValida mapa 
+mapaValido mapa = not (null mapa) && eMatrizValida mapa && 
+
 
 
 
