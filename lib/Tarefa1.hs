@@ -58,17 +58,6 @@ opostaDirecao Noroeste = Sudeste
 
 
 
-
--------------------------------------------------
---VALIDAÇÃO MAPA
--------------------------------------------------
-validaMapa :: Mapa -> Bool
-validaMapa mapa = eMatrizValida mapa
-
-
-
-
-
 -------------------------------------------------
 --VALIDAÇÃO OBJETOS 
 -------------------------------------------------
