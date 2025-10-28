@@ -14,11 +14,13 @@ module Tarefa1 where
 import Labs2025
 import Tarefa0_2025
 import Tarefa0_geral
+import Data.Bool (Bool)
 
 -- | Função principal da Tarefa 1. Recebe um estado e retorna se este é válido ou não.
 validaEstado :: Estado -> Bool
 validaEstado (Estado mapa objetos minhocas) =
-    mapaValido mapa
+    mapaValido mapa &&
+    eObjetosValidos 
 
 -- Mapa --
 --1.
@@ -30,6 +32,9 @@ mapaValido mapa = eMatrizValida mapa
 -- Objetos -- 
 --2.
 --a)
+
+eObjetosValidos :: [Objetos] -> Mapa -> Bool
+eObjetosValidos (x:xs) mapa = objetoValido x mapa && eObjetosValidos xs mapa
 
 objetoValido :: Objeto -> Mapa -> Bool
 objetoValido (Barril pos _) mapa = ePosicaoMatrizValida pos mapa && ePosicaoMapaLivre pos mapa

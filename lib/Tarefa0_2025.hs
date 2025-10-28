@@ -90,10 +90,10 @@ ePosicaoDisparoLivre pos (_:t) = ePosicaoDisparoLivre pos t
 -- | Verifica se numa lista de objetos já existe um disparo feito para uma dada arma por uma dada minhoca.
 minhocaTemDisparo :: TipoArma -> NumMinhoca -> [Objeto] -> Bool
 minhocaTemDisparo _ _ [] = False
-minhocaTemDisparo arma n (Disparo _ _ t _ d:objs)                                     --Fazemos uma recursiva onde os elementos são do tipo objeto, mas nós só queremos disparo, por isso só vamos procurar disparo. Mas o disparo tem 5 merdas diferentes, então 
-    | t == arma && d == n = True                                                      --cada elemento é do tipo disparo mais as 5 cenas do disparo, mas neste caso só nos interessa o tipo da arma do disparo e o utilizador que disparou 
-    | otherwise = minhocaTemDisparo arma n objs                                                               --Nestas 3 linhas é basicamente se o 1º elemento for Disparo, se for, testa o tipoDisparo e o donoDisparo e vê se são iguais, senão dá False
-minhocaTemDisparo arma n (x:xs) = minhocaTemDisparo arma n xs                         --Esta linha é uma recursiva que caso o elemento da lista não for Disparo, ele caga e passa a testar o próximo 
+minhocaTemDisparo arma n (Disparo _ _ t _ d:objs)                                     
+    | t == arma && d == n = True                                                      
+    | otherwise = minhocaTemDisparo arma n objs                                                              
+minhocaTemDisparo arma n (x:xs) = minhocaTemDisparo arma n xs                         
 
 
 minhocaTemDisparo arma n (Disparo _ _ t _ d:objs)                                     
