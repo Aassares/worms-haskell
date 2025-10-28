@@ -30,6 +30,7 @@ mapaValido mapa = eMatrizValida mapa
 --a)
 
 eObjetosValidos :: [Objetos] -> Mapa -> Bool
+eObjetosValidos [] _ = False
 eObjetosValidos (x:xs) mapa = objetoValido x mapa && eObjetosValidos xs mapa
 
 objetoValido :: Objeto -> Mapa -> Bool
