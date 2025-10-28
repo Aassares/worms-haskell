@@ -7,9 +7,7 @@ Módulo para a realização da Tarefa 1 de LI1\/LP1 em 2025\/26.
 module Tarefa1 where
 
 import Labs2025
-import Tarefa0_2025
-import Tarefa0_geral
-import Data.Bool (Bool)
+import Tarefa0_2025 (eTerrenoOpaco, minhocaTemDisparo, ePosicaoMinhocaLivre, ePosicaoBarrilLivre, ePosicaoMapaLivre)
 
 -- | Função principal da Tarefa 1. Recebe um estado e retorna se este é válido ou não.
 
@@ -20,41 +18,8 @@ import Data.Bool (Bool)
 -------------------------------------------------
 
 validaEstado :: Estado -> Bool
-validaEstado (Estado mapa objetos minhocas) =
-    mapaValido mapa &&
-    eObjetosValidos objetos mapa
-
--- Mapa --
---1.
-
-mapaValido :: Mapa -> Bool
-mapaValido [] = False
-mapaValido mapa = eMatrizValida mapa
-
--- Objetos -- 
---2.
---a)
-
-eObjetosValidos :: [Objetos] -> Mapa -> Bool
-eObjetosValidos (x:xs) mapa = objetoValido x mapa && eObjetosValidos xs mapa
-
-objetoValido :: Objeto -> Mapa -> Bool
-objetoValido (Barril pos _) mapa = ePosicaoMatrizValida pos mapa && ePosicaoMapaLivre pos mapa
-objetoValido (Disparo pos dir tipo _ _) mapa =
-    let posAnterior = movePosicao (opostaDirecao dir) pos                                    
-    in case tipo of
-        Bazuca -> ePosicaoMatrizValida pos mapa && (ePosicaoMapaLivre pos mapa || ePosicaoMapaLivre posAnterior mapa)
-        _ -> ePosicaoMatrizValida pos mapa && ePosicaoMapaLivre pos mapa
-
-opostaDirecao :: Direcao -> Direcao
-opostaDirecao Norte = Sul
-opostaDirecao Nordeste = Sudoeste
-opostaDirecao Este = Oeste
-opostaDirecao Sudeste = Noroeste
-opostaDirecao Sul = Norte
-opostaDirecao Sudoeste = Nordeste
-opostaDirecao Oeste = Este
-opostaDirecao Noroeste = Sudeste
+validaEstado (Estado mapa objetos minhoca) =  undefined
+                                                 --Depois aqui continuas a meter "&& e as funções que fores defenindo agora para os objetos e minhoca"
 
 
 
@@ -73,10 +38,14 @@ validaMapa mapa = eMatrizValida mapa
 --VALIDAÇÃO OBJETOS 
 -------------------------------------------------
 
-validarObjetosestado :: Estado -> Bool
-validarObjetosestado (Estado _ objs _ ) = validaObjetos e objs 
- where 
-    validaObjetos :: Estado -> [Objeto]
+
+
+
+
+
+objetoValido :: Objeto -> Estado -> Bool
+objetoValido obj@(Barril {}) e = barrilValido obj e
+objetoValido obj@(Disparo {}) e = disparoValido obj e
 
 
 
