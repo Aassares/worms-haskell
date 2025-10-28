@@ -38,6 +38,14 @@ validaMapa mapa = eMatrizValida mapa
 --VALIDAÇÃO OBJETOS 
 -------------------------------------------------
 
+validarObjetosestado :: Estado -> Bool
+validarObjetosestado (Estado _ objs _ ) = validaObjetos e objs 
+ where 
+    validaObjetos :: Estado -> [Objeto]
+
+
+
+
 disparoValido :: Objeto -> Estado -> Bool
 disparoValido (Disparo pos dir arma tempo dono) e = 
     posValida arma dir pos (mapaEstado e) &&

@@ -1,4 +1,4 @@
-j{-|
+{-|
 Module      : Tarefa3
 Description : Avançar tempo do jogo.
 
