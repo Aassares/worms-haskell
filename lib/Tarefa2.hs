@@ -8,7 +8,7 @@ module Tarefa2 where
 
 import Labs2025
 import Tarefa0_2025 
-
+{-
 -- | Função principal da Tarefa 2. Recebe o índice de uma minhoca na lista de minhocas, uma jogada, um estado e retorna um novo estado em que essa minhoca efetuou essa jogada.
 efetuaJogada :: NumMinhoca -> Jogada -> Estado -> Estado
 efetuaJogada n j e = undefined
@@ -46,7 +46,6 @@ validarObjetosestado :: Estado -> Bool
 validarObjetosestado (Estado _ objs _ ) = validaObjetos e objs
 
 
-
 estaViva :: Minhoca -> Bool
 estaViva minhoca = case vidaMinhoca minhoca of
     Viva _ -> True
@@ -73,3 +72,4 @@ atualizarEstadoMinhoca n minhoca (Estado mapa objs minhocas) =
 
 moverMinhoca :: NumMinhoca -> Minhoca -> Posicao -> Estado -> Estado
 moverMinhoca n (Minhoca p vida j es b m d) novaPos = atualizarEstadoMinhoca n (Minhoca (Just novaPos) vida j es b m d)
+-}
