@@ -4,10 +4,6 @@ import Labs2025
 import Tarefa1
 import Magic
 
--- cabal clean && rm -rf t1-feedback.tix
--- cabal run --enable-coverage t1-feedback
--- ./runhpc.sh t1-feedback
-
 -- | Definir aqui os testes do grupo para a Tarefa 1
 testesTarefa1 :: [Estado]
 testesTarefa1 = [
