@@ -72,7 +72,7 @@ posObjetoValido (Disparo pos _ tipo _ _) estado =
         _ -> True
 
 
---c)
+--c) 
 
 eDisparosValidos :: [Objeto] -> [Minhoca] -> Bool
 eDisparosValidos objetos minhocas = disparosUnicos objetos && objetosIndValidos minhocas objetos
