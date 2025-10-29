@@ -115,7 +115,6 @@ validaDisparoIndividual _ (Barril _ _ ) = True
 validaDisparoIndividual minhocas d@(Disparo _ _ tipo tempo dono) = configDisparo d && tempDisparo tipo tempo && donoDisparoValido dono minhocas 
 
 
-
 --3.
 
 eMinhocasValidas :: [Minhoca] -> Estado -> Bool
@@ -123,36 +122,28 @@ eMinhocasValidas [] _ = True
 eMinhocasValidas (x:xs) estado = minhocaValida x estado && eMinhocasValidas xs estado
 
 minhocaValida :: Minhoca -> Estado -> Bool
-minhocaValida minhoca e = posicaoValidaMinhoca && vidaValidaMinhoca && municoesValidasMinhoca
+minhocaValida minhoca estado = posicaoValidaMinhoca && vidaValidaMinhoca && municoesValidasMinhoca
 
  where
-    mapa = mapaEstado e
+    mapa = mapaEstado estado
     pos = posicaoMinhoca minhoca
     vida = vidaMinhoca minhoca
 
     posicaoValidaMinhoca = case pos of
        Nothing -> True
-       Just p -> ePosicaoMatrizValida p mapa &&
-                 ePosicaoMapaLivre p mapa &&
-                 ePosicaoMinhocaLivre p (minhocasEstado e) &&
-                 ePosicaoBarrilLivre p (objetosEstado e)
+       Just p -> ePosicaoMatrizValida p mapa && ePosicaoMapaLivre p mapa && ePosicaoMinhocaLivre p (minhocasEstado estado) && ePosicaoBarrilLivre p (objetosEstado estado)
 
     terrenoAgua :: Posicao -> Mapa -> Bool
     terrenoAgua (l, c) mapa = case encontraPosicaoMatriz (l, c) mapa of
        Just Agua -> True
        _  -> False
 
-
     vidaValidaMinhoca = case (pos, vida) of
        (Nothing, Morta) -> True                  
        (Just p, Morta) -> terrenoAgua p mapa  
        (_, Viva v) -> v >= 0 && v <= 100            
 
-    municoesValidasMinhoca = jetpackMinhoca minhoca >= 0 &&
-                             escavadoraMinhoca minhoca >= 0 &&
-                             bazucaMinhoca minhoca >= 0 &&
-                             minaMinhoca minhoca >= 0 &&
-                             dinamiteMinhoca minhoca >= 0
+    municoesValidasMinhoca = jetpackMinhoca minhoca >= 0 && escavadoraMinhoca minhoca >= 0 && bazucaMinhoca minhoca >= 0 && minaMinhoca minhoca >= 0 && dinamiteMinhoca minhoca >= 0
 
 
 
