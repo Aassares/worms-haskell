@@ -12,7 +12,6 @@ import Labs2025 (Minhoca (posicaoMinhoca, Minhoca, vidaMinhoca), Jogada (Move), 
 import Data.Bool (Bool)
 import Tarefa0_2025 (ePosicaoEstadoLivre)
 import Tarefa0_geral (movePosicao, Direcao, Posicao)
-import Test.HUnit (State(path))
 import Data.Maybe (Maybe(Nothing))
 
 
@@ -55,17 +54,17 @@ minhocaNaAgua minhoca estado = case posicaoMinhoca minhoca of
         terrenoAtual = encontraPosicaoMatriz pos mapa
         posinfLivre = ePosicaoEstadoLivre (movePosicao Sul pos) estado
 
-minhocaViva :: Minhoca -> Bool                                              
-minhocaViva minhoca = case vidaMinhoca minhoca of
-        Viva _ -> True
-        Morta -> False
-
 minhocaNoChao :: Posicao -> Estado -> Bool
 minhocaNoChao posicao estado =
     let 
         posinf = movePosicao Sul posicao
     in
         not (ePosicaoEstadoLivre posinf estado)
+
+minhocaViva :: Minhoca -> Bool                                              
+minhocaViva minhoca = case vidaMinhoca minhoca of
+        Viva _ -> True
+        Morta -> False
 
 morreMinhoca :: Minhoca -> Minhoca
 morreMinhoca minhoca = minhoca {vidaMinhoca = Morta, posicaoMinhoca = Nothing}

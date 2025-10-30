@@ -10,9 +10,10 @@ Módulo para a realização da Tarefa 1 de LI1\/LP1 em 2025\/26.
 module Tarefa1 where
 import Labs2025
 import Tarefa0_2025
-import Labs2025 (Objeto (Disparo, Barril), Estado (Estado), NumMinhoca, Minhoca, TipoArma)
+import Labs2025 (Objeto (Disparo, Barril), Estado (Estado, objetosEstado, minhocasEstado), NumMinhoca, Minhoca, TipoArma)
 import Data.Bool (Bool (True))
 import Tarefa0_geral (eIndiceListaValido)
+import Tarefa0_2025 (ePosicaoDisparoLivre)
 
 -- | Função principal da Tarefa 1. Recebe um estado e retorna se este é válido ou não.
 validaEstado :: Estado -> Bool
@@ -32,6 +33,7 @@ mapaValido mapa = eMatrizValida mapa
 
 -- Objetos -- 
 --2.
+
 --a)
 
 eObjetosValidos :: [Objeto] -> Mapa -> Bool
@@ -64,7 +66,7 @@ ePosObjetoValido [] _ = True
 ePosObjetoValido (x:xs) estado = posObjetoValido x estado && ePosObjetoValido xs estado
 
 posObjetoValido :: Objeto -> Estado -> Bool
-posObjetoValido (Barril pos _) estado = ePosicaoBarrilLivre pos (objetosEstado estado) && ePosicaoMinhocaLivre pos (minhocasEstado estado)
+posObjetoValido (Barril pos _) estado = ePosicaoBarrilLivre pos (objetosEstado estado) && ePosicaoMinhocaLivre pos (minhocasEstado estado) && ePosicaoDisparoLivre pos (objetosEstado estado)
 posObjetoValido (Disparo pos _ tipo _ _) estado =
     case tipo of 
         Mina -> ePosicaoBarrilLivre pos (objetosEstado estado)
@@ -128,10 +130,12 @@ minhocaValida minhoca estado = posicaoValidaMinhoca && vidaValidaMinhoca && muni
     mapa = mapaEstado estado
     pos = posicaoMinhoca minhoca
     vida = vidaMinhoca minhoca
+    objetos = objetosEstado estado
+    minhocas = minhocasEstado estado
 
     posicaoValidaMinhoca = case pos of
        Nothing -> True
-       Just p -> ePosicaoMatrizValida p mapa && ePosicaoMapaLivre p mapa && ePosicaoMinhocaLivre p (minhocasEstado estado) && ePosicaoBarrilLivre p (objetosEstado estado)
+       Just p -> ePosicaoMatrizValida p mapa && ePosicaoMapaLivre p mapa && ePosicaoMinhocaLivre p minhocas && ePosicaoBarrilLivre p objetos && ePosicaoDisparoLivre p objetos
 
     terrenoAgua :: Posicao -> Mapa -> Bool
     terrenoAgua (l, c) mapa = case encontraPosicaoMatriz (l, c) mapa of
@@ -141,7 +145,7 @@ minhocaValida minhoca estado = posicaoValidaMinhoca && vidaValidaMinhoca && muni
     vidaValidaMinhoca = case (pos, vida) of
        (Nothing, Morta) -> True                  
        (Just p, Morta) -> terrenoAgua p mapa  
-       (_, Viva v) -> v >= 0 && v <= 100            
+       (_, Viva v) -> v > 0 && v <= 100            
 
     municoesValidasMinhoca = jetpackMinhoca minhoca >= 0 && escavadoraMinhoca minhoca >= 0 && bazucaMinhoca minhoca >= 0 && minaMinhoca minhoca >= 0 && dinamiteMinhoca minhoca >= 0
 
