@@ -25,7 +25,7 @@ validaEstado (Estado mapa objetos minhocas) =
     eMinhocasValidas minhocas (Estado mapa objetos minhocas)
 
 -- Mapa --
---1.
+--1. Mapa é válido
 
 mapaValido :: Mapa -> Bool
 mapaValido [] = False
@@ -34,7 +34,7 @@ mapaValido mapa = eMatrizValida mapa
 -- Objetos -- 
 --2.
 
---a)
+--a) Posição dos objetos é válida e livre no MAPA
 
 eObjetosValidos :: [Objeto] -> Mapa -> Bool
 eObjetosValidos [] _ = True
@@ -45,7 +45,9 @@ objetoValido (Barril pos _) mapa = ePosicaoMatrizValida pos mapa && ePosicaoMapa
 objetoValido (Disparo pos dir tipo _ _) mapa =
     let posAnterior = movePosicao (opostaDirecao dir) pos
     in case tipo of
+        -- Bazuca: Pode perfurar se a posição anterior for livre
         Bazuca -> ePosicaoMatrizValida pos mapa && (ePosicaoMapaLivre pos mapa || ePosicaoMapaLivre posAnterior mapa)
+        -- Para outros objetos a posição é válida e livre
         _ -> ePosicaoMatrizValida pos mapa && ePosicaoMapaLivre pos mapa
 
 opostaDirecao :: Direcao -> Direcao
@@ -59,30 +61,42 @@ opostaDirecao Oeste = Este
 opostaDirecao Noroeste = Sudeste
 
 
---b)
+--b) Posição é válida e livre no ESTADO
 
 ePosObjetoValido :: [Objeto] -> Estado -> Bool
 ePosObjetoValido [] _ = True
 ePosObjetoValido (x:xs) estado = posObjetoValido x estado && ePosObjetoValido xs estado
 
 posObjetoValido :: Objeto -> Estado -> Bool
-posObjetoValido (Barril pos _) estado = ePosicaoBarrilLivre pos (objetosEstado estado) && ePosicaoMinhocaLivre pos (minhocasEstado estado) && ePosicaoDisparoLivre pos (objetosEstado estado)
+-- Barril: não colide com outro barril ou minhoca
+posObjetoValido barril@(Barril pos _) estado = 
+    let outrosObjetos = removeElemento barril (objetosEstado estado)
+    in ePosicaoBarrilLivre pos outrosObjetos && ePosicaoMinhocaLivre pos (minhocasEstado estado) 
+-- Mina/Dinamite: não colidem com barril
 posObjetoValido (Disparo pos _ tipo _ _) estado =
     case tipo of 
         Mina -> ePosicaoBarrilLivre pos (objetosEstado estado)
         Dinamite -> ePosicaoBarrilLivre pos (objetosEstado estado)
         _ -> True
 
+-- Função auxiliar para resolver Auto-colisão
+removeElemento :: Eq a => a -> [a] -> [a]
+removeElemento _ [] = []
+removeElemento e (x:xs)
+    | e == x = xs
+    | otherwise = x : removeElemento e xs
 
 --c) 
 
 eDisparosValidos :: [Objeto] -> [Minhoca] -> Bool
-eDisparosValidos objetos minhocas = disparosUnicos objetos && objetosIndValidos minhocas objetos
+eDisparosValidos objetos minhocas = disparosUnicos objetos && all (validaDisparoIndividual minhocas) objetos
 
-objetosIndValidos :: [Minhoca] -> [Objeto] -> Bool
-objetosIndValidos minhocas (x:xs) 
-    | validaDisparoIndividual minhocas x = objetosIndValidos minhocas xs 
-    | otherwise = False
+validaDisparoIndividual :: [Minhoca] -> Objeto -> Bool
+validaDisparoIndividual _ (Barril _ _ ) = True 
+validaDisparoIndividual minhocas d@(Disparo _ _ tipo tempo dono) = 
+    configDisparo d && 
+    tempDisparo tipo tempo && 
+    donoDisparoValido dono minhocas 
 
 configDisparo :: Objeto -> Bool
 configDisparo (Barril _ _) = True
@@ -112,9 +126,6 @@ donDisparo (Disparo _ _ tipo _ dono:xs) = (dono, tipo) : donDisparo xs
 disparosUnicos :: [Objeto] -> Bool
 disparosUnicos objetos = paresUnicos (donDisparo objetos)
 
-validaDisparoIndividual :: [Minhoca] -> Objeto -> Bool
-validaDisparoIndividual _ (Barril _ _ ) = True 
-validaDisparoIndividual minhocas d@(Disparo _ _ tipo tempo dono) = configDisparo d && tempDisparo tipo tempo && donoDisparoValido dono minhocas 
 
 
 --3.
@@ -135,19 +146,32 @@ minhocaValida minhoca estado = posicaoValidaMinhoca && vidaValidaMinhoca && muni
 
     posicaoValidaMinhoca = case pos of
        Nothing -> True
-       Just p -> ePosicaoMatrizValida p mapa && ePosicaoMapaLivre p mapa && ePosicaoMinhocaLivre p minhocas && ePosicaoBarrilLivre p objetos && ePosicaoDisparoLivre p objetos
+       Just p -> 
+        ePosicaoMatrizValida p mapa && 
+        ePosicaoMapaLivre p mapa && 
+        ePosicaoMinhocaLivre p (removeElemento minhoca minhocas) && 
+        ePosicaoBarrilLivre p objetos 
+    
 
     terrenoAgua :: Posicao -> Mapa -> Bool
-    terrenoAgua (l, c) mapa = case encontraPosicaoMatriz (l, c) mapa of
+    terrenoAgua pos mapa = case encontraPosicaoMatriz pos mapa of
        Just Agua -> True
        _  -> False
 
     vidaValidaMinhoca = case (pos, vida) of
-       (Nothing, Morta) -> True                  
-       (Just p, Morta) -> terrenoAgua p mapa  
-       (_, Viva v) -> v > 0 && v <= 100            
+       (Nothing, Morta) -> True
+       (Nothing, Viva _) -> False
+       (Just p, Morta) -> True                   
+       (Just p, Viva v) -> 
+        let vidaOK = v > 0 && v <= 100
+        in vidaOK && not (terrenoAgua p mapa)            
 
-    municoesValidasMinhoca = jetpackMinhoca minhoca >= 0 && escavadoraMinhoca minhoca >= 0 && bazucaMinhoca minhoca >= 0 && minaMinhoca minhoca >= 0 && dinamiteMinhoca minhoca >= 0
+    municoesValidasMinhoca = 
+        jetpackMinhoca minhoca >= 0 && 
+        escavadoraMinhoca minhoca >= 0 && 
+        bazucaMinhoca minhoca >= 0 && 
+        minaMinhoca minhoca >= 0 && 
+        dinamiteMinhoca minhoca >= 0
 
 
 
