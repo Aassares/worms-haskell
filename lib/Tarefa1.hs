@@ -128,7 +128,7 @@ disparosUnicos objetos = paresUnicos (donDisparo objetos)
 
 
 
---3.
+--3. 
 
 eMinhocasValidas :: [Minhoca] -> Estado -> Bool
 eMinhocasValidas [] _ = True 
@@ -155,7 +155,7 @@ minhocaValida minhoca estado = posicaoValidaMinhoca && vidaValidaMinhoca && muni
 
     terrenoAgua :: Posicao -> Mapa -> Bool
     terrenoAgua pos mapa = case encontraPosicaoMatriz pos mapa of
-       Just Agua -> True
+       Just Agua -> True 
        _  -> False
 
     vidaValidaMinhoca = case (pos, vida) of
