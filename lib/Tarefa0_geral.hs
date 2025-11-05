@@ -129,7 +129,7 @@ atualizaIndiceLista _ _ [] = []
 encontraPosicaoMatriz :: Posicao -> Matriz a -> Maybe a
 encontraPosicaoMatriz (l, c) matriz
     | ePosicaoMatrizValida (l, c) matriz = 
-        let t = matriz !! l
+        let t = matriz !! l 
         in Just (t !! c)
     | otherwise = Nothing
 
@@ -140,9 +140,11 @@ encontraPosicaoMatriz (l, c) matriz
 atualizaPosicaoMatriz :: Posicao -> a -> Matriz a -> Matriz a
 atualizaPosicaoMatriz _ _ [] = []
 atualizaPosicaoMatriz (l, c) n matriz =
-    let Just t = encontraIndiceLista l matriz
-        t' = atualizaIndiceLista c n t
-    in atualizaIndiceLista l t' matriz
+    case encontraIndiceLista l matriz of 
+        Just t -> 
+            let t' = atualizaIndiceLista c n t 
+            in atualizaIndiceLista l t' matriz
+        Nothing -> matriz
 
 
 -- | Aplica uma sequência de movimentações a uma posição, pela ordem em que ocorrem na lista.
