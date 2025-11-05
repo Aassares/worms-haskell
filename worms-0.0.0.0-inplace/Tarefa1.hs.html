@@ -29,151 +29,171 @@ span.spaces    { background: white }
 <span class="lineno">   10 </span>module Tarefa1 where
 <span class="lineno">   11 </span>import Labs2025
 <span class="lineno">   12 </span>import Tarefa0_2025
-<span class="lineno">   13 </span>import Labs2025 (Objeto (Disparo, Barril), Estado (Estado), NumMinhoca, Minhoca, TipoArma)
+<span class="lineno">   13 </span>import Labs2025 (Objeto (Disparo, Barril), Estado (Estado, objetosEstado, minhocasEstado), NumMinhoca, Minhoca, TipoArma)
 <span class="lineno">   14 </span>import Data.Bool (Bool (True))
 <span class="lineno">   15 </span>import Tarefa0_geral (eIndiceListaValido)
-<span class="lineno">   16 </span>
-<span class="lineno">   17 </span>-- | Função principal da Tarefa 1. Recebe um estado e retorna se este é válido ou não.
-<span class="lineno">   18 </span>validaEstado :: Estado -&gt; Bool
-<span class="lineno">   19 </span><span class="decl"><span class="istickedoff">validaEstado (Estado mapa objetos minhocas) =</span>
-<span class="lineno">   20 </span><span class="spaces">    </span><span class="istickedoff">mapaValido mapa &amp;&amp;</span>
-<span class="lineno">   21 </span><span class="spaces">    </span><span class="istickedoff">eObjetosValidos objetos mapa &amp;&amp; </span>
-<span class="lineno">   22 </span><span class="spaces">    </span><span class="istickedoff">ePosObjetoValido objetos (Estado <span class="nottickedoff">mapa</span> objetos <span class="nottickedoff">minhocas</span>) &amp;&amp;</span>
-<span class="lineno">   23 </span><span class="spaces">    </span><span class="istickedoff">eDisparosValidos objetos minhocas &amp;&amp;</span>
-<span class="lineno">   24 </span><span class="spaces">    </span><span class="istickedoff"><span class="nottickedoff">eMinhocasValidas minhocas (Estado mapa objetos minhocas)</span></span></span>
-<span class="lineno">   25 </span>
-<span class="lineno">   26 </span>-- Mapa --
-<span class="lineno">   27 </span>--1.
-<span class="lineno">   28 </span>
-<span class="lineno">   29 </span>mapaValido :: Mapa -&gt; Bool
-<span class="lineno">   30 </span><span class="decl"><span class="istickedoff">mapaValido [] = False</span>
-<span class="lineno">   31 </span><span class="spaces"></span><span class="istickedoff">mapaValido mapa = eMatrizValida mapa</span></span>
-<span class="lineno">   32 </span>
-<span class="lineno">   33 </span>-- Objetos -- 
-<span class="lineno">   34 </span>--2.
-<span class="lineno">   35 </span>--a)
+<span class="lineno">   16 </span>import Tarefa0_2025 (ePosicaoDisparoLivre)
+<span class="lineno">   17 </span>
+<span class="lineno">   18 </span>-- | Função principal da Tarefa 1. Recebe um estado e retorna se este é válido ou não.
+<span class="lineno">   19 </span>validaEstado :: Estado -&gt; Bool
+<span class="lineno">   20 </span><span class="decl"><span class="istickedoff">validaEstado (Estado mapa objetos minhocas) =</span>
+<span class="lineno">   21 </span><span class="spaces">    </span><span class="istickedoff">mapaValido mapa &amp;&amp;</span>
+<span class="lineno">   22 </span><span class="spaces">    </span><span class="istickedoff">eObjetosValidos objetos mapa &amp;&amp; </span>
+<span class="lineno">   23 </span><span class="spaces">    </span><span class="istickedoff">ePosObjetoValido objetos (Estado <span class="nottickedoff">mapa</span> objetos minhocas) &amp;&amp;</span>
+<span class="lineno">   24 </span><span class="spaces">    </span><span class="istickedoff">eDisparosValidos objetos minhocas &amp;&amp;</span>
+<span class="lineno">   25 </span><span class="spaces">    </span><span class="istickedoff">eMinhocasValidas minhocas (Estado mapa objetos minhocas)</span></span>
+<span class="lineno">   26 </span>
+<span class="lineno">   27 </span>-- Mapa --
+<span class="lineno">   28 </span>--1. Mapa é válido
+<span class="lineno">   29 </span>
+<span class="lineno">   30 </span>mapaValido :: Mapa -&gt; Bool
+<span class="lineno">   31 </span><span class="decl"><span class="istickedoff">mapaValido [] = False</span>
+<span class="lineno">   32 </span><span class="spaces"></span><span class="istickedoff">mapaValido mapa = eMatrizValida mapa</span></span>
+<span class="lineno">   33 </span>
+<span class="lineno">   34 </span>-- Objetos -- 
+<span class="lineno">   35 </span>--2.
 <span class="lineno">   36 </span>
-<span class="lineno">   37 </span>eObjetosValidos :: [Objeto] -&gt; Mapa -&gt; Bool
-<span class="lineno">   38 </span><span class="decl"><span class="istickedoff">eObjetosValidos [] _ = True</span>
-<span class="lineno">   39 </span><span class="spaces"></span><span class="istickedoff">eObjetosValidos (x:xs) mapa = objetoValido x mapa &amp;&amp; eObjetosValidos xs mapa</span></span>
-<span class="lineno">   40 </span>
-<span class="lineno">   41 </span>objetoValido :: Objeto -&gt; Mapa -&gt; Bool
-<span class="lineno">   42 </span><span class="decl"><span class="istickedoff">objetoValido (Barril pos _) mapa = ePosicaoMatrizValida pos mapa &amp;&amp; ePosicaoMapaLivre pos mapa</span>
-<span class="lineno">   43 </span><span class="spaces"></span><span class="istickedoff">objetoValido (Disparo pos dir tipo _ _) mapa =</span>
-<span class="lineno">   44 </span><span class="spaces">    </span><span class="istickedoff">let posAnterior = movePosicao (opostaDirecao dir) pos</span>
-<span class="lineno">   45 </span><span class="spaces">    </span><span class="istickedoff">in case tipo of</span>
-<span class="lineno">   46 </span><span class="spaces">        </span><span class="istickedoff">Bazuca -&gt; ePosicaoMatrizValida pos mapa &amp;&amp; (ePosicaoMapaLivre pos mapa || ePosicaoMapaLivre posAnterior mapa)</span>
-<span class="lineno">   47 </span><span class="spaces">        </span><span class="istickedoff">_ -&gt; ePosicaoMatrizValida pos mapa &amp;&amp; ePosicaoMapaLivre pos mapa</span></span>
-<span class="lineno">   48 </span>
-<span class="lineno">   49 </span>opostaDirecao :: Direcao -&gt; Direcao
-<span class="lineno">   50 </span><span class="decl"><span class="istickedoff">opostaDirecao Norte = <span class="nottickedoff">Sul</span></span>
-<span class="lineno">   51 </span><span class="spaces"></span><span class="istickedoff">opostaDirecao Nordeste = <span class="nottickedoff">Sudoeste</span></span>
-<span class="lineno">   52 </span><span class="spaces"></span><span class="istickedoff">opostaDirecao Este = Oeste</span>
-<span class="lineno">   53 </span><span class="spaces"></span><span class="istickedoff">opostaDirecao Sudeste = <span class="nottickedoff">Noroeste</span></span>
-<span class="lineno">   54 </span><span class="spaces"></span><span class="istickedoff">opostaDirecao Sul = <span class="nottickedoff">Norte</span></span>
-<span class="lineno">   55 </span><span class="spaces"></span><span class="istickedoff">opostaDirecao Sudoeste = <span class="nottickedoff">Nordeste</span></span>
-<span class="lineno">   56 </span><span class="spaces"></span><span class="istickedoff">opostaDirecao Oeste = <span class="nottickedoff">Este</span></span>
-<span class="lineno">   57 </span><span class="spaces"></span><span class="istickedoff">opostaDirecao Noroeste = <span class="nottickedoff">Sudeste</span></span></span>
-<span class="lineno">   58 </span>
-<span class="lineno">   59 </span>
-<span class="lineno">   60 </span>--b)
-<span class="lineno">   61 </span>
-<span class="lineno">   62 </span>ePosObjetoValido :: [Objeto] -&gt; Estado -&gt; Bool
-<span class="lineno">   63 </span><span class="decl"><span class="istickedoff">ePosObjetoValido [] _ = True</span>
-<span class="lineno">   64 </span><span class="spaces"></span><span class="istickedoff">ePosObjetoValido (x:xs) estado = posObjetoValido x estado &amp;&amp; ePosObjetoValido xs estado</span></span>
+<span class="lineno">   37 </span>--a) Posição dos objetos é válida e livre no MAPA
+<span class="lineno">   38 </span>
+<span class="lineno">   39 </span>eObjetosValidos :: [Objeto] -&gt; Mapa -&gt; Bool
+<span class="lineno">   40 </span><span class="decl"><span class="istickedoff">eObjetosValidos [] _ = True</span>
+<span class="lineno">   41 </span><span class="spaces"></span><span class="istickedoff">eObjetosValidos (x:xs) mapa = objetoValido x mapa &amp;&amp; eObjetosValidos xs mapa</span></span>
+<span class="lineno">   42 </span>
+<span class="lineno">   43 </span>objetoValido :: Objeto -&gt; Mapa -&gt; Bool
+<span class="lineno">   44 </span><span class="decl"><span class="istickedoff">objetoValido (Barril pos _) mapa = ePosicaoMatrizValida pos mapa &amp;&amp; ePosicaoMapaLivre pos mapa</span>
+<span class="lineno">   45 </span><span class="spaces"></span><span class="istickedoff">objetoValido (Disparo pos dir tipo _ _) mapa =</span>
+<span class="lineno">   46 </span><span class="spaces">    </span><span class="istickedoff">let posAnterior = movePosicao (opostaDirecao dir) pos</span>
+<span class="lineno">   47 </span><span class="spaces">    </span><span class="istickedoff">in case tipo of</span>
+<span class="lineno">   48 </span><span class="spaces">        </span><span class="istickedoff">-- Bazuca: Pode perfurar se a posição anterior for livre</span>
+<span class="lineno">   49 </span><span class="spaces">        </span><span class="istickedoff">Bazuca -&gt; ePosicaoMatrizValida pos mapa &amp;&amp; (ePosicaoMapaLivre pos mapa || ePosicaoMapaLivre posAnterior mapa)</span>
+<span class="lineno">   50 </span><span class="spaces">        </span><span class="istickedoff">-- Para outros objetos a posição é válida e livre</span>
+<span class="lineno">   51 </span><span class="spaces">        </span><span class="istickedoff">_ -&gt; ePosicaoMatrizValida pos mapa &amp;&amp; ePosicaoMapaLivre pos mapa</span></span>
+<span class="lineno">   52 </span>
+<span class="lineno">   53 </span>opostaDirecao :: Direcao -&gt; Direcao
+<span class="lineno">   54 </span><span class="decl"><span class="istickedoff">opostaDirecao Norte = <span class="nottickedoff">Sul</span></span>
+<span class="lineno">   55 </span><span class="spaces"></span><span class="istickedoff">opostaDirecao Nordeste = <span class="nottickedoff">Sudoeste</span></span>
+<span class="lineno">   56 </span><span class="spaces"></span><span class="istickedoff">opostaDirecao Este = Oeste</span>
+<span class="lineno">   57 </span><span class="spaces"></span><span class="istickedoff">opostaDirecao Sudeste = <span class="nottickedoff">Noroeste</span></span>
+<span class="lineno">   58 </span><span class="spaces"></span><span class="istickedoff">opostaDirecao Sul = <span class="nottickedoff">Norte</span></span>
+<span class="lineno">   59 </span><span class="spaces"></span><span class="istickedoff">opostaDirecao Sudoeste = <span class="nottickedoff">Nordeste</span></span>
+<span class="lineno">   60 </span><span class="spaces"></span><span class="istickedoff">opostaDirecao Oeste = <span class="nottickedoff">Este</span></span>
+<span class="lineno">   61 </span><span class="spaces"></span><span class="istickedoff">opostaDirecao Noroeste = <span class="nottickedoff">Sudeste</span></span></span>
+<span class="lineno">   62 </span>
+<span class="lineno">   63 </span>
+<span class="lineno">   64 </span>--b) Posição é válida e livre no ESTADO
 <span class="lineno">   65 </span>
-<span class="lineno">   66 </span>posObjetoValido :: Objeto -&gt; Estado -&gt; Bool
-<span class="lineno">   67 </span><span class="decl"><span class="istickedoff">posObjetoValido (Barril pos _) estado = ePosicaoBarrilLivre pos (objetosEstado estado) &amp;&amp; <span class="nottickedoff">ePosicaoMinhocaLivre pos (minhocasEstado estado)</span></span>
-<span class="lineno">   68 </span><span class="spaces"></span><span class="istickedoff">posObjetoValido (Disparo pos _ tipo _ _) estado =</span>
-<span class="lineno">   69 </span><span class="spaces">    </span><span class="istickedoff">case tipo of </span>
-<span class="lineno">   70 </span><span class="spaces">        </span><span class="istickedoff">Mina -&gt; ePosicaoBarrilLivre pos (objetosEstado estado)</span>
-<span class="lineno">   71 </span><span class="spaces">        </span><span class="istickedoff">Dinamite -&gt; ePosicaoBarrilLivre pos (objetosEstado estado)</span>
-<span class="lineno">   72 </span><span class="spaces">        </span><span class="istickedoff">_ -&gt; True</span></span>
-<span class="lineno">   73 </span>
-<span class="lineno">   74 </span>
-<span class="lineno">   75 </span>--c)
-<span class="lineno">   76 </span>
-<span class="lineno">   77 </span>eDisparosValidos :: [Objeto] -&gt; [Minhoca] -&gt; Bool
-<span class="lineno">   78 </span><span class="decl"><span class="istickedoff">eDisparosValidos objetos minhocas = disparosUnicos objetos &amp;&amp; objetosIndValidos minhocas objetos</span></span>
-<span class="lineno">   79 </span>
-<span class="lineno">   80 </span>objetosIndValidos :: [Minhoca] -&gt; [Objeto] -&gt; Bool
-<span class="lineno">   81 </span><span class="decl"><span class="istickedoff">objetosIndValidos minhocas (x:xs) </span>
-<span class="lineno">   82 </span><span class="spaces">    </span><span class="istickedoff">| validaDisparoIndividual minhocas x = objetosIndValidos <span class="nottickedoff">minhocas</span> xs </span>
-<span class="lineno">   83 </span><span class="spaces">    </span><span class="istickedoff">| <span class="tickonlytrue">otherwise</span> = False</span></span>
-<span class="lineno">   84 </span>
-<span class="lineno">   85 </span>configDisparo :: Objeto -&gt; Bool
-<span class="lineno">   86 </span><span class="decl"><span class="istickedoff">configDisparo (Barril _ _) = <span class="nottickedoff">True</span></span>
-<span class="lineno">   87 </span><span class="spaces"></span><span class="istickedoff">configDisparo (Disparo _ _ tipo _ _) = not (tipo `elem` [Jetpack, Escavadora])</span></span>
+<span class="lineno">   66 </span>ePosObjetoValido :: [Objeto] -&gt; Estado -&gt; Bool
+<span class="lineno">   67 </span><span class="decl"><span class="istickedoff">ePosObjetoValido [] _ = True</span>
+<span class="lineno">   68 </span><span class="spaces"></span><span class="istickedoff">ePosObjetoValido (x:xs) estado = posObjetoValido x estado &amp;&amp; ePosObjetoValido xs estado</span></span>
+<span class="lineno">   69 </span>
+<span class="lineno">   70 </span>posObjetoValido :: Objeto -&gt; Estado -&gt; Bool
+<span class="lineno">   71 </span>-- Barril: não colide com outro barril ou minhoca
+<span class="lineno">   72 </span><span class="decl"><span class="istickedoff">posObjetoValido barril@(Barril pos _) estado = </span>
+<span class="lineno">   73 </span><span class="spaces">    </span><span class="istickedoff">let outrosObjetos = removeElemento barril (objetosEstado estado)</span>
+<span class="lineno">   74 </span><span class="spaces">    </span><span class="istickedoff">in ePosicaoBarrilLivre <span class="nottickedoff">pos</span> outrosObjetos &amp;&amp; ePosicaoMinhocaLivre pos (minhocasEstado estado) </span>
+<span class="lineno">   75 </span><span class="spaces"></span><span class="istickedoff">-- Mina/Dinamite: não colidem com barril</span>
+<span class="lineno">   76 </span><span class="spaces"></span><span class="istickedoff">posObjetoValido (Disparo pos _ tipo _ _) estado =</span>
+<span class="lineno">   77 </span><span class="spaces">    </span><span class="istickedoff">case tipo of </span>
+<span class="lineno">   78 </span><span class="spaces">        </span><span class="istickedoff">Mina -&gt; ePosicaoBarrilLivre pos (objetosEstado estado)</span>
+<span class="lineno">   79 </span><span class="spaces">        </span><span class="istickedoff">Dinamite -&gt; ePosicaoBarrilLivre pos (objetosEstado estado)</span>
+<span class="lineno">   80 </span><span class="spaces">        </span><span class="istickedoff">_ -&gt; True</span></span>
+<span class="lineno">   81 </span>
+<span class="lineno">   82 </span>-- Função auxiliar para resolver Auto-colisão
+<span class="lineno">   83 </span>removeElemento :: Eq a =&gt; a -&gt; [a] -&gt; [a]
+<span class="lineno">   84 </span><span class="decl"><span class="istickedoff">removeElemento _ [] = <span class="nottickedoff">[]</span></span>
+<span class="lineno">   85 </span><span class="spaces"></span><span class="istickedoff">removeElemento e (x:xs)</span>
+<span class="lineno">   86 </span><span class="spaces">    </span><span class="istickedoff">| e == x = xs</span>
+<span class="lineno">   87 </span><span class="spaces">    </span><span class="istickedoff">| <span class="tickonlytrue">otherwise</span> = x : removeElemento e xs</span></span>
 <span class="lineno">   88 </span>
-<span class="lineno">   89 </span>tempDisparo :: TipoArma -&gt; Maybe Ticks -&gt; Bool
-<span class="lineno">   90 </span><span class="decl"><span class="istickedoff">tempDisparo Bazuca Nothing = <span class="nottickedoff">True</span> </span>
-<span class="lineno">   91 </span><span class="spaces"></span><span class="istickedoff">tempDisparo Bazuca (Just _) = <span class="nottickedoff">False</span> </span>
-<span class="lineno">   92 </span><span class="spaces"></span><span class="istickedoff">tempDisparo Mina Nothing = <span class="nottickedoff">True</span></span>
-<span class="lineno">   93 </span><span class="spaces"></span><span class="istickedoff">tempDisparo Mina (Just t) = t &gt;= 0 &amp;&amp; t &lt;= 2</span>
-<span class="lineno">   94 </span><span class="spaces"></span><span class="istickedoff">tempDisparo Dinamite (Just t) = <span class="nottickedoff">t &gt;= 0 &amp;&amp; t &lt;= 4</span></span>
-<span class="lineno">   95 </span><span class="spaces"></span><span class="istickedoff">tempDisparo Dinamite Nothing = False </span>
-<span class="lineno">   96 </span><span class="spaces"></span><span class="istickedoff">tempDisparo _ _ = <span class="nottickedoff">False</span></span></span>
-<span class="lineno">   97 </span>
-<span class="lineno">   98 </span>donoDisparoValido :: NumMinhoca -&gt; [Minhoca] -&gt; Bool
-<span class="lineno">   99 </span><span class="decl"><span class="istickedoff">donoDisparoValido n minhocas = eIndiceListaValido n minhocas</span></span>
+<span class="lineno">   89 </span>--c) 
+<span class="lineno">   90 </span>
+<span class="lineno">   91 </span>eDisparosValidos :: [Objeto] -&gt; [Minhoca] -&gt; Bool
+<span class="lineno">   92 </span><span class="decl"><span class="istickedoff">eDisparosValidos objetos minhocas = disparosUnicos objetos &amp;&amp; all (validaDisparoIndividual minhocas) objetos</span></span>
+<span class="lineno">   93 </span>
+<span class="lineno">   94 </span>validaDisparoIndividual :: [Minhoca] -&gt; Objeto -&gt; Bool
+<span class="lineno">   95 </span><span class="decl"><span class="istickedoff">validaDisparoIndividual _ (Barril _ _ ) = True </span>
+<span class="lineno">   96 </span><span class="spaces"></span><span class="istickedoff">validaDisparoIndividual minhocas d@(Disparo _ _ tipo tempo dono) = </span>
+<span class="lineno">   97 </span><span class="spaces">    </span><span class="istickedoff">configDisparo d &amp;&amp; </span>
+<span class="lineno">   98 </span><span class="spaces">    </span><span class="istickedoff">tempDisparo tipo tempo &amp;&amp; </span>
+<span class="lineno">   99 </span><span class="spaces">    </span><span class="istickedoff">donoDisparoValido dono minhocas</span></span> 
 <span class="lineno">  100 </span>
-<span class="lineno">  101 </span>paresUnicos :: Eq a =&gt; [a] -&gt; Bool
-<span class="lineno">  102 </span><span class="decl"><span class="istickedoff">paresUnicos [] = True</span>
-<span class="lineno">  103 </span><span class="spaces"></span><span class="istickedoff">paresUnicos (x:xs) = not (x `elem` xs) &amp;&amp; paresUnicos xs</span></span>
+<span class="lineno">  101 </span>configDisparo :: Objeto -&gt; Bool
+<span class="lineno">  102 </span><span class="decl"><span class="istickedoff">configDisparo (Barril _ _) = <span class="nottickedoff">True</span></span>
+<span class="lineno">  103 </span><span class="spaces"></span><span class="istickedoff">configDisparo (Disparo _ _ tipo _ _) = not (tipo `elem` [Jetpack, Escavadora])</span></span>
 <span class="lineno">  104 </span>
-<span class="lineno">  105 </span>donDisparo :: [Objeto] -&gt; [(NumMinhoca, TipoArma)]
-<span class="lineno">  106 </span><span class="decl"><span class="istickedoff">donDisparo [] = []</span>
-<span class="lineno">  107 </span><span class="spaces"></span><span class="istickedoff">donDisparo (Barril _ _ :xs) = <span class="nottickedoff">donDisparo xs</span></span>
-<span class="lineno">  108 </span><span class="spaces"></span><span class="istickedoff">donDisparo (Disparo _ _ tipo _ dono:xs) = (dono, <span class="nottickedoff">tipo</span>) : donDisparo xs</span></span>
-<span class="lineno">  109 </span>
-<span class="lineno">  110 </span>disparosUnicos :: [Objeto] -&gt; Bool
-<span class="lineno">  111 </span><span class="decl"><span class="istickedoff">disparosUnicos objetos = paresUnicos (donDisparo objetos)</span></span>
-<span class="lineno">  112 </span>
-<span class="lineno">  113 </span>validaDisparoIndividual :: [Minhoca] -&gt; Objeto -&gt; Bool
-<span class="lineno">  114 </span><span class="decl"><span class="istickedoff">validaDisparoIndividual _ (Barril _ _ ) = <span class="nottickedoff">True</span> </span>
-<span class="lineno">  115 </span><span class="spaces"></span><span class="istickedoff">validaDisparoIndividual minhocas d@(Disparo _ _ tipo tempo dono) = configDisparo d &amp;&amp; tempDisparo tipo tempo &amp;&amp; donoDisparoValido dono minhocas</span></span> 
+<span class="lineno">  105 </span>tempDisparo :: TipoArma -&gt; Maybe Ticks -&gt; Bool
+<span class="lineno">  106 </span><span class="decl"><span class="istickedoff">tempDisparo Bazuca Nothing = True </span>
+<span class="lineno">  107 </span><span class="spaces"></span><span class="istickedoff">tempDisparo Bazuca (Just _) = <span class="nottickedoff">False</span> </span>
+<span class="lineno">  108 </span><span class="spaces"></span><span class="istickedoff">tempDisparo Mina Nothing = <span class="nottickedoff">True</span></span>
+<span class="lineno">  109 </span><span class="spaces"></span><span class="istickedoff">tempDisparo Mina (Just t) = t &gt;= 0 &amp;&amp; t &lt;= 2</span>
+<span class="lineno">  110 </span><span class="spaces"></span><span class="istickedoff">tempDisparo Dinamite (Just t) = <span class="nottickedoff">t &gt;= 0 &amp;&amp; t &lt;= 4</span></span>
+<span class="lineno">  111 </span><span class="spaces"></span><span class="istickedoff">tempDisparo Dinamite Nothing = False </span>
+<span class="lineno">  112 </span><span class="spaces"></span><span class="istickedoff">tempDisparo _ _ = <span class="nottickedoff">False</span></span></span>
+<span class="lineno">  113 </span>
+<span class="lineno">  114 </span>donoDisparoValido :: NumMinhoca -&gt; [Minhoca] -&gt; Bool
+<span class="lineno">  115 </span><span class="decl"><span class="istickedoff">donoDisparoValido n minhocas = eIndiceListaValido n minhocas</span></span>
 <span class="lineno">  116 </span>
-<span class="lineno">  117 </span>
-<span class="lineno">  118 </span>--3.
-<span class="lineno">  119 </span>
-<span class="lineno">  120 </span>eMinhocasValidas :: [Minhoca] -&gt; Estado -&gt; Bool
-<span class="lineno">  121 </span>eMinhocasValidas [] _ = True 
-<span class="lineno">  122 </span><span class="decl"><span class="nottickedoff">eMinhocasValidas (x:xs) estado = minhocaValida x estado &amp;&amp; eMinhocasValidas xs estado</span>
-<span class="lineno">  123 </span><span class="spaces"></span><span class="nottickedoff">                                                                                    </span>
-<span class="lineno">  124 </span><span class="spaces"></span><span class="nottickedoff"></span></span>minhocaValida :: Minhoca -&gt; Estado -&gt; Bool
-<span class="lineno">  125 </span>minhocaValida minhoca e = posicaoValidaMinhoca &amp;&amp; vidaValidaMinhoca &amp;&amp; municoesValidasMinhoca
-<span class="lineno">  126 </span><span class="decl"><span class="nottickedoff"></span>
-<span class="lineno">  127 </span><span class="spaces"> </span><span class="nottickedoff">where</span>
-<span class="lineno">  128 </span><span class="spaces">    </span><span class="nottickedoff">mapa = mapaEstado e</span>
-<span class="lineno">  129 </span><span class="spaces">    </span><span class="nottickedoff">pos = posicaoMinhoca minhoca</span>
-<span class="lineno">  130 </span><span class="spaces">    </span><span class="nottickedoff">vida = vidaMinhoca minhoca</span>
-<span class="lineno">  131 </span><span class="spaces"></span><span class="nottickedoff"></span>
-<span class="lineno">  132 </span><span class="spaces">    </span><span class="nottickedoff">posicaoValidaMinhoca = case pos of</span>
-<span class="lineno">  133 </span><span class="spaces">       </span><span class="nottickedoff">Nothing -&gt; True</span>
-<span class="lineno">  134 </span><span class="spaces">       </span><span class="nottickedoff">Just p -&gt; ePosicaoMatrizValida p mapa &amp;&amp;</span>
-<span class="lineno">  135 </span><span class="spaces">                 </span><span class="nottickedoff">ePosicaoMapaLivre p mapa &amp;&amp;</span>
-<span class="lineno">  136 </span><span class="spaces">                 </span><span class="nottickedoff">ePosicaoMinhocaLivre p (minhocasEstado e) &amp;&amp;</span>
-<span class="lineno">  137 </span><span class="spaces">                 </span><span class="nottickedoff">ePosicaoBarrilLivre p (objetosEstado e)</span>
-<span class="lineno">  138 </span><span class="spaces"></span><span class="nottickedoff"></span>
-<span class="lineno">  139 </span><span class="spaces">    </span><span class="nottickedoff">terrenoAgua :: Posicao -&gt; Mapa -&gt; Bool</span>
-<span class="lineno">  140 </span><span class="spaces">    </span><span class="nottickedoff">terrenoAgua (l, c) mapa = case encontraPosicaoMatriz (l, c) mapa of</span>
-<span class="lineno">  141 </span><span class="spaces">       </span><span class="nottickedoff">Just Agua -&gt; True</span>
-<span class="lineno">  142 </span><span class="spaces">       </span><span class="nottickedoff">_  -&gt; False</span>
-<span class="lineno">  143 </span><span class="spaces"></span><span class="nottickedoff"></span>
-<span class="lineno">  144 </span><span class="spaces"></span><span class="nottickedoff"></span>
-<span class="lineno">  145 </span><span class="spaces">    </span><span class="nottickedoff">vidaValidaMinhoca = case (pos, vida) of</span>
-<span class="lineno">  146 </span><span class="spaces">       </span><span class="nottickedoff">(Nothing, Morta) -&gt; True                  </span>
-<span class="lineno">  147 </span><span class="spaces">       </span><span class="nottickedoff">(Just p, Morta) -&gt; terrenoAgua p mapa  </span>
-<span class="lineno">  148 </span><span class="spaces">       </span><span class="nottickedoff">(_, Viva v) -&gt; v &gt;= 0 &amp;&amp; v &lt;= 100            </span>
-<span class="lineno">  149 </span><span class="spaces"></span><span class="nottickedoff"></span>
-<span class="lineno">  150 </span><span class="spaces">    </span><span class="nottickedoff">municoesValidasMinhoca = jetpackMinhoca minhoca &gt;= 0 &amp;&amp;</span>
-<span class="lineno">  151 </span><span class="spaces">                             </span><span class="nottickedoff">escavadoraMinhoca minhoca &gt;= 0 &amp;&amp;</span>
-<span class="lineno">  152 </span><span class="spaces">                             </span><span class="nottickedoff">bazucaMinhoca minhoca &gt;= 0 &amp;&amp;</span>
-<span class="lineno">  153 </span><span class="spaces">                             </span><span class="nottickedoff">minaMinhoca minhoca &gt;= 0 &amp;&amp;</span>
-<span class="lineno">  154 </span><span class="spaces">                             </span><span class="nottickedoff">dinamiteMinhoca minhoca &gt;= 0</span>
-<span class="lineno">  155 </span><span class="spaces"></span><span class="nottickedoff">                                                        </span>
-<span class="lineno">  156 </span><span class="spaces"></span><span class="nottickedoff"></span></span>
-<span class="lineno">  157 </span>
+<span class="lineno">  117 </span>paresUnicos :: Eq a =&gt; [a] -&gt; Bool
+<span class="lineno">  118 </span><span class="decl"><span class="istickedoff">paresUnicos [] = True</span>
+<span class="lineno">  119 </span><span class="spaces"></span><span class="istickedoff">paresUnicos (x:xs) = not (x `elem` xs) &amp;&amp; paresUnicos xs</span></span>
+<span class="lineno">  120 </span>
+<span class="lineno">  121 </span>donDisparo :: [Objeto] -&gt; [(NumMinhoca, TipoArma)]
+<span class="lineno">  122 </span><span class="decl"><span class="istickedoff">donDisparo [] = []</span>
+<span class="lineno">  123 </span><span class="spaces"></span><span class="istickedoff">donDisparo (Barril _ _ :xs) = donDisparo xs</span>
+<span class="lineno">  124 </span><span class="spaces"></span><span class="istickedoff">donDisparo (Disparo _ _ tipo _ dono:xs) = (dono, <span class="nottickedoff">tipo</span>) : donDisparo xs</span></span>
+<span class="lineno">  125 </span>
+<span class="lineno">  126 </span>disparosUnicos :: [Objeto] -&gt; Bool
+<span class="lineno">  127 </span><span class="decl"><span class="istickedoff">disparosUnicos objetos = paresUnicos (donDisparo objetos)</span></span>
+<span class="lineno">  128 </span>
+<span class="lineno">  129 </span>
+<span class="lineno">  130 </span>
+<span class="lineno">  131 </span>--3. 
+<span class="lineno">  132 </span>
+<span class="lineno">  133 </span>eMinhocasValidas :: [Minhoca] -&gt; Estado -&gt; Bool
+<span class="lineno">  134 </span><span class="decl"><span class="istickedoff">eMinhocasValidas [] _ = True </span>
+<span class="lineno">  135 </span><span class="spaces"></span><span class="istickedoff">eMinhocasValidas (x:xs) estado = minhocaValida x estado &amp;&amp; eMinhocasValidas xs <span class="nottickedoff">estado</span></span></span>
+<span class="lineno">  136 </span>
+<span class="lineno">  137 </span>minhocaValida :: Minhoca -&gt; Estado -&gt; Bool
+<span class="lineno">  138 </span><span class="decl"><span class="istickedoff">minhocaValida minhoca estado = posicaoValidaMinhoca &amp;&amp; vidaValidaMinhoca &amp;&amp; municoesValidasMinhoca</span>
+<span class="lineno">  139 </span><span class="spaces"></span><span class="istickedoff"></span>
+<span class="lineno">  140 </span><span class="spaces"> </span><span class="istickedoff">where</span>
+<span class="lineno">  141 </span><span class="spaces">    </span><span class="istickedoff">mapa = mapaEstado estado</span>
+<span class="lineno">  142 </span><span class="spaces">    </span><span class="istickedoff">pos = posicaoMinhoca minhoca</span>
+<span class="lineno">  143 </span><span class="spaces">    </span><span class="istickedoff">vida = vidaMinhoca minhoca</span>
+<span class="lineno">  144 </span><span class="spaces">    </span><span class="istickedoff">objetos = objetosEstado estado</span>
+<span class="lineno">  145 </span><span class="spaces">    </span><span class="istickedoff">minhocas = minhocasEstado estado</span>
+<span class="lineno">  146 </span><span class="spaces"></span><span class="istickedoff"></span>
+<span class="lineno">  147 </span><span class="spaces">    </span><span class="istickedoff">posicaoValidaMinhoca = case pos of</span>
+<span class="lineno">  148 </span><span class="spaces">       </span><span class="istickedoff">Nothing -&gt; True</span>
+<span class="lineno">  149 </span><span class="spaces">       </span><span class="istickedoff">Just p -&gt; </span>
+<span class="lineno">  150 </span><span class="spaces">        </span><span class="istickedoff">ePosicaoMatrizValida p mapa &amp;&amp; </span>
+<span class="lineno">  151 </span><span class="spaces">        </span><span class="istickedoff">ePosicaoMapaLivre p mapa &amp;&amp; </span>
+<span class="lineno">  152 </span><span class="spaces">        </span><span class="istickedoff">ePosicaoMinhocaLivre <span class="nottickedoff">p</span> (removeElemento minhoca minhocas) &amp;&amp; </span>
+<span class="lineno">  153 </span><span class="spaces">        </span><span class="istickedoff">ePosicaoBarrilLivre p objetos </span>
+<span class="lineno">  154 </span><span class="spaces">    </span><span class="istickedoff"></span>
+<span class="lineno">  155 </span><span class="spaces"></span><span class="istickedoff"></span>
+<span class="lineno">  156 </span><span class="spaces">    </span><span class="istickedoff">terrenoAgua :: Posicao -&gt; Mapa -&gt; Bool</span>
+<span class="lineno">  157 </span><span class="spaces">    </span><span class="istickedoff"><span class="nottickedoff">terrenoAgua pos mapa = case encontraPosicaoMatriz pos mapa of</span></span>
+<span class="lineno">  158 </span><span class="spaces">       </span><span class="istickedoff"><span class="nottickedoff">Just Agua -&gt; True </span></span>
+<span class="lineno">  159 </span><span class="spaces">       </span><span class="istickedoff"><span class="nottickedoff">_  -&gt; False</span></span>
+<span class="lineno">  160 </span><span class="spaces"></span><span class="istickedoff"></span>
+<span class="lineno">  161 </span><span class="spaces">    </span><span class="istickedoff">vidaValidaMinhoca = case (pos, vida) of</span>
+<span class="lineno">  162 </span><span class="spaces">       </span><span class="istickedoff">(Nothing, Morta) -&gt; True</span>
+<span class="lineno">  163 </span><span class="spaces">       </span><span class="istickedoff">(Nothing, Viva _) -&gt; <span class="nottickedoff">False</span></span>
+<span class="lineno">  164 </span><span class="spaces">       </span><span class="istickedoff">(Just p, Morta) -&gt; True                   </span>
+<span class="lineno">  165 </span><span class="spaces">       </span><span class="istickedoff">(Just p, Viva v) -&gt; </span>
+<span class="lineno">  166 </span><span class="spaces">        </span><span class="istickedoff"><span class="nottickedoff">let vidaOK = v &gt;= 0 &amp;&amp; v &lt;= 100</span></span>
+<span class="lineno">  167 </span><span class="spaces">        </span><span class="istickedoff"><span class="nottickedoff">in vidaOK &amp;&amp; not (terrenoAgua p mapa)</span>            </span>
+<span class="lineno">  168 </span><span class="spaces"></span><span class="istickedoff"></span>
+<span class="lineno">  169 </span><span class="spaces">    </span><span class="istickedoff">municoesValidasMinhoca = </span>
+<span class="lineno">  170 </span><span class="spaces">        </span><span class="istickedoff">jetpackMinhoca minhoca &gt;= 0 &amp;&amp; </span>
+<span class="lineno">  171 </span><span class="spaces">        </span><span class="istickedoff">escavadoraMinhoca minhoca &gt;= 0 &amp;&amp; </span>
+<span class="lineno">  172 </span><span class="spaces">        </span><span class="istickedoff">bazucaMinhoca minhoca &gt;= 0 &amp;&amp; </span>
+<span class="lineno">  173 </span><span class="spaces">        </span><span class="istickedoff">minaMinhoca minhoca &gt;= 0 &amp;&amp; </span>
+<span class="lineno">  174 </span><span class="spaces">        </span><span class="istickedoff">dinamiteMinhoca minhoca &gt;= 0</span></span>
+<span class="lineno">  175 </span>
+<span class="lineno">  176 </span>
+<span class="lineno">  177 </span>
 
 </pre>
 </body>
