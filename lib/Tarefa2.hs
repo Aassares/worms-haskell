@@ -1,3 +1,5 @@
+{-# OPTIONS_GHC -Wno-incomplete-patterns #-}
+{-# OPTIONS_GHC -Wno-unused-local-binds #-}
 {-|
 Module      : Tarefa2
 Description : Efetuar jogadas.

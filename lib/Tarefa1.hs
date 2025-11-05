@@ -163,7 +163,7 @@ minhocaValida minhoca estado = posicaoValidaMinhoca && vidaValidaMinhoca && muni
        (Nothing, Viva _) -> False
        (Just p, Morta) -> True                   
        (Just p, Viva v) -> 
-        let vidaOK = v > 0 && v <= 100
+        let vidaOK = v >= 0 && v <= 100
         in vidaOK && not (terrenoAgua p mapa)            
 
     municoesValidasMinhoca = 

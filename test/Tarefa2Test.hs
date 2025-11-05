@@ -6,9 +6,29 @@ import Magic
 
 -- | Definir aqui os testes do grupo para a Tarefa 2
 testesTarefa2 :: [(NumMinhoca,Jogada,Estado)]
-testesTarefa2 = jogadasTeste
+-- testesTarefa2 = jogadasTeste 
+
+-- ## GRUPO 1: Testes de Movimento
+--testesTarefa2 = movimentosTeste
+
+-- ## GRUPO 2: Testes de Disparo
+-- testesTarefa2 = disparosTeste
+
+-- ## GRUPO 3
+testesTarefa2 = take 20 movimentosTeste -- Primeiros 20 testes de movimento
+--testesTarefa2 = drop 20 movimentosTeste -- Restantes testes de movimento
+-- testesTarefa2 = take 23 disparosTeste   -- Primeira metade dos testes de disparo
+-- testesTarefa2 = drop 23 disparosTeste   -- Segunda metade dos testes de disparo
 
 
+dataTarefa2 :: IO TaskData
+dataTarefa2 = do
+    let ins = testesTarefa2
+    outs <- mapM (\(i,j,e) -> runTest $ efetuaJogada i j e) ins
+    return $ T2 ins outs
+
+main :: IO ()
+main = runFeedback =<< dataTarefa2
 
 -- MINHOCAS VÁLIDAS
 minhocaValida1 = Minhoca{posicaoMinhoca=Just (3,0), vidaMinhoca=Morta, jetpackMinhoca=100, escavadoraMinhoca=200, bazucaMinhoca=150, minaMinhoca=3, dinamiteMinhoca=1} -- posição válida, morta, munições >= 0
@@ -35,7 +55,7 @@ barrilValido3 = Barril{posicaoBarril=(2,0),explodeBarril = False }
 mapaOk = [[Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar]
     ,[Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar]
     ,[Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar]
-    ,[Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar]
+    ,[Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar] 
     ,[Terra,Terra,Terra,Terra,Terra,Ar,Ar,Ar,Ar,Ar]
     ,[Terra,Terra,Terra,Terra,Terra,Pedra,Pedra,Agua,Agua,Agua]
     ]
@@ -179,6 +199,54 @@ estadoPedra = Estado
     }
 
 
+
+movimentosTeste =
+    [ (1 :: Int, Move Norte, estadoBase)
+    , (0 :: Int, Move Sul, estadoBase)
+    , (0 :: Int, Move Este, estadoBase)
+    , (0 :: Int, Move Oeste, estadoBase)
+    , (1 :: Int, Move Nordeste, estadoBase)
+    , (0 :: Int, Move Noroeste, estadoBase)
+    , (1 :: Int, Move Sudeste, estadoBase)
+    , (0 :: Int, Move Sudoeste, estadoBase)
+    , (0 :: Int, Move Norte, estadoNoAr)
+    , (0 :: Int, Move Norte, estadoBordaNorte)
+    , (0 :: Int, Move Este, estadoProxAgua)
+    , (1 :: Int, Move Norte, estadoBase)
+    , (0 :: Int, Move Oeste, estadoBase)
+    , (1 :: Int, Move Sul, estadoBase)
+    , (0 :: Int, Move Nordeste, estadoBase)
+    , (1 :: Int, Move Noroeste, estadoBase)
+    , (0 :: Int, Move Sudeste, estadoBase)
+    , (1 :: Int, Move Sudoeste, estadoBase)
+    , (0 :: Int, Move Norte, estadoBase)
+    , (1 :: Int, Move Sul, estadoBase)
+    , (0 :: Int, Move Este, estadoBase)
+    , (1 :: Int, Move Oeste, estadoBase)
+    , (0 :: Int, Move Nordeste, estadoBase)
+    , (1 :: Int, Move Noroeste, estadoBase)
+    , (0 :: Int, Move Sudeste, estadoBase)
+    , (1 :: Int, Move Sudoeste, estadoBase)
+    , (0 :: Int, Move Norte, estadoNoAr)
+    , (1 :: Int, Move Sul, estadoNoAr)
+    , (0 :: Int, Move Este, estadoNoAr)
+    , (1 :: Int, Move Oeste, estadoNoAr)
+    , (0 :: Int, Move Nordeste, estadoBordaNorte)
+    , (1 :: Int, Move Noroeste, estadoBordaNorte) 
+    , (0 :: Int, Move Sudeste, estadoBordaNorte)
+    , (1 :: Int, Move Sudoeste, estadoBordaNorte)
+    , (0 :: Int, Move Norte, estadoProxAgua)
+    , (1 :: Int, Move Sul, estadoProxAgua)
+    , (0 :: Int, Move Este, estadoProxAgua)
+    , (1 :: Int, Move Oeste, estadoProxAgua)
+    , (0 :: Int, Move Nordeste, estadoProxAgua)
+    , (1 :: Int, Move Noroeste, estadoProxAgua)
+    , (0 :: Int, Move Sudeste, estadoProxAgua)
+    , (1 :: Int, Move Sudoeste, estadoProxAgua)
+    ]
+
+
+
 disparosTeste =
     [ (1 :: Int, Dispara Jetpack Norte, estadoBase)
     , (0 :: Int, Dispara Jetpack Nordeste, estadoNoAr)
@@ -201,19 +269,33 @@ disparosTeste =
     , (1 :: Int, Dispara Jetpack Nordeste, estadoBase)
     , (1 :: Int, Dispara Jetpack Noroeste, estadoBase)
     , (1 :: Int, Dispara Jetpack Sudeste, estadoBase)
-
-
+    , (1 :: Int, Dispara Jetpack Sudoeste, estadoBase)
+    , (1 :: Int, Dispara Escavadora Norte, estadoBase)
+    , (1 :: Int, Dispara Escavadora Sul, estadoBase)
+    , (1 :: Int, Dispara Escavadora Este, estadoBase)
+    , (1 :: Int, Dispara Escavadora Oeste, estadoBase)
+    , (1 :: Int, Dispara Bazuca Norte, estadoBase)
+    , (1 :: Int, Dispara Bazuca Sul, estadoBase)
+    , (1 :: Int, Dispara Bazuca Este, estadoBase)
+    , (1 :: Int, Dispara Bazuca Oeste, estadoBase)
+    , (1 :: Int, Dispara Bazuca Nordeste, estadoBase)
+    , (1 :: Int, Dispara Bazuca Noroeste, estadoBase)
+    , (1 :: Int, Dispara Bazuca Sudeste, estadoBase)
+    , (1 :: Int, Dispara Bazuca Sudoeste, estadoBase)
+    , (1 :: Int, Dispara Mina Norte, estadoBase)
+    , (1 :: Int, Dispara Mina Sul, estadoBase)
+    , (1 :: Int, Dispara Mina Este, estadoBase)
+    , (1 :: Int, Dispara Mina Oeste, estadoBase)
+    , (1 :: Int, Dispara Dinamite Norte, estadoBase)
+    , (1 :: Int, Dispara Dinamite Sul, estadoBase)
+    , (1 :: Int, Dispara Dinamite Este, estadoBase)
+    , (1 :: Int, Dispara Dinamite Oeste, estadoBase)
+    , (1 :: Int, Dispara Dinamite Nordeste, estadoBase)
+    , (1 :: Int, Dispara Dinamite Noroeste, estadoBase)
+    , (1 :: Int, Dispara Dinamite Sudeste, estadoBase)
+    , (1 :: Int, Dispara Dinamite Sudoeste, estadoBase)
     ]
 
 
 
-jogadasTeste = disparosTeste 
-
-dataTarefa2 :: IO TaskData
-dataTarefa2 = do
-    let ins = testesTarefa2
-    outs <- mapM (\(i,j,e) -> runTest $ efetuaJogada i j e) ins
-    return $ T2 ins outs
-
-main :: IO ()
-main = runFeedback =<< dataTarefa2
+jogadasTeste = disparosTeste ++ movimentosTeste

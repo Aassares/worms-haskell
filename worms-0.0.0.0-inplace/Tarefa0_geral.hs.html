@@ -148,7 +148,7 @@ span.spaces    { background: white }
 <span class="lineno">  129 </span>encontraPosicaoMatriz :: Posicao -&gt; Matriz a -&gt; Maybe a
 <span class="lineno">  130 </span><span class="decl"><span class="istickedoff">encontraPosicaoMatriz (l, c) matriz</span>
 <span class="lineno">  131 </span><span class="spaces">    </span><span class="istickedoff">| <span class="tickonlytrue">ePosicaoMatrizValida (l, c) matriz</span> = </span>
-<span class="lineno">  132 </span><span class="spaces">        </span><span class="istickedoff">let t = matriz !! l</span>
+<span class="lineno">  132 </span><span class="spaces">        </span><span class="istickedoff">let t = matriz !! l </span>
 <span class="lineno">  133 </span><span class="spaces">        </span><span class="istickedoff">in Just (t !! c)</span>
 <span class="lineno">  134 </span><span class="spaces">    </span><span class="istickedoff">| <span class="nottickedoff">otherwise</span> = <span class="nottickedoff">Nothing</span></span></span>
 <span class="lineno">  135 </span>
@@ -159,33 +159,35 @@ span.spaces    { background: white }
 <span class="lineno">  140 </span>atualizaPosicaoMatriz :: Posicao -&gt; a -&gt; Matriz a -&gt; Matriz a
 <span class="lineno">  141 </span><span class="decl"><span class="nottickedoff">atualizaPosicaoMatriz _ _ [] = []</span>
 <span class="lineno">  142 </span><span class="spaces"></span><span class="nottickedoff">atualizaPosicaoMatriz (l, c) n matriz =</span>
-<span class="lineno">  143 </span><span class="spaces">    </span><span class="nottickedoff">let Just t = encontraIndiceLista l matriz</span>
-<span class="lineno">  144 </span><span class="spaces">        </span><span class="nottickedoff">t' = atualizaIndiceLista c n t</span>
-<span class="lineno">  145 </span><span class="spaces">    </span><span class="nottickedoff">in atualizaIndiceLista l t' matriz</span></span>
-<span class="lineno">  146 </span>
-<span class="lineno">  147 </span>
-<span class="lineno">  148 </span>-- | Aplica uma sequência de movimentações a uma posição, pela ordem em que ocorrem na lista.
-<span class="lineno">  149 </span>moveDirecoesPosicao :: [Direcao] -&gt; Posicao -&gt; Posicao
-<span class="lineno">  150 </span><span class="decl"><span class="nottickedoff">moveDirecoesPosicao [] pos = pos</span>
-<span class="lineno">  151 </span><span class="spaces"></span><span class="nottickedoff">moveDirecoesPosicao (x:xs) pos = moveDirecoesPosicao xs (movePosicao x pos)</span></span>
-<span class="lineno">  152 </span>
-<span class="lineno">  153 </span>
-<span class="lineno">  154 </span>-- | Aplica a mesma movimentação a uma lista de posições.
-<span class="lineno">  155 </span>moveDirecaoPosicoes :: Direcao -&gt; [Posicao] -&gt; [Posicao]
-<span class="lineno">  156 </span><span class="decl"><span class="nottickedoff">moveDirecaoPosicoes _ [] = []</span>
-<span class="lineno">  157 </span><span class="spaces"></span><span class="nottickedoff">moveDirecaoPosicoes d (x:xs) = movePosicao d x : moveDirecaoPosicoes d xs</span></span>
-<span class="lineno">  158 </span>
-<span class="lineno">  159 </span>
-<span class="lineno">  160 </span>-- | Verifica se uma matriz é válida, no sentido em que modela um rectângulo.
-<span class="lineno">  161 </span>--
-<span class="lineno">  162 </span>-- __NB:__ Todas as linhas devem ter o mesmo número de colunas. 
-<span class="lineno">  163 </span>eMatrizValida :: Matriz a -&gt; Bool
-<span class="lineno">  164 </span><span class="decl"><span class="istickedoff">eMatrizValida [] = <span class="nottickedoff">True</span> </span>
-<span class="lineno">  165 </span><span class="spaces"></span><span class="istickedoff">eMatrizValida [_] = True </span>
-<span class="lineno">  166 </span><span class="spaces"></span><span class="istickedoff">eMatrizValida (x:y:xs) = length x == length y &amp;&amp; eMatrizValida (y:xs)</span></span>
-<span class="lineno">  167 </span>
-<span class="lineno">  168 </span>
+<span class="lineno">  143 </span><span class="spaces">    </span><span class="nottickedoff">case encontraIndiceLista l matriz of </span>
+<span class="lineno">  144 </span><span class="spaces">        </span><span class="nottickedoff">Just t -&gt; </span>
+<span class="lineno">  145 </span><span class="spaces">            </span><span class="nottickedoff">let t' = atualizaIndiceLista c n t </span>
+<span class="lineno">  146 </span><span class="spaces">            </span><span class="nottickedoff">in atualizaIndiceLista l t' matriz</span>
+<span class="lineno">  147 </span><span class="spaces">        </span><span class="nottickedoff">Nothing -&gt; matriz</span></span>
+<span class="lineno">  148 </span>
+<span class="lineno">  149 </span>
+<span class="lineno">  150 </span>-- | Aplica uma sequência de movimentações a uma posição, pela ordem em que ocorrem na lista.
+<span class="lineno">  151 </span>moveDirecoesPosicao :: [Direcao] -&gt; Posicao -&gt; Posicao
+<span class="lineno">  152 </span><span class="decl"><span class="nottickedoff">moveDirecoesPosicao [] pos = pos</span>
+<span class="lineno">  153 </span><span class="spaces"></span><span class="nottickedoff">moveDirecoesPosicao (x:xs) pos = moveDirecoesPosicao xs (movePosicao x pos)</span></span>
+<span class="lineno">  154 </span>
+<span class="lineno">  155 </span>
+<span class="lineno">  156 </span>-- | Aplica a mesma movimentação a uma lista de posições.
+<span class="lineno">  157 </span>moveDirecaoPosicoes :: Direcao -&gt; [Posicao] -&gt; [Posicao]
+<span class="lineno">  158 </span><span class="decl"><span class="nottickedoff">moveDirecaoPosicoes _ [] = []</span>
+<span class="lineno">  159 </span><span class="spaces"></span><span class="nottickedoff">moveDirecaoPosicoes d (x:xs) = movePosicao d x : moveDirecaoPosicoes d xs</span></span>
+<span class="lineno">  160 </span>
+<span class="lineno">  161 </span>
+<span class="lineno">  162 </span>-- | Verifica se uma matriz é válida, no sentido em que modela um rectângulo.
+<span class="lineno">  163 </span>--
+<span class="lineno">  164 </span>-- __NB:__ Todas as linhas devem ter o mesmo número de colunas. 
+<span class="lineno">  165 </span>eMatrizValida :: Matriz a -&gt; Bool
+<span class="lineno">  166 </span><span class="decl"><span class="istickedoff">eMatrizValida [] = <span class="nottickedoff">True</span> </span>
+<span class="lineno">  167 </span><span class="spaces"></span><span class="istickedoff">eMatrizValida [_] = True </span>
+<span class="lineno">  168 </span><span class="spaces"></span><span class="istickedoff">eMatrizValida (x:y:xs) = length x == length y &amp;&amp; eMatrizValida (y:xs)</span></span>
 <span class="lineno">  169 </span>
+<span class="lineno">  170 </span>
+<span class="lineno">  171 </span>
 
 </pre>
 </body>
