@@ -29,8 +29,7 @@ avancaEstado e@(Estado mapa objetos minhocas) = foldr aplicaDanos e' danoss
 
 avancaMinhoca :: Estado -> NumMinhoca -> Minhoca -> Minhoca
 avancaMinhoca _ _ m@(Minhoca {posicaoMinhoca = Nothing}) = m
-avancaMinhoca _ _ m@(Minhoca {vidaMinhoca = Morta}) = m
-avancaMinhoca estado _ m@(Minhoca {posicaoMinhoca = Just pos, vidaMinhoca = Viva v}) =
+avancaMinhoca estado _ m@(Minhoca {posicaoMinhoca = Just pos, vidaMinhoca = _}) =
     let mapa = mapaEstado estado
         terrenoAtual = encontraPosicaoMatriz pos mapa
     in case terrenoAtual of
