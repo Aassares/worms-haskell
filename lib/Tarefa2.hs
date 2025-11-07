@@ -10,104 +10,88 @@ module Tarefa2 where
 
 import Labs2025
 import Tarefa0_2025
-import Labs2025 (Minhoca (posicaoMinhoca, Minhoca, vidaMinhoca), Jogada (Move), Estado (minhocasEstado), Terreno (Ar))
-import Data.Bool (Bool)
-import Tarefa0_2025 (ePosicaoEstadoLivre)
-import Tarefa0_geral (movePosicao, Direcao, Posicao)
-import Data.Maybe (Maybe(Nothing))
-
-
-
+import Labs2025 
 
 -- | Função principal da Tarefa 2. Recebe o índice de uma minhoca na lista de minhocas, uma jogada, um estado e retorna um novo estado em que essa minhoca efetuou essa jogada.
 efetuaJogada :: NumMinhoca -> Jogada -> Estado -> Estado
 efetuaJogada n j e =
     case encontraIndiceLista n (minhocasEstado e) of 
-
         Nothing -> e
-
         Just minhoca -> 
             let 
                 minhocas = minhocasEstado e
-                
                 atualizarMinhoca = case j of 
                     Move d -> movimentarMinhoca minhoca d e
+                    Dispara _ _ -> minhoca 
                 
-                novasMinhocas = atualizaIndiceLista n minhoca minhocas 
+                novasMinhocas = atualizaIndiceLista n atualizarMinhoca minhocas 
             in 
                 e {minhocasEstado = novasMinhocas}
-
--- Funções auxiliares
 
 minhocaNoAr :: Minhoca -> Estado -> Bool
 minhocaNoAr minhoca estado = case posicaoMinhoca minhoca of
     Nothing -> False
-    Just pos -> terrenoAtual == Just Ar && posinfLivre
+    Just pos -> terrenoAtual == Just Ar && posInfLivre
      where
-        mapa = mapaEstado estado
-        terrenoAtual = encontraPosicaoMatriz pos mapa
-        posinfLivre = ePosicaoEstadoLivre (movePosicao Sul pos) estado      
-
+        terrenoAtual = encontraPosicaoMatriz pos (mapaEstado estado)
+        posInfLivre = ePosicaoEstadoLivre (movePosicao Sul pos) estado      
 
 minhocaNaAgua :: Minhoca -> Estado -> Bool
 minhocaNaAgua minhoca estado = case posicaoMinhoca minhoca of
     Nothing -> False
-    Just pos -> terrenoAtual == Just Agua && posinfLivre
+    Just pos -> terrenoAtual == Just Agua && posInfLivre
      where
-        mapa = mapaEstado estado
-        terrenoAtual = encontraPosicaoMatriz pos mapa
-        posinfLivre = ePosicaoEstadoLivre (movePosicao Sul pos) estado
+        terrenoAtual = encontraPosicaoMatriz pos (mapaEstado estado)
+        posInfLivre = ePosicaoEstadoLivre (movePosicao Sul pos) estado
 
 minhocaNoChao :: Posicao -> Estado -> Bool
 minhocaNoChao posicao estado =
-    let 
-        posinf = movePosicao Sul posicao
-    in
-        not (ePosicaoEstadoLivre posinf estado)
+    let posInf = movePosicao Sul posicao
+    in not (ePosicaoEstadoLivre posInf estado)
+
+minhocaViva :: Minhoca -> Bool                                              
+minhocaViva minhoca = case vidaMinhoca minhoca of
+        Viva _ -> True
+        Morta -> False
+
+morreMinhoca :: Minhoca -> Minhoca
+morreMinhoca minhoca = minhoca {vidaMinhoca = Morta, posicaoMinhoca = Nothing}
+
+movimentarMinhoca :: Minhoca -> Direcao -> Estado -> Minhoca
+movimentarMinhoca minhoca direcao estado =
+    if not (minhocaViva minhoca ) then
+        minhoca 
+    else 
+        case posicaoMinhoca minhoca of 
+            Nothing -> minhoca 
+            Just pos -> 
+
+                if minhocaNoAr minhoca estado then
+                    minhoca
+                else
+                    let 
+                        novaPosicao = movePosicao direcao pos
+                        noChao = minhocaNoChao pos estado
+                    in 
+                        if not (ePosicaoMatrizValida novaPosicao (mapaEstado estado)) then
+                            morreMinhoca minhoca
+                        else if encontraPosicaoMatriz novaPosicao (mapaEstado estado) == Just Agua then
+                                minhoca {vidaMinhoca = Morta, posicaoMinhoca = Just novaPosicao}
+                        else if ePosicaoEstadoLivre novaPosicao estado then    
+                                if direcao `elem` [Norte, Nordeste, Noroeste] && not noChao then
+                                    minhoca
+                                else minhoca {posicaoMinhoca = Just novaPosicao}
+                        else minhoca
+
+{--
 
 
 
-{-posicaoMovimentoValido :: Minhoca -> Estado -> Bool
-posicaoMovimentoValido minhoca estado
-    | ePosicaoEstadoLivre (movePosicao direcao (posicaoMinhoca minhoca)) = True 
-    | otherwise = False
--}
 
 
 
 
 
-
-
-
-estaViva :: Minhoca -> Bool
-estaViva minhoca = case vidaMinhoca minhoca of 
-    Viva _ -> True 
-    Morta -> False 
-
-
-morreNaAgua :: Minhoca -> Posicao -> Minhoca 
-morreNaAgua (Minhoca p vida j e b m d) pos = 
-    Minhoca (Just pos) Morta j e b m d  
-
-
-
-
-------------------------------------------------------
---MOVIMENTAR 
-------------------------------------------------------
-
-subida :: Direcao -> Bool 
-subida x = x `elem` [Norte, Nordeste, Noroeste]
-
-
-atualizarEstadoMinhoca :: NumMinhoca -> Minhoca -> Estado -> Estado 
-atualizarEstadoMinhoca n minhoca (Estado mapa objs minhocas) = 
-    Estado mapa objs (atualizaIndiceLista n minhoca minhocas)
-
-
-moverMinhoca :: NumMinhoca -> Minhoca -> Posicao -> Estado -> Estado 
-moverMinhoca n (Minhoca p vida j es b m d) novaPos e = atualizarEstadoMinhoca n (Minhoca (Just novaPos) vida j es b m d) e
 
 
 
@@ -377,3 +361,4 @@ modificacoesDinamite n minhoca posAtual dir e = if not (ePosicaoMatrizValida pos
         novaDinamite = Disparo {posicaoDisparo = posFinal, direcaoDisparo = dir, tipoDisparo = Dinamite, tempoDisparo = Just 4, donoDisparo = n}
 
         estadoComMinhocaTiraMunicao = atualizarEstadoMinhoca n menosMunicao e 
+--}
