@@ -117,7 +117,7 @@ minhocaValida minhoca estado = posicaoValidaMinhoca && vidaValidaMinhoca && muni
                             Nothing -> True
                             Just p ->
                                 let posicoesOutrasMinhocas = 
-                                        [pos | m <- minhocas, m/= minhoca, Just pos <- [posicaoMinhoca m]] 
+                                        [pos | m <- removeElemento minhoca minhocas, Just pos <- [posicaoMinhoca m]] 
                                 in  ePosicaoMatrizValida p mapa && 
                                     ePosicaoMapaLivre p mapa && 
                                     not (p `elem` posicoesOutrasMinhocas) && 

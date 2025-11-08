@@ -1,5 +1,7 @@
 {-# OPTIONS_GHC -Wno-incomplete-patterns #-}
 {-# OPTIONS_GHC -Wno-unused-local-binds #-}
+{-# OPTIONS_GHC -Wno-unrecognised-pragmas #-}
+{-# HLINT ignore "Use guards" #-}
 {-|
 Module      : Tarefa2
 Description : Efetuar jogadas.
@@ -18,9 +20,8 @@ efetuaJogada n (Move d) e =
         Nothing -> e
         Just minhoca -> 
             let 
-                minhocas = minhocasEstado e 
                 atualizarMinhoca = movimentarMinhoca minhoca d e
-                novasMinhocas = atualizaIndiceLista n atualizarMinhoca minhocas   
+                novasMinhocas = atualizaIndiceLista n atualizarMinhoca (minhocasEstado e)   
             in 
                 e {minhocasEstado = novasMinhocas}
 efetuaJogada n (Dispara arma d) e = efetuaDisparo n arma d e
@@ -108,16 +109,20 @@ atualizaMinhocaEstado n minhoca estado = estado {minhocasEstado = atualizaIndice
 
 aplicaJetpack :: NumMinhoca -> Minhoca -> Posicao -> Estado -> Estado
 aplicaJetpack n minhoca destino estado =
-    if ePosicaoEstadoLivre destino estado then
+    if not (ePosicaoMatrizValida destino (mapaEstado estado)) then
+        let minhocaMorta = minhoca {vidaMinhoca = Morta, posicaoMinhoca = Nothing}
+        in atualizaMinhocaEstado n minhocaMorta estado 
+    else if ePosicaoEstadoLivre destino estado then
         let novaMinhoca = minhoca {posicaoMinhoca = Just destino}
         in atualizaMinhocaEstado n novaMinhoca estado 
-    else atualizaMinhocaEstado n minhoca estado
+    else atualizaMinhocaEstado n minhoca estado 
 
 aplicaEscavadora :: NumMinhoca -> Minhoca -> Posicao -> Estado -> Estado
 aplicaEscavadora n minhoca destino estado =
     let mapa = mapaEstado estado 
         terrenoDestino = encontraPosicaoMatriz destino mapa 
-        movValido = (terrenoDestino /= Just Pedra) && 
+        movValido = (terrenoDestino /= Just Pedra) &&
+                    ePosicaoMatrizValida destino mapa && 
                     ePosicaoMinhocaLivre destino (minhocasEstado estado) && 
                     ePosicaoBarrilLivre destino (objetosEstado estado)
     in 
@@ -144,14 +149,12 @@ aplicaBazuca n minhoca destino dir estado =
 
 colocaArma :: NumMinhoca -> Minhoca -> Posicao -> Posicao -> Direcao -> Estado -> TipoArma -> Maybe Ticks -> Estado
 colocaArma n minhoca posAtual destino dir estado arma tempo =
-    let mapa = mapaEstado estado
-        estadoBase = atualizaMinhocaEstado n minhoca estado
-        posFinal = if ePosicaoEstadoLivre destino estado then destino else posAtual
+    let estadoBase = atualizaMinhocaEstado n minhoca estado
     in 
-        if not (ePosicaoMatrizValida posFinal mapa) then estadoBase
-        else 
-            let novoDisparo = Disparo posFinal dir arma tempo n
+        if ePosicaoMatrizValida destino (mapaEstado estado) && ePosicaoEstadoLivre destino estado then  
+            let novoDisparo = Disparo destino dir arma tempo n
             in adicionaObjeto novoDisparo estadoBase
+        else estadoBase
 
 aplicaMina :: NumMinhoca -> Minhoca -> Posicao -> Posicao-> Direcao -> Estado -> Estado
 aplicaMina n minhoca posAtual destino dir estado =

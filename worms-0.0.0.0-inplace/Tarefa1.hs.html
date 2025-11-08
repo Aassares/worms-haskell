@@ -57,11 +57,11 @@ span.spaces    { background: white }
 <span class="lineno">   38 </span>opostaDirecao :: Direcao -&gt; Direcao
 <span class="lineno">   39 </span><span class="decl"><span class="istickedoff">opostaDirecao Norte = <span class="nottickedoff">Sul</span></span>
 <span class="lineno">   40 </span><span class="spaces"></span><span class="istickedoff">opostaDirecao Nordeste = <span class="nottickedoff">Sudoeste</span></span>
-<span class="lineno">   41 </span><span class="spaces"></span><span class="istickedoff">opostaDirecao Este = Oeste</span>
+<span class="lineno">   41 </span><span class="spaces"></span><span class="istickedoff">opostaDirecao Este = <span class="nottickedoff">Oeste</span></span>
 <span class="lineno">   42 </span><span class="spaces"></span><span class="istickedoff">opostaDirecao Sudeste = <span class="nottickedoff">Noroeste</span></span>
-<span class="lineno">   43 </span><span class="spaces"></span><span class="istickedoff">opostaDirecao Sul = <span class="nottickedoff">Norte</span></span>
+<span class="lineno">   43 </span><span class="spaces"></span><span class="istickedoff">opostaDirecao Sul = Norte</span>
 <span class="lineno">   44 </span><span class="spaces"></span><span class="istickedoff">opostaDirecao Sudoeste = <span class="nottickedoff">Nordeste</span></span>
-<span class="lineno">   45 </span><span class="spaces"></span><span class="istickedoff">opostaDirecao Oeste = <span class="nottickedoff">Este</span></span>
+<span class="lineno">   45 </span><span class="spaces"></span><span class="istickedoff">opostaDirecao Oeste = Este</span>
 <span class="lineno">   46 </span><span class="spaces"></span><span class="istickedoff">opostaDirecao Noroeste = <span class="nottickedoff">Sudeste</span></span></span>
 <span class="lineno">   47 </span>
 <span class="lineno">   48 </span>removeElemento :: Eq a =&gt; a -&gt; [a] -&gt; [a]
@@ -73,7 +73,7 @@ span.spaces    { background: white }
 <span class="lineno">   54 </span>posObjetoValido :: Objeto -&gt; Estado -&gt; Bool
 <span class="lineno">   55 </span><span class="decl"><span class="istickedoff">posObjetoValido barril@(Barril pos _) estado = </span>
 <span class="lineno">   56 </span><span class="spaces">    </span><span class="istickedoff">let outrosObjetos = removeElemento barril (objetosEstado estado)</span>
-<span class="lineno">   57 </span><span class="spaces">    </span><span class="istickedoff">in ePosicaoBarrilLivre <span class="nottickedoff">pos</span> outrosObjetos &amp;&amp; ePosicaoMinhocaLivre pos (minhocasEstado estado) </span>
+<span class="lineno">   57 </span><span class="spaces">    </span><span class="istickedoff">in ePosicaoBarrilLivre pos outrosObjetos &amp;&amp; ePosicaoMinhocaLivre pos (minhocasEstado estado) </span>
 <span class="lineno">   58 </span><span class="spaces"></span><span class="istickedoff">posObjetoValido (Disparo pos _ tipo _ _) estado =</span>
 <span class="lineno">   59 </span><span class="spaces">    </span><span class="istickedoff">case tipo of </span>
 <span class="lineno">   60 </span><span class="spaces">        </span><span class="istickedoff">Mina -&gt; ePosicaoBarrilLivre pos (objetosEstado estado)</span>
@@ -97,9 +97,9 @@ span.spaces    { background: white }
 <span class="lineno">   78 </span>tempDisparo :: TipoArma -&gt; Maybe Ticks -&gt; Bool
 <span class="lineno">   79 </span><span class="decl"><span class="istickedoff">tempDisparo Bazuca Nothing = True </span>
 <span class="lineno">   80 </span><span class="spaces"></span><span class="istickedoff">tempDisparo Bazuca (Just _) = <span class="nottickedoff">False</span> </span>
-<span class="lineno">   81 </span><span class="spaces"></span><span class="istickedoff">tempDisparo Mina Nothing = <span class="nottickedoff">True</span></span>
+<span class="lineno">   81 </span><span class="spaces"></span><span class="istickedoff">tempDisparo Mina Nothing = True</span>
 <span class="lineno">   82 </span><span class="spaces"></span><span class="istickedoff">tempDisparo Mina (Just t) = t &gt;= 0 &amp;&amp; t &lt;= 2</span>
-<span class="lineno">   83 </span><span class="spaces"></span><span class="istickedoff">tempDisparo Dinamite (Just t) = <span class="nottickedoff">t &gt;= 0 &amp;&amp; t &lt;= 4</span></span>
+<span class="lineno">   83 </span><span class="spaces"></span><span class="istickedoff">tempDisparo Dinamite (Just t) = t &gt;= 0 &amp;&amp; t &lt;= 4</span>
 <span class="lineno">   84 </span><span class="spaces"></span><span class="istickedoff">tempDisparo Dinamite Nothing = False </span>
 <span class="lineno">   85 </span><span class="spaces"></span><span class="istickedoff">tempDisparo _ _ = <span class="nottickedoff">False</span></span></span>
 <span class="lineno">   86 </span>
@@ -113,14 +113,14 @@ span.spaces    { background: white }
 <span class="lineno">   94 </span>donDisparo :: [Objeto] -&gt; [(NumMinhoca, TipoArma)]
 <span class="lineno">   95 </span><span class="decl"><span class="istickedoff">donDisparo [] = []</span>
 <span class="lineno">   96 </span><span class="spaces"></span><span class="istickedoff">donDisparo (Barril _ _ :xs) = donDisparo xs</span>
-<span class="lineno">   97 </span><span class="spaces"></span><span class="istickedoff">donDisparo (Disparo _ _ tipo _ dono:xs) = (dono, <span class="nottickedoff">tipo</span>) : donDisparo xs</span></span>
+<span class="lineno">   97 </span><span class="spaces"></span><span class="istickedoff">donDisparo (Disparo _ _ tipo _ dono:xs) = (dono, tipo) : donDisparo xs</span></span>
 <span class="lineno">   98 </span>
 <span class="lineno">   99 </span>disparosUnicos :: [Objeto] -&gt; Bool
 <span class="lineno">  100 </span><span class="decl"><span class="istickedoff">disparosUnicos objetos = paresUnicos (donDisparo objetos)</span></span>
 <span class="lineno">  101 </span>
 <span class="lineno">  102 </span>eMinhocasValidas :: [Minhoca] -&gt; Estado -&gt; Bool
 <span class="lineno">  103 </span><span class="decl"><span class="istickedoff">eMinhocasValidas [] _ = True </span>
-<span class="lineno">  104 </span><span class="spaces"></span><span class="istickedoff">eMinhocasValidas (x:xs) estado = minhocaValida x estado &amp;&amp; eMinhocasValidas xs <span class="nottickedoff">estado</span></span></span>
+<span class="lineno">  104 </span><span class="spaces"></span><span class="istickedoff">eMinhocasValidas (x:xs) estado = minhocaValida x estado &amp;&amp; eMinhocasValidas xs estado</span></span>
 <span class="lineno">  105 </span>
 <span class="lineno">  106 </span>minhocaValida :: Minhoca -&gt; Estado -&gt; Bool
 <span class="lineno">  107 </span><span class="decl"><span class="istickedoff">minhocaValida minhoca estado = posicaoValidaMinhoca &amp;&amp; vidaValidaMinhoca &amp;&amp; municoesValidasMinhoca</span>
@@ -133,27 +133,27 @@ span.spaces    { background: white }
 <span class="lineno">  114 </span><span class="spaces">    </span><span class="istickedoff">minhocas = minhocasEstado estado</span>
 <span class="lineno">  115 </span><span class="spaces"></span><span class="istickedoff"></span>
 <span class="lineno">  116 </span><span class="spaces">    </span><span class="istickedoff">posicaoValidaMinhoca = case pos of </span>
-<span class="lineno">  117 </span><span class="spaces">                            </span><span class="istickedoff">Nothing -&gt; True</span>
+<span class="lineno">  117 </span><span class="spaces">                            </span><span class="istickedoff">Nothing -&gt; <span class="nottickedoff">True</span></span>
 <span class="lineno">  118 </span><span class="spaces">                            </span><span class="istickedoff">Just p -&gt;</span>
 <span class="lineno">  119 </span><span class="spaces">                                </span><span class="istickedoff">let posicoesOutrasMinhocas = </span>
-<span class="lineno">  120 </span><span class="spaces">                                        </span><span class="istickedoff">[<span class="nottickedoff">pos</span> | m &lt;- minhocas, <span class="tickonlyfalse">m/= minhoca</span>, Just pos &lt;- <span class="nottickedoff">[posicaoMinhoca m]</span>] </span>
+<span class="lineno">  120 </span><span class="spaces">                                        </span><span class="istickedoff">[pos | m &lt;- removeElemento minhoca minhocas, Just pos &lt;- [posicaoMinhoca m]] </span>
 <span class="lineno">  121 </span><span class="spaces">                                </span><span class="istickedoff">in  ePosicaoMatrizValida p mapa &amp;&amp; </span>
 <span class="lineno">  122 </span><span class="spaces">                                    </span><span class="istickedoff">ePosicaoMapaLivre p mapa &amp;&amp; </span>
-<span class="lineno">  123 </span><span class="spaces">                                    </span><span class="istickedoff">not (<span class="nottickedoff">p</span> `elem` posicoesOutrasMinhocas) &amp;&amp; </span>
+<span class="lineno">  123 </span><span class="spaces">                                    </span><span class="istickedoff">not (p `elem` posicoesOutrasMinhocas) &amp;&amp; </span>
 <span class="lineno">  124 </span><span class="spaces">                                    </span><span class="istickedoff">ePosicaoBarrilLivre p objetos </span>
 <span class="lineno">  125 </span><span class="spaces"></span><span class="istickedoff"></span>
 <span class="lineno">  126 </span><span class="spaces">    </span><span class="istickedoff">terrenoAgua :: Posicao -&gt; Mapa -&gt; Bool</span>
-<span class="lineno">  127 </span><span class="spaces">    </span><span class="istickedoff"><span class="nottickedoff">terrenoAgua pos mapa = case encontraPosicaoMatriz pos mapa of</span></span>
-<span class="lineno">  128 </span><span class="spaces">       </span><span class="istickedoff"><span class="nottickedoff">Just Agua -&gt; True </span></span>
-<span class="lineno">  129 </span><span class="spaces">       </span><span class="istickedoff"><span class="nottickedoff">_  -&gt; False</span></span>
+<span class="lineno">  127 </span><span class="spaces">    </span><span class="istickedoff">terrenoAgua pos mapa = case encontraPosicaoMatriz pos mapa of</span>
+<span class="lineno">  128 </span><span class="spaces">       </span><span class="istickedoff">Just Agua -&gt; True </span>
+<span class="lineno">  129 </span><span class="spaces">       </span><span class="istickedoff">_  -&gt; False</span>
 <span class="lineno">  130 </span><span class="spaces"></span><span class="istickedoff"></span>
 <span class="lineno">  131 </span><span class="spaces">    </span><span class="istickedoff">vidaValidaMinhoca = case (pos, vida) of</span>
-<span class="lineno">  132 </span><span class="spaces">        </span><span class="istickedoff">(Nothing, Morta) -&gt; True</span>
+<span class="lineno">  132 </span><span class="spaces">        </span><span class="istickedoff">(Nothing, Morta) -&gt; <span class="nottickedoff">True</span></span>
 <span class="lineno">  133 </span><span class="spaces">        </span><span class="istickedoff">(Nothing, Viva _) -&gt; <span class="nottickedoff">False</span></span>
 <span class="lineno">  134 </span><span class="spaces">        </span><span class="istickedoff">(Just p, Morta) -&gt; True                   </span>
 <span class="lineno">  135 </span><span class="spaces">        </span><span class="istickedoff">(Just p, Viva v) -&gt; </span>
-<span class="lineno">  136 </span><span class="spaces">            </span><span class="istickedoff"><span class="nottickedoff">let vidaOK = v &gt;= 0 &amp;&amp; v &lt;= 100</span></span>
-<span class="lineno">  137 </span><span class="spaces">            </span><span class="istickedoff"><span class="nottickedoff">in vidaOK &amp;&amp; not (terrenoAgua p mapa)</span>            </span>
+<span class="lineno">  136 </span><span class="spaces">            </span><span class="istickedoff">let vidaOK = v &gt;= 0 &amp;&amp; v &lt;= 100</span>
+<span class="lineno">  137 </span><span class="spaces">            </span><span class="istickedoff">in vidaOK &amp;&amp; not (terrenoAgua p mapa)            </span>
 <span class="lineno">  138 </span><span class="spaces"></span><span class="istickedoff"></span>
 <span class="lineno">  139 </span><span class="spaces">    </span><span class="istickedoff">municoesValidasMinhoca = </span>
 <span class="lineno">  140 </span><span class="spaces">        </span><span class="istickedoff">jetpackMinhoca minhoca &gt;= 0 &amp;&amp; </span>
