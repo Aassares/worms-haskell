@@ -6,18 +6,18 @@ import Magic
 
 -- | Definir aqui os testes do grupo para a Tarefa 2
 testesTarefa2 :: [(NumMinhoca,Jogada,Estado)]
--- testesTarefa2 = jogadasTeste 
+--testesTarefa2 = movimentosTeste 
 
 -- ## GRUPO 1: Testes de Movimento
---testesTarefa2 = movimentosTeste
+testesTarefa2 = movimentosTeste
 
 -- ## GRUPO 2: Testes de Disparo
 -- testesTarefa2 = disparosTeste
 
 -- ## GRUPO 3
-testesTarefa2 = take 20 movimentosTeste -- Primeiros 20 testes de movimento
+--testesTarefa2 = take 20 movimentosTeste -- Primeiros 20 testes de movimento
 --testesTarefa2 = drop 20 movimentosTeste -- Restantes testes de movimento
--- testesTarefa2 = take 23 disparosTeste   -- Primeira metade dos testes de disparo
+--testesTarefa2 = take 23 disparosTeste   -- Primeira metade dos testes de disparo
 -- testesTarefa2 = drop 23 disparosTeste   -- Segunda metade dos testes de disparo
 
 
@@ -298,4 +298,4 @@ disparosTeste =
 
 
 
-jogadasTeste = disparosTeste ++ movimentosTeste
+--jogadasTeste = disparosTeste ++ movimentosTeste

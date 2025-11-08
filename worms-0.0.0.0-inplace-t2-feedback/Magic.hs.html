@@ -45,29 +45,29 @@ span.spaces    { background: white }
 <span class="lineno">   26 </span>
 <span class="lineno">   27 </span>type Error a = Either String a
 <span class="lineno">   28 </span>
-<span class="lineno">   29 </span><span class="decl"><span class="nottickedoff"><span class="decl"><span class="nottickedoff">deriving instance Generic Terreno</span></span></span></span>
-<span class="lineno">   30 </span>instance <span class="decl"><span class="nottickedoff">NFData Terreno</span></span>
+<span class="lineno">   29 </span><span class="decl"><span class="istickedoff"><span class="decl"><span class="nottickedoff">deriving instance Generic Terreno</span></span></span></span>
+<span class="lineno">   30 </span>instance <span class="decl"><span class="istickedoff">NFData Terreno</span></span>
 <span class="lineno">   31 </span>
-<span class="lineno">   32 </span><span class="decl"><span class="nottickedoff"><span class="decl"><span class="nottickedoff">deriving instance Generic Objeto</span></span></span></span>
-<span class="lineno">   33 </span>instance <span class="decl"><span class="nottickedoff">NFData Objeto</span></span>
+<span class="lineno">   32 </span><span class="decl"><span class="istickedoff"><span class="decl"><span class="nottickedoff">deriving instance Generic Objeto</span></span></span></span>
+<span class="lineno">   33 </span>instance <span class="decl"><span class="istickedoff">NFData Objeto</span></span>
 <span class="lineno">   34 </span>
-<span class="lineno">   35 </span><span class="decl"><span class="nottickedoff"><span class="decl"><span class="nottickedoff">deriving instance Generic VidaMinhoca</span></span></span></span>
-<span class="lineno">   36 </span>instance <span class="decl"><span class="nottickedoff">NFData VidaMinhoca</span></span>
+<span class="lineno">   35 </span><span class="decl"><span class="istickedoff"><span class="decl"><span class="nottickedoff">deriving instance Generic VidaMinhoca</span></span></span></span>
+<span class="lineno">   36 </span>instance <span class="decl"><span class="istickedoff">NFData VidaMinhoca</span></span>
 <span class="lineno">   37 </span>
-<span class="lineno">   38 </span><span class="decl"><span class="nottickedoff"><span class="decl"><span class="nottickedoff">deriving instance Generic Minhoca</span></span></span></span>
-<span class="lineno">   39 </span>instance <span class="decl"><span class="nottickedoff">NFData Minhoca</span></span>
+<span class="lineno">   38 </span><span class="decl"><span class="istickedoff"><span class="decl"><span class="nottickedoff">deriving instance Generic Minhoca</span></span></span></span>
+<span class="lineno">   39 </span>instance <span class="decl"><span class="istickedoff">NFData Minhoca</span></span>
 <span class="lineno">   40 </span>
-<span class="lineno">   41 </span><span class="decl"><span class="nottickedoff"><span class="decl"><span class="nottickedoff">deriving instance Generic TipoArma</span></span></span></span>
-<span class="lineno">   42 </span>instance <span class="decl"><span class="nottickedoff">NFData TipoArma</span></span>
+<span class="lineno">   41 </span><span class="decl"><span class="istickedoff"><span class="decl"><span class="nottickedoff">deriving instance Generic TipoArma</span></span></span></span>
+<span class="lineno">   42 </span>instance <span class="decl"><span class="istickedoff">NFData TipoArma</span></span>
 <span class="lineno">   43 </span>
-<span class="lineno">   44 </span><span class="decl"><span class="nottickedoff"><span class="decl"><span class="nottickedoff">deriving instance Generic Direcao</span></span></span></span>
-<span class="lineno">   45 </span>instance <span class="decl"><span class="nottickedoff">NFData Direcao</span></span>
+<span class="lineno">   44 </span><span class="decl"><span class="istickedoff"><span class="decl"><span class="nottickedoff">deriving instance Generic Direcao</span></span></span></span>
+<span class="lineno">   45 </span>instance <span class="decl"><span class="istickedoff">NFData Direcao</span></span>
 <span class="lineno">   46 </span>
 <span class="lineno">   47 </span><span class="decl"><span class="nottickedoff"><span class="decl"><span class="nottickedoff">deriving instance Generic Jogada</span></span></span></span>
 <span class="lineno">   48 </span>instance <span class="decl"><span class="nottickedoff">NFData Jogada</span></span>
 <span class="lineno">   49 </span>
-<span class="lineno">   50 </span><span class="decl"><span class="nottickedoff"><span class="decl"><span class="nottickedoff">deriving instance Generic Estado</span></span></span></span>
-<span class="lineno">   51 </span>instance <span class="decl"><span class="nottickedoff">NFData Estado</span></span>
+<span class="lineno">   50 </span><span class="decl"><span class="istickedoff"><span class="decl"><span class="nottickedoff">deriving instance Generic Estado</span></span></span></span>
+<span class="lineno">   51 </span>instance <span class="decl"><span class="istickedoff">NFData Estado</span></span>
 <span class="lineno">   52 </span>
 <span class="lineno">   53 </span>data TaskData
 <span class="lineno">   54 </span>    = T1 { <span class="nottickedoff"><span class="decl"><span class="nottickedoff">t1_inputs</span></span></span> :: [Estado], <span class="nottickedoff"><span class="decl"><span class="nottickedoff">t1_outputs</span></span></span> :: [Error Bool] }
@@ -79,8 +79,8 @@ span.spaces    { background: white }
 <span class="lineno">   60 </span>instance <span class="decl"><span class="nottickedoff">NFData TaskData</span></span>
 <span class="lineno">   61 </span>
 <span class="lineno">   62 </span>taskNumber :: TaskData -&gt; Int
-<span class="lineno">   63 </span><span class="decl"><span class="istickedoff">taskNumber (T1 {}) = 1</span>
-<span class="lineno">   64 </span><span class="spaces"></span><span class="istickedoff">taskNumber (T2 {}) = <span class="nottickedoff">2</span></span>
+<span class="lineno">   63 </span><span class="decl"><span class="istickedoff">taskNumber (T1 {}) = <span class="nottickedoff">1</span></span>
+<span class="lineno">   64 </span><span class="spaces"></span><span class="istickedoff">taskNumber (T2 {}) = 2</span>
 <span class="lineno">   65 </span><span class="spaces"></span><span class="istickedoff">taskNumber (T3 {}) = <span class="nottickedoff">3</span></span>
 <span class="lineno">   66 </span><span class="spaces"></span><span class="istickedoff">taskNumber (T4 {}) = <span class="nottickedoff">4</span></span></span>
 <span class="lineno">   67 </span>
@@ -148,7 +148,7 @@ span.spaces    { background: white }
 <span class="lineno">  129 </span>    <span class="decl"><span class="nottickedoff">decode = decode &gt;&gt;= \a -&gt; decode &gt;&gt;= \b -&gt; return (a,b)</span></span>
 <span class="lineno">  130 </span>
 <span class="lineno">  131 </span>instance <span class="decl"><span class="nottickedoff">(Coded a,Coded b,Coded c) =&gt; Coded (a,b,c)</span></span> where
-<span class="lineno">  132 </span>    <span class="decl"><span class="nottickedoff">encode (a,b,c) = encode a &lt;&gt; encode b &lt;&gt; encode c</span></span>
+<span class="lineno">  132 </span>    <span class="decl"><span class="istickedoff">encode (a,b,c) = encode a &lt;&gt; encode b &lt;&gt; encode c</span></span>
 <span class="lineno">  133 </span>    <span class="decl"><span class="nottickedoff">decode = decode &gt;&gt;= \a -&gt; decode &gt;&gt;= \b -&gt; decode &gt;&gt;= \c -&gt; return (a,b,c)</span></span>
 <span class="lineno">  134 </span>
 <span class="lineno">  135 </span>instance <span class="decl"><span class="nottickedoff">(Coded a,Coded b) =&gt; Coded (Either a b)</span></span> where
@@ -159,7 +159,7 @@ span.spaces    { background: white }
 <span class="lineno">  140 </span><span class="spaces">        </span><span class="nottickedoff">True -&gt; liftM Right decode</span></span>
 <span class="lineno">  141 </span>
 <span class="lineno">  142 </span>instance <span class="decl"><span class="nottickedoff">Coded a =&gt; Coded (Maybe a)</span></span> where
-<span class="lineno">  143 </span>    <span class="decl"><span class="istickedoff">encode Nothing = encode False</span>
+<span class="lineno">  143 </span>    <span class="decl"><span class="istickedoff">encode Nothing = <span class="nottickedoff">encode False</span></span>
 <span class="lineno">  144 </span><span class="spaces">    </span><span class="istickedoff">encode (Just a) = encode True &lt;&gt; encode a</span></span>
 <span class="lineno">  145 </span>    <span class="decl"><span class="nottickedoff">decode = decode &gt;&gt;= \b -&gt; case b of</span>
 <span class="lineno">  146 </span><span class="spaces">        </span><span class="nottickedoff">False -&gt; return Nothing</span>
@@ -174,8 +174,8 @@ span.spaces    { background: white }
 <span class="lineno">  155 </span>    <span class="decl"><span class="nottickedoff">decode = decode &gt;&gt;= \mapa -&gt; decode &gt;&gt;= \objetos -&gt; decode &gt;&gt;= \minhocas -&gt; return (Estado mapa objetos minhocas)</span></span>
 <span class="lineno">  156 </span>
 <span class="lineno">  157 </span>instance <span class="decl"><span class="nottickedoff">Coded Jogada</span></span> where
-<span class="lineno">  158 </span>    <span class="decl"><span class="nottickedoff">encode (Dispara arma dir) = encode False &lt;&gt; encode arma &lt;&gt; encode dir</span>
-<span class="lineno">  159 </span><span class="spaces">    </span><span class="nottickedoff">encode (Move dir) = encode True &lt;&gt; encode dir</span></span>
+<span class="lineno">  158 </span>    <span class="decl"><span class="istickedoff">encode (Dispara arma dir) = encode False &lt;&gt; encode arma &lt;&gt; encode dir</span>
+<span class="lineno">  159 </span><span class="spaces">    </span><span class="istickedoff">encode (Move dir) = encode True &lt;&gt; encode dir</span></span>
 <span class="lineno">  160 </span>    <span class="decl"><span class="nottickedoff">decode = decode &gt;&gt;= \b -&gt; case b of</span>
 <span class="lineno">  161 </span><span class="spaces">        </span><span class="nottickedoff">False -&gt; decode &gt;&gt;= \arma -&gt; decode &gt;&gt;= \dir -&gt; return (Dispara arma dir)</span>
 <span class="lineno">  162 </span><span class="spaces">        </span><span class="nottickedoff">True -&gt; decode &gt;&gt;= \dir -&gt; return (Move dir)</span></span>
@@ -211,8 +211,8 @@ span.spaces    { background: white }
 <span class="lineno">  192 </span>    <span class="decl"><span class="nottickedoff">decode = liftM toEnum decodeAsWord3</span></span>
 <span class="lineno">  193 </span>
 <span class="lineno">  194 </span>instance <span class="decl"><span class="nottickedoff">Coded TaskData</span></span> where
-<span class="lineno">  195 </span>    <span class="decl"><span class="istickedoff">encode (T1 i o) = encodeAsWord2 (0::Int) &lt;&gt; encode i &lt;&gt; encode o</span>
-<span class="lineno">  196 </span><span class="spaces">    </span><span class="istickedoff">encode (T2 i o) = <span class="nottickedoff">encodeAsWord2 (1::Int) &lt;&gt; encode i &lt;&gt; encode o</span></span>
+<span class="lineno">  195 </span>    <span class="decl"><span class="istickedoff">encode (T1 i o) = <span class="nottickedoff">encodeAsWord2 (0::Int) &lt;&gt; encode i &lt;&gt; encode o</span></span>
+<span class="lineno">  196 </span><span class="spaces">    </span><span class="istickedoff">encode (T2 i o) = encodeAsWord2 (1::Int) &lt;&gt; encode i &lt;&gt; encode o</span>
 <span class="lineno">  197 </span><span class="spaces">    </span><span class="istickedoff">encode (T3 i o) = <span class="nottickedoff">encodeAsWord2 (2::Int) &lt;&gt; encode i &lt;&gt; encode o</span></span>
 <span class="lineno">  198 </span><span class="spaces">    </span><span class="istickedoff">encode (T4 i o) = <span class="nottickedoff">encodeAsWord2 (3::Int) &lt;&gt; encode i &lt;&gt; encode o</span></span></span>
 <span class="lineno">  199 </span>    <span class="decl"><span class="nottickedoff">decode = decodeAsWord2 &gt;&gt;= \(w::Int) -&gt; case w of</span>
