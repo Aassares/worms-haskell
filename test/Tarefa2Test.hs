@@ -6,10 +6,10 @@ import Magic
 
 -- | Definir aqui os testes do grupo para a Tarefa 2
 testesTarefa2 :: [(NumMinhoca,Jogada,Estado)]
---testesTarefa2 = movimentosTeste 
+testesTarefa2 = jogadasTeste
 
 -- ## GRUPO 1: Testes de Movimento
-testesTarefa2 = movimentosTeste
+--testesTarefa2 = movimentosTeste
 
 -- ## GRUPO 2: Testes de Disparo
 -- testesTarefa2 = disparosTeste
@@ -298,4 +298,4 @@ disparosTeste =
 
 
 
---jogadasTeste = disparosTeste ++ movimentosTeste
+jogadasTeste = disparosTeste ++ movimentosTeste

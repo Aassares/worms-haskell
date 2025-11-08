@@ -25,7 +25,7 @@ span.spaces    { background: white }
 <span class="lineno">    6 </span>
 <span class="lineno">    7 </span>-- | Definir aqui os testes do grupo para a Tarefa 2
 <span class="lineno">    8 </span>testesTarefa2 :: [(NumMinhoca,Jogada,Estado)]
-<span class="lineno">    9 </span><span class="decl"><span class="istickedoff">testesTarefa2 = jogadasTeste</span></span> 
+<span class="lineno">    9 </span><span class="decl"><span class="istickedoff">testesTarefa2 = jogadasTeste</span></span>
 <span class="lineno">   10 </span>
 <span class="lineno">   11 </span>-- ## GRUPO 1: Testes de Movimento
 <span class="lineno">   12 </span>--testesTarefa2 = movimentosTeste
@@ -43,7 +43,7 @@ span.spaces    { background: white }
 <span class="lineno">   24 </span>dataTarefa2 :: IO TaskData
 <span class="lineno">   25 </span><span class="decl"><span class="istickedoff">dataTarefa2 = do</span>
 <span class="lineno">   26 </span><span class="spaces">    </span><span class="istickedoff">let ins = testesTarefa2</span>
-<span class="lineno">   27 </span><span class="spaces">    </span><span class="istickedoff">outs &lt;- mapM (\(i,j,e) -&gt; runTest $ efetuaJogada i <span class="nottickedoff">j</span> e) ins</span>
+<span class="lineno">   27 </span><span class="spaces">    </span><span class="istickedoff">outs &lt;- mapM (\(i,j,e) -&gt; runTest $ efetuaJogada i j e) ins</span>
 <span class="lineno">   28 </span><span class="spaces">    </span><span class="istickedoff">return $ T2 ins outs</span></span>
 <span class="lineno">   29 </span>
 <span class="lineno">   30 </span>main :: IO ()

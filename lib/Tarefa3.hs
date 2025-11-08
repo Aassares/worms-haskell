@@ -1,3 +1,5 @@
+{-# OPTIONS_GHC -Wno-unrecognised-pragmas #-}
+{-# HLINT ignore "Use isNothing" #-}
 {-|
 Module      : Tarefa3
 Description : Avançar tempo do jogo.
@@ -53,7 +55,7 @@ aplicaGravidade estado minhoca posicao =
 -- | Para um dado estado, dado o índice de um objeto na lista de objetos e o estado desse objeto, retorna o novo estado do objeto no próximo tick ou, caso o objeto expluda, uma lista de posições afetadas com o dano associado.
 avancaObjeto :: Estado -> NumObjeto -> Objeto -> Either Objeto Danos
 avancaObjeto estado numObj o@(Barril pos explode)
-    | explode = Right (calculaAreaDano pos (5*10))
+    | explode = Right (calculaAreaDano pos 5)
     | otherwise =
         let mapa = mapaEstado estado
             posInferior = movePosicao Sul pos
@@ -62,7 +64,7 @@ avancaObjeto estado numObj o@(Barril pos explode)
             Just Ar -> Left (Barril pos True)
             Just Agua -> Left (Barril pos True)
             _ -> Left o
-
+            
 avancaObjeto estado numObj o@(Disparo pos dir arma tempo dono)
     | tempo == Just 0 = Right (calculaDanosExplosao pos arma)
     | arma == Bazuca && not (ePosicaoEstadoLivre pos estado) = Right (calculaDanosExplosao pos arma)
