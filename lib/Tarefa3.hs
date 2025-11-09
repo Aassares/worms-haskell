@@ -15,7 +15,10 @@ import Labs2025
 import Data.Bool (Bool(False))
 import GHC.Base (undefined)
 import Tarefa0_2025
-import Labs2025 (Objeto(Barril), Estado (Estado))
+import Labs2025 (Objeto(Barril, Disparo), Estado (Estado, minhocasEstado), Minhoca (vidaMinhoca), VidaMinhoca (Morta))
+import Data.Maybe (Maybe(Nothing))
+import Tarefa0_geral (movePosicao)
+import Tarefa0_2025 (ePosicaoMinhocaLivre)
 
 type Dano = Int
 type Danos = [(Posicao,Dano)]
@@ -34,11 +37,14 @@ avancaMinhoca _ _ m@(Minhoca {posicaoMinhoca = Nothing}) = m
 avancaMinhoca estado _ m@(Minhoca {posicaoMinhoca = Just pos, vidaMinhoca = _}) =
     let mapa = mapaEstado estado
         terrenoAtual = encontraPosicaoMatriz pos mapa
-    in case terrenoAtual of
-        Just Ar -> aplicaGravidade estado m pos
-        Just Agua -> aplicaGravidade estado m pos
-        Just Terra -> m
-        Just Pedra -> m
+        minhocaDepois = case terrenoAtual of
+                Just Ar -> aplicaGravidade estado m pos
+                Just Agua -> aplicaGravidade estado m pos
+                Just Terra -> m
+                Just Pedra -> m
+    in case vidaMinhoca minhocaDepois of
+        Viva v | v <= 0 -> minhocaDepois {vidaMinhoca = Morta}
+        _ -> minhocaDepois
 
 aplicaGravidade :: Estado -> Minhoca -> Posicao -> Minhoca
 aplicaGravidade estado minhoca posicao =
@@ -50,7 +56,6 @@ aplicaGravidade estado minhoca posicao =
         Just Agua -> minhoca {posicaoMinhoca = Just posInferior, vidaMinhoca = Morta}
         Just Ar -> minhoca {posicaoMinhoca = Just posInferior}
         _ -> minhoca
-
 
 -- | Para um dado estado, dado o índice de um objeto na lista de objetos e o estado desse objeto, retorna o novo estado do objeto no próximo tick ou, caso o objeto expluda, uma lista de posições afetadas com o dano associado.
 avancaObjeto :: Estado -> NumObjeto -> Objeto -> Either Objeto Danos
@@ -64,50 +69,89 @@ avancaObjeto estado numObj o@(Barril pos explode)
             Just Ar -> Left (Barril pos True)
             Just Agua -> Left (Barril pos True)
             _ -> Left o
-            
+
 avancaObjeto estado numObj o@(Disparo pos dir arma tempo dono)
     | tempo == Just 0 = Right (calculaDanosExplosao pos arma)
-    | arma == Bazuca && not (ePosicaoEstadoLivre pos estado) = Right (calculaDanosExplosao pos arma)
 
     | arma == Bazuca =
         let mapa = mapaEstado estado
             novaPos = movePosicao dir pos
-        in if ePosicaoMatrizValida novaPos mapa
-           then Left (Disparo novaPos dir arma tempo dono)
-           else Right []
+        in if not (ePosicaoMatrizValida novaPos mapa)
+           then Right []
+           else if not (ePosicaoEstadoLivre novaPos estado)
+           then Right (calculaDanosExplosao novaPos arma)
+           else Left (Disparo novaPos dir arma tempo dono)
 
     | arma == Dinamite || arma == Mina =
         let mapa = mapaEstado estado
             posInferior = movePosicao Sul pos
             terrenoInferior = encontraPosicaoMatriz posInferior mapa
+            
             noChao = case terrenoInferior of
                 Just Terra -> True
                 Just Pedra -> True
                 _ -> False
-        in if noChao
-           then Left (Disparo pos Norte arma (decTempo tempo) dono)
-           else
-            if arma == Dinamite
-                then
-                    case dir of
-                        Norte -> Left (Disparo posInferior Norte arma (decTempo tempo) dono)
-                        Sul -> Left (Disparo posInferior Norte arma (decTempo tempo) dono)
-                        _ -> let (novaPos, novaDir) = rodaPosicaoDirecao (pos, dir)
-                             in Left (Disparo novaPos novaDir arma (decTempo tempo) dono)
-            else
-                if dir == Sul
-                then Left (Disparo posInferior Norte arma (decTempo tempo) dono)
-                else
-                    if tempo == Nothing
-                    then let areaAtivacao = map fst (calculaAreaDano pos 3)
-                             minhocasInd = zip [0..] (minhocasEstado estado)
-                         in if minhocaNaArea minhocasInd dono areaAtivacao
-                            then Left (Disparo pos dir arma (Just 2) dono)
-                            else Left o
-                    else Left (Disparo pos dir arma (decTempo tempo) dono)
+            cimaMinhoca = not (ePosicaoMinhocaLivre posInferior (minhocasEstado estado))
+            suportado = noChao || cimaMinhoca
+        
+        in if arma == Dinamite
+           then
+               case dir of
+                   Norte -> if suportado
+                            then Left (Disparo pos Norte arma (decTempo tempo) dono) 
+                            else Left (Disparo posInferior Norte arma (decTempo tempo) dono) 
 
+                   Sul   -> if suportado
+                            then Left (Disparo pos Norte arma (decTempo tempo) dono)
+                            else Left (Disparo posInferior Norte arma (decTempo tempo) dono) 
+                   
+                   _     -> 
+                       let (posFinal, novaDir) = 
+                               case dir of
+                                   Este -> let (posLateral, dirRodada) = rodaPosicaoDirecao (pos, dir)
+                                           in (movePosicao Sul posLateral, dirRodada)
+
+                                   Oeste -> let (posLateral, _) = rodaPosicaoDirecao (pos, dir)
+                                            in (movePosicao Sul posLateral, Sudoeste)
+
+                                   _ -> let (posF, dirRodada) = rodaPosicaoDirecao (pos, dir)
+                                            dirF | dir == Noroeste = Oeste
+                                                 | dir == Sudoeste = Sul
+                                                 | otherwise = dirRodada
+                                        in (posF, dirF)
+                           
+                       in let terrenoFinal = encontraPosicaoMatriz posFinal mapa
+                              chaoFinal = case terrenoFinal of
+                                              Just Terra -> True
+                                              Just Pedra -> True
+                                              _ -> False
+                              minhocaFinal = not (ePosicaoMinhocaLivre posFinal (minhocasEstado estado))
+                              finalSuportado = chaoFinal || minhocaFinal 
+                          in if finalSuportado
+                             then if suportado
+                                  then Left (Disparo pos Norte arma (decTempo tempo) dono)
+                                  else Left (Disparo posInferior Norte arma (decTempo tempo) dono)
+                             else Left (Disparo posFinal novaDir arma (decTempo tempo) dono)
+           
+           else 
+               if suportado
+               then 
+                   if tempo == Nothing
+                   then let areaAtivacao = map fst (calculaAreaDano pos 3)
+                            minhocasInd = zip [0..] (minhocasEstado estado)
+                        in if minhocaNaArea minhocasInd dono areaAtivacao
+                           then Left (Disparo pos Norte arma (Just 2) dono)
+                           else Left (Disparo pos Norte arma Nothing dono)
+                   else
+                       Left (Disparo pos Norte arma (decTempo tempo) dono)
+               
+               else 
+                   if ePosicaoMatrizValida posInferior mapa
+                   then Left (Disparo posInferior Norte arma (decTempo tempo) dono) 
+                   else Right []
+    
     | otherwise = Left (Disparo pos dir arma (decTempo tempo) dono)
-
+     
 calculaDanosExplosao :: Posicao -> TipoArma -> Danos
 calculaDanosExplosao pos Bazuca = calculaAreaDano pos 5
 calculaDanosExplosao pos Dinamite = calculaAreaDano pos 7
@@ -141,11 +185,10 @@ minhocaNaArea ((i, m):ims) dono area =
                     Just p -> p `elem` area
     in (i /= dono && naArea) || minhocaNaArea ims dono area
 
-
 -- | Para uma lista de posições afetadas por uma explosão, recebe um estado e calcula o novo estado em que esses danos são aplicados.
 aplicaDanos :: Danos -> Estado -> Estado
-aplicaDanos danos e@(Estado mapa objetos minhocas) = 
-    let posicoesAfetadas = map fst danos 
+aplicaDanos danos e@(Estado mapa objetos minhocas) =
+    let posicoesAfetadas = map fst danos
         mapa' = foldr destroiPosicao mapa posicoesAfetadas
         minhocas' = map (aplicaDanoMinhocas danos) minhocas
     in Estado mapa' objetos minhocas'
@@ -156,7 +199,7 @@ aplicaDanoMinhocas _ m@(Minhoca {posicaoMinhoca = Nothing}) = m
 aplicaDanoMinhocas danos m@(Minhoca {posicaoMinhoca = Just pos, vidaMinhoca = Viva v}) =
     let danoTotal = sum [d | (p, d) <- danos, p == pos]
     in if danoTotal <= 0
-        then m 
+        then m
         else let novaVida = v - danoTotal
              in if novaVida <= 0
                 then m {vidaMinhoca = Morta}
