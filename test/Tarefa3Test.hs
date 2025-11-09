@@ -5,6 +5,7 @@ import Tarefa3
 import Tarefa0_2025
 import Tarefa0_geral
 import Magic
+import Labs2025 (Objeto(Barril, posicaoBarril, explodeBarril))
 
 mapaBase :: Mapa
 mapaBase = 
@@ -306,6 +307,22 @@ estado35 = Estado {
     ]           
     }
 
+estado36 :: Estado 
+estado36 = Estado {
+    mapaEstado = mapaBase, 
+    objetosEstado = [],
+    minhocasEstado = [Minhoca {posicaoMinhoca = Just (2,0), vidaMinhoca = Viva 100, jetpackMinhoca = 1, escavadoraMinhoca = 1, bazucaMinhoca = 1, minaMinhoca = 1, dinamiteMinhoca = 1},
+                      Minhoca {posicaoMinhoca = Just (1,0), vidaMinhoca = Viva 100, jetpackMinhoca = 1, escavadoraMinhoca = 1, bazucaMinhoca = 1, minaMinhoca = 1, dinamiteMinhoca = 1}
+    ]           
+    }
+
+estado37 :: Estado 
+estado37 = Estado {
+    mapaEstado = mapaBase, 
+    objetosEstado = [Barril {posicaoBarril = (2, 0), explodeBarril = False}],
+    minhocasEstado = [Minhoca {posicaoMinhoca = Just (1,0), vidaMinhoca = Viva 100, jetpackMinhoca = 1, escavadoraMinhoca = 1, bazucaMinhoca = 1, minaMinhoca = 1, dinamiteMinhoca = 1}]
+    }
+
 dataTarefa3 :: IO TaskData
 dataTarefa3 = do
     let ins = testesTarefa3
@@ -349,7 +366,9 @@ testesTarefa3 =
      estado32,
      estado33,
      estado34,
-     estado35
+     estado35,
+     estado36,
+     estado37
     ]
 
 main :: IO ()

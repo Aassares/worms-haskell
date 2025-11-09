@@ -72,12 +72,16 @@ aplicaGravidade :: Estado -> Minhoca -> Posicao -> Minhoca
 aplicaGravidade estado minhoca posicao =
     let mapa = mapaEstado estado
         posInferior = movePosicao Sul posicao
-        terrenoInferior = encontraPosicaoMatriz posInferior mapa
-    in case terrenoInferior of
-        Nothing -> minhoca {posicaoMinhoca = Nothing, vidaMinhoca = Morta}
-        Just Agua -> minhoca {posicaoMinhoca = Just posInferior, vidaMinhoca = Morta}
-        Just Ar -> minhoca {posicaoMinhoca = Just posInferior}
-        _ -> minhoca
+    in
+        if not (ePosicaoMatrizValida posInferior mapa) then
+            minhoca {posicaoMinhoca = Nothing, vidaMinhoca = Morta}
+        else if ePosicaoEstadoLivre posInferior estado then
+            let Just terrenoInf = encontraPosicaoMatriz posInferior mapa
+            in if terrenoInf == Agua then
+                   minhoca {posicaoMinhoca = Just posInferior, vidaMinhoca = Morta}
+               else
+                   minhoca {posicaoMinhoca = Just posInferior}
+        else minhoca
 
 -- | Função principal de atualização de um @Objeto@.
 -- Retorna @Left Objeto@ se o objeto continuar a existir,
