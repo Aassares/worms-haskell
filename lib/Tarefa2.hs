@@ -234,10 +234,23 @@ aplicaBazuca n minhoca destino dir estado =
 colocaArma :: NumMinhoca -> Minhoca -> Posicao -> Posicao -> Direcao -> Estado -> TipoArma -> Maybe Ticks -> Estado
 colocaArma n minhoca posAtual destino dir estado arma tempo =
     let estadoBase = atualizaMinhocaEstado n minhoca estado
-    in 
-        if ePosicaoMatrizValida destino (mapaEstado estado) && ePosicaoEstadoLivre destino estado then  
+
+        ePosicaoValidaParaColocar :: Posicao -> Estado -> Bool
+        ePosicaoValidaParaColocar pos estado =
+            ePosicaoMatrizValida pos (mapaEstado estado) &&
+            ePosicaoMapaLivre pos (mapaEstado estado) &&
+            ePosicaoBarrilLivre pos (objetosEstado estado) &&
+            ePosicaoDisparoLivre pos (objetosEstado estado)
+
+    in
+        if ePosicaoValidaParaColocar destino estado then  
             let novoDisparo = Disparo destino dir arma tempo n
             in adicionaObjeto novoDisparo estadoBase
+        
+        else if ePosicaoValidaParaColocar posAtual estado then
+            let novoDisparo = Disparo posAtual dir arma tempo n 
+            in adicionaObjeto novoDisparo estadoBase
+        
         else estadoBase
 
 -- | Chama @'colocaArma'@ para criar um @Disparo@ de @Mina@ com tempo @Nothing@ (por armar).
