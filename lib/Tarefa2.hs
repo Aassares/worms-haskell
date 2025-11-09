@@ -2,6 +2,7 @@
 {-# OPTIONS_GHC -Wno-unused-local-binds #-}
 {-# OPTIONS_GHC -Wno-unrecognised-pragmas #-}
 {-# HLINT ignore "Use guards" #-}
+
 {-|
 Module      : Tarefa2
 Description : Efetuar jogadas.
@@ -13,7 +14,14 @@ module Tarefa2 where
 import Labs2025
 import Tarefa0_2025
 
--- | Função principal da Tarefa 2. Recebe o índice de uma minhoca na lista de minhocas, uma jogada, um estado e retorna um novo estado em que essa minhoca efetuou essa jogada.
+-- | Função principal da Tarefa 2. Recebe o índice de uma minhoca (@NumMinhoca@),
+-- uma @Jogada@ e o @Estado@ atual.
+--
+-- Retorna um novo @Estado@ após a aplicação dessa jogada.
+-- Delega a lógica para:
+--
+-- * @Move@ -> @'movimentarMinhoca'@
+-- * @Dispara@ -> @'efetuaDisparo'@
 efetuaJogada :: NumMinhoca -> Jogada -> Estado -> Estado
 efetuaJogada n (Move d) e =
     case encontraIndiceLista n (minhocasEstado e) of 
@@ -26,6 +34,12 @@ efetuaJogada n (Move d) e =
                 e {minhocasEstado = novasMinhocas}
 efetuaJogada n (Dispara arma d) e = efetuaDisparo n arma d e
 
+-- | Verifica se uma @Minhoca@ está "no ar".
+--
+-- Uma minhoca está no ar se cumulativamente:
+--
+-- 1. O @Terreno@ atual é @Ar@.
+-- 2. A @Posicao@ imediatamente abaixo (@Sul@) está livre no estado (ver @'ePosicaoEstadoLivre'@).
 minhocaNoAr :: Minhoca -> Estado -> Bool
 minhocaNoAr minhoca estado = case posicaoMinhoca minhoca of
     Nothing -> False
@@ -34,6 +48,12 @@ minhocaNoAr minhoca estado = case posicaoMinhoca minhoca of
         terrenoAtual = encontraPosicaoMatriz pos (mapaEstado estado)
         posInfLivre = ePosicaoEstadoLivre (movePosicao Sul pos) estado      
 
+-- | Verifica se uma @Minhoca@ está "na água".
+--
+-- Uma minhoca está na água se cumulativamente:
+--
+-- 1. O @Terreno@ atual é @Agua@.
+-- 2. A @Posicao@ imediatamente abaixo (@Sul@) está livre no estado (ver @'ePosicaoEstadoLivre'@).
 minhocaNaAgua :: Minhoca -> Estado -> Bool
 minhocaNaAgua minhoca estado = case posicaoMinhoca minhoca of
     Nothing -> False
@@ -42,21 +62,44 @@ minhocaNaAgua minhoca estado = case posicaoMinhoca minhoca of
         terrenoAtual = encontraPosicaoMatriz pos (mapaEstado estado)
         posInfLivre = ePosicaoEstadoLivre (movePosicao Sul pos) estado
 
+-- | Verifica se uma @Minhoca@ está "no chão".
+--
+-- Uma minhoca está no chão se a @Posicao@ imediatamente abaixo (@Sul@)
+-- __não__ estiver livre (i.e., é @Terra@, @Pedra@, ou outro objeto/minhoca).
 minhocaNoChao :: Posicao -> Estado -> Bool
 minhocaNoChao posicao estado =
     let posInf = movePosicao Sul posicao
     in not (ePosicaoEstadoLivre posInf estado)
 
+-- | Função auxiliar que verifica se o @'VidaMinhoca'@ é @Viva _@.
 minhocaViva :: Minhoca -> Bool                                              
 minhocaViva minhoca = case vidaMinhoca minhoca of
         Viva _ -> True
         Morta -> False
 
+-- | Função auxiliar que verifica se a @Minhoca@ tem uma @Posicao@ (i.e., não é @Nothing@).
 minhocaTemPosicao :: Minhoca -> Bool
 minhocaTemPosicao minhoca = case posicaoMinhoca minhoca of 
     Nothing -> False 
     Just _ -> True 
 
+-- | Calcula o novo estado de uma @Minhoca@ após uma @Jogada@ do tipo @Move@.
+--
+-- Implementa as seguintes regras:
+--
+-- * Uma @Minhoca@ só se move se:
+--   * Estiver viva (@'minhocaViva'@).
+--   * Tiver uma @Posicao@ (@'minhocaTemPosicao'@).
+--   * __Não__ estiver 'no ar' (@'minhocaNoAr'@).
+--
+-- * __Salto__ (para @Norte@, @Nordeste@, @Noroeste@):
+--   * Só é válido se a minhoca estiver 'no chão' (@'minhocaNoChao'@).
+--
+-- * __Destinos:__
+--   * Se o destino for /fora do mapa/ (@'ePosicaoMatrizValida'@): a minhoca morre e @posicaoMinhoca@ vira @Nothing@.
+--   * Se o destino for @Agua@: a minhoca morre e fica nessa nova @Posicao@.
+--   * Se o destino for livre (@'ePosicaoEstadoLivre'@): a minhoca move-se.
+--   * Se o destino estiver bloqueado: a minhoca fica na mesma posição.
 movimentarMinhoca :: Minhoca -> Direcao -> Estado -> Minhoca
 movimentarMinhoca minhoca direcao estado =
     if not (minhocaViva minhoca ) then minhoca 
@@ -80,6 +123,17 @@ movimentarMinhoca minhoca direcao estado =
                                 else minhoca {posicaoMinhoca = Just novaPosicao}
                         else minhoca
 
+-- | Função principal para uma @Jogada@ do tipo @Dispara@.
+--
+-- Primeiro, valida a jogada com @'disparoValido'@.
+-- Se for válida, gasta 1 munição (@'atualizaQuantidadeArmaMinhoca'@)
+-- e delega a ação para a função específica da arma:
+--
+-- * @Jetpack@ -> @'aplicaJetpack'@
+-- * @Escavadora@ -> @'aplicaEscavadora'@
+-- * @Bazuca@ -> @'aplicaBazuca'@
+-- * @Mina@ -> @'aplicaMina'@
+-- * @Dinamite@ -> @'aplicaDinamite'@
 efetuaDisparo :: NumMinhoca -> TipoArma -> Direcao -> Estado -> Estado
 efetuaDisparo n arma dir estado = case encontraIndiceLista n (minhocasEstado estado) of 
     Nothing -> estado 
@@ -97,6 +151,12 @@ efetuaDisparo n arma dir estado = case encontraIndiceLista n (minhocasEstado est
                     Mina -> aplicaMina n menosMunicao posAtual destino dir estado    
                     Dinamite -> aplicaDinamite n menosMunicao posAtual destino dir estado              
 
+-- | Verifica se um disparo é válido, de acordo com as regras.
+--
+-- * A @Minhoca@ tem de estar viva (@'minhocaViva'@).
+-- * A @Minhoca@ tem de ter uma @Posicao@ (@'minhocaTemPosicao'@).
+-- * A @Minhoca@ tem de ter munição > 0 (@'encontraQuantidadeArmaMinhoca'@).
+-- * A @Minhoca@ __não__ pode ter outro disparo dessa @TipoArma@ já ativo (@'minhocaTemDisparo'@).
 disparoValido :: NumMinhoca -> TipoArma -> Minhoca -> Estado -> Bool
 disparoValido n arma minhoca estado = 
     minhocaViva minhoca && 
@@ -104,9 +164,15 @@ disparoValido n arma minhoca estado =
     (encontraQuantidadeArmaMinhoca arma minhoca > 0) &&
     not (minhocaTemDisparo arma n (objetosEstado estado))
 
+-- | Função auxiliar para substituir uma @Minhoca@ específica na lista de minhocas do @Estado@.
+-- Usa @'atualizaIndiceLista'@.
 atualizaMinhocaEstado :: NumMinhoca -> Minhoca -> Estado -> Estado
 atualizaMinhocaEstado n minhoca estado = estado {minhocasEstado = atualizaIndiceLista n minhoca (minhocasEstado estado)}
 
+-- | Aplica o efeito /imediato/ do @Jetpack@.
+--
+-- Move a @Minhoca@ para a @Posicao@ de destino, se esta estiver livre (@'ePosicaoEstadoLivre'@).
+-- Se o destino for fora do mapa, a minhoca morre (@'Morta'@, @posicaoMinhoca = Nothing@).
 aplicaJetpack :: NumMinhoca -> Minhoca -> Posicao -> Estado -> Estado
 aplicaJetpack n minhoca destino estado =
     if not (ePosicaoMatrizValida destino (mapaEstado estado)) then
@@ -117,6 +183,13 @@ aplicaJetpack n minhoca destino estado =
         in atualizaMinhocaEstado n novaMinhoca estado 
     else atualizaMinhocaEstado n minhoca estado 
 
+-- | Aplica o efeito /imediato/ da @Escavadora@.
+--
+-- Move a @Minhoca@ para a posição de destino, __destruindo__ o terreno (@'destroiPosicao'@)
+-- se este for @Terra@.
+--
+-- A @Escavadora@ pode atravessar @Agua@ e @Ar@, mas não @Pedra@.
+-- Também verifica se a posição está livre de outras minhocas ou barris.
 aplicaEscavadora :: NumMinhoca -> Minhoca -> Posicao -> Estado -> Estado
 aplicaEscavadora n minhoca destino estado =
     let mapa = mapaEstado estado 
@@ -137,6 +210,11 @@ aplicaEscavadora n minhoca destino estado =
             in 
                 atualizaMinhocaEstado n novaMinhoca estadoMapaNovo 
 
+-- | Cria um novo @Objeto@ do tipo @Disparo@ (arma @Bazuca@).
+--
+-- O @Disparo@ é colocado na @Posicao@ de destino (adjacente à minhoca).
+-- O tempo de explosão é @Nothing@ (explode ao impacto).
+-- Se o destino for fora do mapa, o disparo é perdido (@'adicionaObjeto'@ não o adiciona).
 aplicaBazuca :: NumMinhoca -> Minhoca -> Posicao -> Direcao -> Estado -> Estado
 aplicaBazuca n minhoca destino dir estado =
     let mapa = mapaEstado estado 
@@ -147,6 +225,12 @@ aplicaBazuca n minhoca destino dir estado =
             let novoDisparo = Disparo destino dir Bazuca Nothing n
             in adicionaObjeto novoDisparo estadoBase
 
+-- | Função auxiliar genérica para criar um @Disparo@ (@Mina@ ou @Dinamite@).
+--
+-- Coloca a arma na @Posicao@ de destino __apenas__ se esta for válida e
+-- estiver livre (@'ePosicaoEstadoLivre'@).
+--
+-- /Nota:/ Se o destino estiver ocupado, a arma __não__ é colocada e a jogada é gasta.
 colocaArma :: NumMinhoca -> Minhoca -> Posicao -> Posicao -> Direcao -> Estado -> TipoArma -> Maybe Ticks -> Estado
 colocaArma n minhoca posAtual destino dir estado arma tempo =
     let estadoBase = atualizaMinhocaEstado n minhoca estado
@@ -156,10 +240,12 @@ colocaArma n minhoca posAtual destino dir estado arma tempo =
             in adicionaObjeto novoDisparo estadoBase
         else estadoBase
 
+-- | Chama @'colocaArma'@ para criar um @Disparo@ de @Mina@ com tempo @Nothing@ (por armar).
 aplicaMina :: NumMinhoca -> Minhoca -> Posicao -> Posicao-> Direcao -> Estado -> Estado
 aplicaMina n minhoca posAtual destino dir estado =
     colocaArma n minhoca posAtual destino dir estado Mina Nothing
 
+-- | Chama @'colocaArma'@ para criar um @Disparo@ de @Dinamite@ com tempo @Just 4@ (4 ticks).
 aplicaDinamite :: NumMinhoca -> Minhoca -> Posicao -> Posicao-> Direcao -> Estado -> Estado
 aplicaDinamite n minhoca posAtual destino dir estado =
     colocaArma n minhoca posAtual destino dir estado Dinamite (Just 4)

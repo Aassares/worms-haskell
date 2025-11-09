@@ -1,5 +1,6 @@
 {-# OPTIONS_GHC -Wno-unrecognised-pragmas #-}
 {-# HLINT ignore "Use isNothing" #-}
+
 {-|
 Module      : Tarefa3
 Description : Avançar tempo do jogo.
@@ -16,10 +17,23 @@ import Data.Bool (Bool(False))
 import GHC.Base (undefined)
 import Tarefa0_2025
 
+-- | O valor numérico de dano a aplicar.
 type Dano = Int
+-- | Uma lista de pares (Posicao, Dano), representando os danos de uma explosão.
 type Danos = [(Posicao,Dano)]
 
--- | Função principal da Tarefa 3. Avanço o estado do jogo um tick.
+-- | Função principal da Tarefa 3. Avança o estado do jogo um "tick" de tempo.
+--
+-- O fluxo de execução é o seguinte:
+--
+-- 1. __Minhocas__: Todas as minhocas são atualizadas (gravidade) via @'avancaMinhoca'@.
+-- 2. __Objetos__: Todos os objetos são atualizados via @'avancaObjeto'@.
+--    Isto retorna uma lista de @Either Objeto Danos@.
+-- 3. __Partição__: A lista é separada em:
+--    * @objetos'@ (os @Left Objeto@, que sobrevivem ao tick)
+--    * @danoss@ (os @Right Danos@, que explodiram neste tick)
+-- 4. __Aplicação__: Os @danoss@ são aplicados ao estado (destruindo terreno e
+--    dando dano às minhocas) através de @'aplicaDanos'@.
 avancaEstado :: Estado -> Estado
 avancaEstado e@(Estado mapa objetos minhocas) = foldr aplicaDanos e' danoss
     where
@@ -27,7 +41,13 @@ avancaEstado e@(Estado mapa objetos minhocas) = foldr aplicaDanos e' danoss
     (objetos',danoss) = partitionEithers $ map (uncurry $ avancaObjeto e) (zip [0..] objetos)
     e' = Estado mapa objetos' minhocas'
 
-
+-- | Avança o estado de uma /única/ @Minhoca@.
+--
+-- * Se a minhoca não tiver posição (@Nothing@), não faz nada.
+-- * Se a minhoca estiver em @Ar@ ou @Agua@, aplica @'aplicaGravidade'@.
+-- * Se a minhoca estiver em @Terra@ ou @Pedra@, fica imóvel.
+-- * No final, verifica se a vida da minhoca (@Viva v@) ficou @v <= 0@,
+--   e se sim, muda o estado para @Morta@.
 avancaMinhoca :: Estado -> NumMinhoca -> Minhoca -> Minhoca
 avancaMinhoca _ _ m@(Minhoca {posicaoMinhoca = Nothing}) = m
 avancaMinhoca estado _ m@(Minhoca {posicaoMinhoca = Just pos, vidaMinhoca = _}) =
@@ -42,6 +62,12 @@ avancaMinhoca estado _ m@(Minhoca {posicaoMinhoca = Just pos, vidaMinhoca = _}) 
         Viva v | v <= 0 -> minhocaDepois {vidaMinhoca = Morta}
         _ -> minhocaDepois
 
+-- | Aplica o efeito da gravidade a uma @Minhoca@, movendo-a para @Sul@.
+--
+-- * Se a @posInferior@ for fora do mapa (@Nothing@): minhoca morre e @posicaoMinhoca = Nothing@.
+-- * Se a @posInferior@ for @Agua@: minhoca move-se e morre (@vidaMinhoca = Morta@).
+-- * Se a @posInferior@ for @Ar@: minhoca move-se para lá.
+-- * Se a @posInferior@ for @Terra@ ou @Pedra@: minhoca para de cair (não se move).
 aplicaGravidade :: Estado -> Minhoca -> Posicao -> Minhoca
 aplicaGravidade estado minhoca posicao =
     let mapa = mapaEstado estado
@@ -53,7 +79,37 @@ aplicaGravidade estado minhoca posicao =
         Just Ar -> minhoca {posicaoMinhoca = Just posInferior}
         _ -> minhoca
 
--- | Para um dado estado, dado o índice de um objeto na lista de objetos e o estado desse objeto, retorna o novo estado do objeto no próximo tick ou, caso o objeto expluda, uma lista de posições afetadas com o dano associado.
+-- | Função principal de atualização de um @Objeto@.
+-- Retorna @Left Objeto@ se o objeto continuar a existir,
+-- ou @Right Danos@ se o objeto explodir neste tick.
+--
+-- === Barril
+-- * Se @explode == True@ (do tick anterior): __explode__ (@Right Danos@, diâmetro 5).
+-- * Se estiver "no ar" (@Ar@ ou @Agua@ abaixo): __ativa-se__
+--   (retorna @Left (Barril pos True)@).
+-- * Se estiver "no chão": não muda (@Left o@).
+--
+-- === Disparo (Geral)
+-- * Se @tempo == Just 0@: __explode__ (@Right Danos@).
+--
+-- === Bazuca
+-- * Move-se 1 passo na sua @Direcao@.
+-- * Se a @novaPos@ for fora do mapa: desaparece (@Right []@, sem explosão).
+-- * Se a @novaPos@ __não__ for livre (@'ePosicaoEstadoLivre'@): __explode__ (@Right Danos@, diâmetro 5).
+-- * Caso contrário: continua a mover-se (@Left ...@).
+--
+-- === Dinamite
+-- * Se estiver "no chão" (@suportado@): fica imóvel, direção muda para @Norte@, tempo decresce (@'decTempo'@).
+-- * Se estiver "no ar" (@not suportado@): aplica física de parábola,
+--   cai e roda 45º (usando @'rodaPosicaoDirecao'@), tempo decresce.
+--
+-- === Mina
+-- * Se estiver "no chão" (@suportado@):
+--   * Se @tempo == Nothing@ (desarmada): verifica se há inimigos na área (@'minhocaNaArea'@).
+--     Se sim, __ativa-se__ (@tempo = Just 2@).
+--   * Se @tempo == Just n@ (armada): tempo decresce (@'decTempo'@).
+-- * Se estiver "no ar" (@not suportado@): cai na vertical (move @Sul@, direção @Norte@).
+--
 avancaObjeto :: Estado -> NumObjeto -> Objeto -> Either Objeto Danos
 avancaObjeto estado numObj o@(Barril pos explode)
     | explode = Right (calculaAreaDano pos 5)
@@ -101,7 +157,7 @@ avancaObjeto estado numObj o@(Disparo pos dir arma tempo dono)
                             then Left (Disparo pos Norte arma (decTempo tempo) dono)
                             else Left (Disparo posInferior Norte arma (decTempo tempo) dono) 
                    
-                   _     -> 
+                   _     -> -- Lógica complexa da parábola
                        let (posFinal, novaDir) = 
                                case dir of
                                    Este -> let (posLateral, dirRodada) = rodaPosicaoDirecao (pos, dir)
@@ -129,7 +185,7 @@ avancaObjeto estado numObj o@(Disparo pos dir arma tempo dono)
                                   else Left (Disparo posInferior Norte arma (decTempo tempo) dono)
                              else Left (Disparo posFinal novaDir arma (decTempo tempo) dono)
            
-           else 
+           else -- Mina
                if suportado
                then 
                    if tempo == Nothing
@@ -147,13 +203,27 @@ avancaObjeto estado numObj o@(Disparo pos dir arma tempo dono)
                    else Right []
     
     | otherwise = Left (Disparo pos dir arma (decTempo tempo) dono)
-     
+
+-- | Mapeia um @TipoArma@ ao seu diâmetro de explosão e chama @'calculaAreaDano'@.
+--
+-- * @Dinamite@: diâmetro 7
+-- * @Bazuca@: diâmetro 5
+-- * @Mina@: diâmetro 3
 calculaDanosExplosao :: Posicao -> TipoArma -> Danos
 calculaDanosExplosao pos Bazuca = calculaAreaDano pos 5
 calculaDanosExplosao pos Dinamite = calculaAreaDano pos 7
 calculaDanosExplosao pos Mina = calculaAreaDano pos 3
 calculaDanosExplosao _ _ = []
 
+-- | Calcula a lista de @Danos@ (Posição, Dano) para uma explosão.
+--
+-- Gera uma área de @diametro@ x @diametro@ e calcula o dano para cada @Posicao@
+-- usando uma fórmula de atenuação específica:
+--
+-- > x = max (abs dl) (abs dc) + abs dl + abs dc
+-- > dano = (diametro - x) * 10
+--
+-- Apenas posições com @dano > 0@ são retornadas.
 calculaAreaDano :: Posicao -> Int -> Danos
 calculaAreaDano (l, c) diametro =
     let raio = diametro `div` 2
@@ -168,11 +238,16 @@ calculaAreaDano (l, c) diametro =
 
     in filter (\(_, dano) -> dano > 0) (map calculaDano deslocamentos)
 
+-- | Decrementa um @Maybe Ticks@.
+-- @Nothing@ permanece @Nothing@.
+-- @Just n@ torna-se @Just (n - 1)@, com um mínimo de @Just 0@.
 decTempo :: Maybe Ticks -> Maybe Ticks
 decTempo Nothing = Nothing
 decTempo (Just n) | n > 0 = Just (n - 1)
 decTempo (Just 0) = Just 0
 
+-- | Verifica se alguma @Minhoca@ inimiga (que não seja o @dono@)
+-- está dentro da @area@ de ativação da mina.
 minhocaNaArea :: [(NumMinhoca, Minhoca)] -> NumMinhoca -> [Posicao] -> Bool
 minhocaNaArea [] _ _ = False
 minhocaNaArea ((i, m):ims) dono area =
@@ -181,7 +256,12 @@ minhocaNaArea ((i, m):ims) dono area =
                     Just p -> p `elem` area
     in (i /= dono && naArea) || minhocaNaArea ims dono area
 
--- | Para uma lista de posições afetadas por uma explosão, recebe um estado e calcula o novo estado em que esses danos são aplicados.
+-- | Aplica os @Danos@ de uma /única/ explosão ao @Estado@.
+--
+-- 1. Destrói o terreno: Converte @Terra@ em @Ar@ nas posições afetadas
+--    (usando @'destroiPosicao'@).
+-- 2. Aplica dano: Subtrai vida às minhocas nas posições afetadas
+--    (usando @'aplicaDanoMinhocas'@).
 aplicaDanos :: Danos -> Estado -> Estado
 aplicaDanos danos e@(Estado mapa objetos minhocas) =
     let posicoesAfetadas = map fst danos
@@ -189,6 +269,13 @@ aplicaDanos danos e@(Estado mapa objetos minhocas) =
         minhocas' = map (aplicaDanoMinhocas danos) minhocas
     in Estado mapa' objetos minhocas'
 
+-- | Aplica uma lista de @Danos@ a uma /única/ @Minhoca@.
+--
+-- * Ignora minhocas @Morta@ ou sem @Posicao@.
+-- * Se a @Minhoca@ estiver numa @Posicao@ @p@, soma todo o @dano@ na
+--   lista de @Danos@ onde a posição é @p@.
+-- * Subtrai o @danoTotal@ à vida (@Viva v@).
+-- * Se a @novaVida <= 0@, o estado da minhoca muda para @Morta@.
 aplicaDanoMinhocas :: Danos -> Minhoca -> Minhoca
 aplicaDanoMinhocas _ m@(Minhoca {vidaMinhoca = Morta}) = m
 aplicaDanoMinhocas _ m@(Minhoca {posicaoMinhoca = Nothing}) = m
