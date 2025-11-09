@@ -81,7 +81,7 @@ span.spaces    { background: white }
 <span class="lineno">   62 </span><span class="spaces">    </span><span class="istickedoff">if not (minhocaViva minhoca ) then minhoca </span>
 <span class="lineno">   63 </span><span class="spaces">    </span><span class="istickedoff">else </span>
 <span class="lineno">   64 </span><span class="spaces">        </span><span class="istickedoff">case posicaoMinhoca minhoca of </span>
-<span class="lineno">   65 </span><span class="spaces">            </span><span class="istickedoff">Nothing -&gt; <span class="nottickedoff">minhoca</span> </span>
+<span class="lineno">   65 </span><span class="spaces">            </span><span class="istickedoff">Nothing -&gt; minhoca </span>
 <span class="lineno">   66 </span><span class="spaces">            </span><span class="istickedoff">Just pos -&gt; </span>
 <span class="lineno">   67 </span><span class="spaces">                </span><span class="istickedoff">if minhocaNoAr minhoca estado then minhoca</span>
 <span class="lineno">   68 </span><span class="spaces">                </span><span class="istickedoff">else</span>
@@ -110,11 +110,11 @@ span.spaces    { background: white }
 <span class="lineno">   91 </span><span class="spaces">                </span><span class="istickedoff">destino = movePosicao dir posAtual </span>
 <span class="lineno">   92 </span><span class="spaces">            </span><span class="istickedoff">in </span>
 <span class="lineno">   93 </span><span class="spaces">                </span><span class="istickedoff">case arma of </span>
-<span class="lineno">   94 </span><span class="spaces">                    </span><span class="istickedoff">Jetpack -&gt; aplicaJetpack n menosMunicao destino estado</span>
-<span class="lineno">   95 </span><span class="spaces">                    </span><span class="istickedoff">Escavadora -&gt; aplicaEscavadora n menosMunicao destino estado    </span>
-<span class="lineno">   96 </span><span class="spaces">                    </span><span class="istickedoff">Bazuca -&gt; aplicaBazuca n menosMunicao destino dir estado    </span>
+<span class="lineno">   94 </span><span class="spaces">                    </span><span class="istickedoff">Jetpack -&gt; <span class="nottickedoff">aplicaJetpack n menosMunicao destino estado</span></span>
+<span class="lineno">   95 </span><span class="spaces">                    </span><span class="istickedoff">Escavadora -&gt; <span class="nottickedoff">aplicaEscavadora n menosMunicao destino estado</span>    </span>
+<span class="lineno">   96 </span><span class="spaces">                    </span><span class="istickedoff">Bazuca -&gt; <span class="nottickedoff">aplicaBazuca n menosMunicao destino dir estado</span>    </span>
 <span class="lineno">   97 </span><span class="spaces">                    </span><span class="istickedoff">Mina -&gt; aplicaMina n menosMunicao <span class="nottickedoff">posAtual</span> destino dir estado    </span>
-<span class="lineno">   98 </span><span class="spaces">                    </span><span class="istickedoff">Dinamite -&gt; aplicaDinamite n menosMunicao <span class="nottickedoff">posAtual</span> destino dir estado</span></span>              
+<span class="lineno">   98 </span><span class="spaces">                    </span><span class="istickedoff">Dinamite -&gt; aplicaDinamite n menosMunicao <span class="nottickedoff">posAtual</span> destino <span class="nottickedoff">dir</span> estado</span></span>              
 <span class="lineno">   99 </span>
 <span class="lineno">  100 </span>disparoValido :: NumMinhoca -&gt; TipoArma -&gt; Minhoca -&gt; Estado -&gt; Bool
 <span class="lineno">  101 </span><span class="decl"><span class="istickedoff">disparoValido n arma minhoca estado = </span>
@@ -127,44 +127,44 @@ span.spaces    { background: white }
 <span class="lineno">  108 </span><span class="decl"><span class="istickedoff">atualizaMinhocaEstado n minhoca estado = estado {minhocasEstado = atualizaIndiceLista n minhoca (minhocasEstado estado)}</span></span>
 <span class="lineno">  109 </span>
 <span class="lineno">  110 </span>aplicaJetpack :: NumMinhoca -&gt; Minhoca -&gt; Posicao -&gt; Estado -&gt; Estado
-<span class="lineno">  111 </span><span class="decl"><span class="istickedoff">aplicaJetpack n minhoca destino estado =</span>
-<span class="lineno">  112 </span><span class="spaces">    </span><span class="istickedoff">if <span class="tickonlyfalse">not (ePosicaoMatrizValida destino (mapaEstado estado))</span> then</span>
-<span class="lineno">  113 </span><span class="spaces">        </span><span class="istickedoff"><span class="nottickedoff">let minhocaMorta = minhoca {vidaMinhoca = Morta, posicaoMinhoca = Nothing}</span></span>
-<span class="lineno">  114 </span><span class="spaces">        </span><span class="istickedoff"><span class="nottickedoff">in atualizaMinhocaEstado n minhocaMorta estado</span> </span>
-<span class="lineno">  115 </span><span class="spaces">    </span><span class="istickedoff">else if ePosicaoEstadoLivre destino estado then</span>
-<span class="lineno">  116 </span><span class="spaces">        </span><span class="istickedoff">let novaMinhoca = minhoca {posicaoMinhoca = Just destino}</span>
-<span class="lineno">  117 </span><span class="spaces">        </span><span class="istickedoff">in atualizaMinhocaEstado n novaMinhoca estado </span>
-<span class="lineno">  118 </span><span class="spaces">    </span><span class="istickedoff">else atualizaMinhocaEstado n minhoca estado</span></span> 
+<span class="lineno">  111 </span><span class="decl"><span class="nottickedoff">aplicaJetpack n minhoca destino estado =</span>
+<span class="lineno">  112 </span><span class="spaces">    </span><span class="nottickedoff">if not (ePosicaoMatrizValida destino (mapaEstado estado)) then</span>
+<span class="lineno">  113 </span><span class="spaces">        </span><span class="nottickedoff">let minhocaMorta = minhoca {vidaMinhoca = Morta, posicaoMinhoca = Nothing}</span>
+<span class="lineno">  114 </span><span class="spaces">        </span><span class="nottickedoff">in atualizaMinhocaEstado n minhocaMorta estado </span>
+<span class="lineno">  115 </span><span class="spaces">    </span><span class="nottickedoff">else if ePosicaoEstadoLivre destino estado then</span>
+<span class="lineno">  116 </span><span class="spaces">        </span><span class="nottickedoff">let novaMinhoca = minhoca {posicaoMinhoca = Just destino}</span>
+<span class="lineno">  117 </span><span class="spaces">        </span><span class="nottickedoff">in atualizaMinhocaEstado n novaMinhoca estado </span>
+<span class="lineno">  118 </span><span class="spaces">    </span><span class="nottickedoff">else atualizaMinhocaEstado n minhoca estado</span></span> 
 <span class="lineno">  119 </span>
 <span class="lineno">  120 </span>aplicaEscavadora :: NumMinhoca -&gt; Minhoca -&gt; Posicao -&gt; Estado -&gt; Estado
-<span class="lineno">  121 </span><span class="decl"><span class="istickedoff">aplicaEscavadora n minhoca destino estado =</span>
-<span class="lineno">  122 </span><span class="spaces">    </span><span class="istickedoff">let mapa = mapaEstado estado </span>
-<span class="lineno">  123 </span><span class="spaces">        </span><span class="istickedoff">terrenoDestino = encontraPosicaoMatriz destino mapa </span>
-<span class="lineno">  124 </span><span class="spaces">        </span><span class="istickedoff">movValido = (terrenoDestino /= Just Pedra) &amp;&amp;</span>
-<span class="lineno">  125 </span><span class="spaces">                    </span><span class="istickedoff">ePosicaoMatrizValida destino mapa &amp;&amp; </span>
-<span class="lineno">  126 </span><span class="spaces">                    </span><span class="istickedoff">ePosicaoMinhocaLivre destino (minhocasEstado estado) &amp;&amp; </span>
-<span class="lineno">  127 </span><span class="spaces">                    </span><span class="istickedoff">ePosicaoBarrilLivre <span class="nottickedoff">destino</span> (objetosEstado estado)</span>
-<span class="lineno">  128 </span><span class="spaces">    </span><span class="istickedoff">in </span>
-<span class="lineno">  129 </span><span class="spaces">        </span><span class="istickedoff">if not movValido then </span>
-<span class="lineno">  130 </span><span class="spaces">            </span><span class="istickedoff">atualizaMinhocaEstado n minhoca estado</span>
-<span class="lineno">  131 </span><span class="spaces">        </span><span class="istickedoff">else </span>
-<span class="lineno">  132 </span><span class="spaces">            </span><span class="istickedoff">let mapaNovo = if terrenoDestino == Just Terra then</span>
-<span class="lineno">  133 </span><span class="spaces">                               </span><span class="istickedoff">destroiPosicao destino mapa </span>
-<span class="lineno">  134 </span><span class="spaces">                           </span><span class="istickedoff">else mapa </span>
-<span class="lineno">  135 </span><span class="spaces">                </span><span class="istickedoff">novaMinhoca = minhoca {posicaoMinhoca = Just destino}</span>
-<span class="lineno">  136 </span><span class="spaces">                </span><span class="istickedoff">estadoMapaNovo = estado {mapaEstado = mapaNovo}</span>
-<span class="lineno">  137 </span><span class="spaces">            </span><span class="istickedoff">in </span>
-<span class="lineno">  138 </span><span class="spaces">                </span><span class="istickedoff">atualizaMinhocaEstado n novaMinhoca estadoMapaNovo</span></span> 
+<span class="lineno">  121 </span><span class="decl"><span class="nottickedoff">aplicaEscavadora n minhoca destino estado =</span>
+<span class="lineno">  122 </span><span class="spaces">    </span><span class="nottickedoff">let mapa = mapaEstado estado </span>
+<span class="lineno">  123 </span><span class="spaces">        </span><span class="nottickedoff">terrenoDestino = encontraPosicaoMatriz destino mapa </span>
+<span class="lineno">  124 </span><span class="spaces">        </span><span class="nottickedoff">movValido = (terrenoDestino /= Just Pedra) &amp;&amp;</span>
+<span class="lineno">  125 </span><span class="spaces">                    </span><span class="nottickedoff">ePosicaoMatrizValida destino mapa &amp;&amp; </span>
+<span class="lineno">  126 </span><span class="spaces">                    </span><span class="nottickedoff">ePosicaoMinhocaLivre destino (minhocasEstado estado) &amp;&amp; </span>
+<span class="lineno">  127 </span><span class="spaces">                    </span><span class="nottickedoff">ePosicaoBarrilLivre destino (objetosEstado estado)</span>
+<span class="lineno">  128 </span><span class="spaces">    </span><span class="nottickedoff">in </span>
+<span class="lineno">  129 </span><span class="spaces">        </span><span class="nottickedoff">if not movValido then </span>
+<span class="lineno">  130 </span><span class="spaces">            </span><span class="nottickedoff">atualizaMinhocaEstado n minhoca estado</span>
+<span class="lineno">  131 </span><span class="spaces">        </span><span class="nottickedoff">else </span>
+<span class="lineno">  132 </span><span class="spaces">            </span><span class="nottickedoff">let mapaNovo = if terrenoDestino == Just Terra then</span>
+<span class="lineno">  133 </span><span class="spaces">                               </span><span class="nottickedoff">destroiPosicao destino mapa </span>
+<span class="lineno">  134 </span><span class="spaces">                           </span><span class="nottickedoff">else mapa </span>
+<span class="lineno">  135 </span><span class="spaces">                </span><span class="nottickedoff">novaMinhoca = minhoca {posicaoMinhoca = Just destino}</span>
+<span class="lineno">  136 </span><span class="spaces">                </span><span class="nottickedoff">estadoMapaNovo = estado {mapaEstado = mapaNovo}</span>
+<span class="lineno">  137 </span><span class="spaces">            </span><span class="nottickedoff">in </span>
+<span class="lineno">  138 </span><span class="spaces">                </span><span class="nottickedoff">atualizaMinhocaEstado n novaMinhoca estadoMapaNovo</span></span> 
 <span class="lineno">  139 </span>
 <span class="lineno">  140 </span>aplicaBazuca :: NumMinhoca -&gt; Minhoca -&gt; Posicao -&gt; Direcao -&gt; Estado -&gt; Estado
-<span class="lineno">  141 </span><span class="decl"><span class="istickedoff">aplicaBazuca n minhoca destino dir estado =</span>
-<span class="lineno">  142 </span><span class="spaces">    </span><span class="istickedoff">let mapa = mapaEstado estado </span>
-<span class="lineno">  143 </span><span class="spaces">        </span><span class="istickedoff">estadoBase = atualizaMinhocaEstado n minhoca estado </span>
-<span class="lineno">  144 </span><span class="spaces">    </span><span class="istickedoff">in </span>
-<span class="lineno">  145 </span><span class="spaces">        </span><span class="istickedoff">if not (ePosicaoMatrizValida destino mapa) then estadoBase </span>
-<span class="lineno">  146 </span><span class="spaces">        </span><span class="istickedoff">else </span>
-<span class="lineno">  147 </span><span class="spaces">            </span><span class="istickedoff">let novoDisparo = Disparo destino dir Bazuca Nothing n</span>
-<span class="lineno">  148 </span><span class="spaces">            </span><span class="istickedoff">in adicionaObjeto novoDisparo estadoBase</span></span>
+<span class="lineno">  141 </span><span class="decl"><span class="nottickedoff">aplicaBazuca n minhoca destino dir estado =</span>
+<span class="lineno">  142 </span><span class="spaces">    </span><span class="nottickedoff">let mapa = mapaEstado estado </span>
+<span class="lineno">  143 </span><span class="spaces">        </span><span class="nottickedoff">estadoBase = atualizaMinhocaEstado n minhoca estado </span>
+<span class="lineno">  144 </span><span class="spaces">    </span><span class="nottickedoff">in </span>
+<span class="lineno">  145 </span><span class="spaces">        </span><span class="nottickedoff">if not (ePosicaoMatrizValida destino mapa) then estadoBase </span>
+<span class="lineno">  146 </span><span class="spaces">        </span><span class="nottickedoff">else </span>
+<span class="lineno">  147 </span><span class="spaces">            </span><span class="nottickedoff">let novoDisparo = Disparo destino dir Bazuca Nothing n</span>
+<span class="lineno">  148 </span><span class="spaces">            </span><span class="nottickedoff">in adicionaObjeto novoDisparo estadoBase</span></span>
 <span class="lineno">  149 </span>
 <span class="lineno">  150 </span>colocaArma :: NumMinhoca -&gt; Minhoca -&gt; Posicao -&gt; Posicao -&gt; Direcao -&gt; Estado -&gt; TipoArma -&gt; Maybe Ticks -&gt; Estado
 <span class="lineno">  151 </span><span class="decl"><span class="istickedoff">colocaArma n minhoca posAtual destino dir estado arma tempo =</span>
@@ -181,7 +181,7 @@ span.spaces    { background: white }
 <span class="lineno">  162 </span>
 <span class="lineno">  163 </span>aplicaDinamite :: NumMinhoca -&gt; Minhoca -&gt; Posicao -&gt; Posicao-&gt; Direcao -&gt; Estado -&gt; Estado
 <span class="lineno">  164 </span><span class="decl"><span class="istickedoff">aplicaDinamite n minhoca posAtual destino dir estado =</span>
-<span class="lineno">  165 </span><span class="spaces">    </span><span class="istickedoff">colocaArma n minhoca <span class="nottickedoff">posAtual</span> destino dir estado Dinamite (Just 4)</span></span>
+<span class="lineno">  165 </span><span class="spaces">    </span><span class="istickedoff">colocaArma n minhoca <span class="nottickedoff">posAtual</span> destino <span class="nottickedoff">dir</span> estado <span class="nottickedoff">Dinamite</span> <span class="nottickedoff">(Just 4)</span></span></span>
 <span class="lineno">  166 </span>    
 <span class="lineno">  167 </span>
 <span class="lineno">  168 </span>                              

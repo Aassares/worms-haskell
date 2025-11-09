@@ -5,9 +5,6 @@ import Tarefa3
 import Tarefa0_2025
 import Tarefa0_geral
 import Magic
-import Labs2025 (Objeto(Disparo, Barril, posicaoBarril, explodeBarril), TipoArma (Dinamite, Jetpack))
-import Data.Bool (Bool(False))
-import Tarefa0_geral (Direcao(Nordeste, Noroeste, Sudeste, Sudoeste, Oeste, Este))
 
 -- Mapas
 
