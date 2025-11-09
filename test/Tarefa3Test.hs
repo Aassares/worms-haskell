@@ -6,8 +6,6 @@ import Tarefa0_2025
 import Tarefa0_geral
 import Magic
 
--- Mapas
-
 mapaBase :: Mapa
 mapaBase = 
     [[Ar, Ar, Ar, Ar, Ar, Ar, Ar]
@@ -18,7 +16,7 @@ mapaBase =
     ,[Pedra, Pedra, Terra, Agua, Agua, Agua, Ar]
     ]
 
--- Estados (Minhocas)
+
 
 estado0 :: Estado 
 estado0 = Estado {
@@ -111,7 +109,7 @@ estado12 = Estado {
     minhocasEstado = [Minhoca {posicaoMinhoca = Just (3,2), vidaMinhoca = Viva 100, jetpackMinhoca = 1, escavadoraMinhoca = 1, bazucaMinhoca = 1, minaMinhoca = 1, dinamiteMinhoca = 1}]
     }
 
--- Estados (Objetos)
+
 
 estado13 :: Estado 
 estado13 = Estado {
