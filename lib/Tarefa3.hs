@@ -15,10 +15,6 @@ import Labs2025
 import Data.Bool (Bool(False))
 import GHC.Base (undefined)
 import Tarefa0_2025
-import Labs2025 (Objeto(Barril, Disparo), Estado (Estado, minhocasEstado), Minhoca (vidaMinhoca), VidaMinhoca (Morta))
-import Data.Maybe (Maybe(Nothing))
-import Tarefa0_geral (movePosicao)
-import Tarefa0_2025 (ePosicaoMinhocaLivre)
 
 type Dano = Int
 type Danos = [(Posicao,Dano)]

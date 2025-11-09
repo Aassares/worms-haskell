@@ -7,6 +7,7 @@ import Labs2025
 import Tarefa1
 import Tarefa2
 import Magic
+import Labs2025 (Estado (mapaEstado, objetosEstado, minhocasEstado), Objeto (tempoDisparo, Disparo, posicaoBarril, posicaoDisparo, direcaoDisparo, tipoDisparo, donoDisparo), TipoArma (Jetpack), Minhoca (Minhoca, posicaoMinhoca, vidaMinhoca, jetpackMinhoca, escavadoraMinhoca, bazucaMinhoca, minaMinhoca, dinamiteMinhoca))
 
 mapaOk :: Mapa
 mapaOk =
@@ -16,6 +17,16 @@ mapaOk =
         ,[Terra,Terra,Terra,Ar,Ar,Ar]
         ,[Terra,Terra,Terra,Pedra,Agua,Agua]
         ]
+
+mapaBase :: Mapa
+mapaBase = 
+    [[Ar, Ar, Ar, Ar, Ar, Ar, Ar]
+    ,[Ar, Ar, Ar, Ar, Ar, Ar, Ar]
+    ,[Ar, Ar, Ar, Ar, Ar, Ar, Ar]
+    ,[Pedra, Pedra, Ar, Ar, Ar, Ar, Ar]
+    ,[Pedra, Pedra, Terra, Agua, Agua, Ar, Ar]
+    ,[Pedra, Pedra, Terra, Agua, Agua, Agua, Ar]
+    ]
 
 mapaVazio :: Mapa
 mapaVazio = []
@@ -38,8 +49,9 @@ mapaInvalido2 =
         ,[Terra,Terra,Terra,Pedra,Agua,Agua, Agua]
         ]
 
-estadoValido1 :: Estado
-estadoValido1 = Estado {mapaEstado = mapaOk, objetosEstado =
+-- Original: estadoValido1
+estado0 :: Estado
+estado0 = Estado {mapaEstado = mapaOk, objetosEstado =
         [Disparo {posicaoDisparo = (2,1), direcaoDisparo = Oeste, tipoDisparo = Bazuca, tempoDisparo = Nothing, donoDisparo = 0}
         ,Barril {posicaoBarril = (2,0), explodeBarril = False}
         ]
@@ -48,11 +60,13 @@ estadoValido1 = Estado {mapaEstado = mapaOk, objetosEstado =
         ,Minhoca {posicaoMinhoca = Just (3,3), vidaMinhoca = Viva 100, jetpackMinhoca = 1, escavadoraMinhoca = 1, bazucaMinhoca = 1, minaMinhoca = 1, dinamiteMinhoca = 1}
         ]}
 
-estadoInvalido1 :: Estado
-estadoInvalido1 = Estado {mapaEstado = mapaVazio, objetosEstado = [], minhocasEstado = []} 
+-- Original: estadoInvalido1 (mapaVazio)
+estado1 :: Estado
+estado1 = Estado {mapaEstado = mapaVazio, objetosEstado = [], minhocasEstado = []} 
 
-estadoInvalido3 :: Estado
-estadoInvalido3 = Estado {mapaEstado = mapaOk, objetosEstado =
+-- Original: estadoInvalido3 (Disparo fora do mapa)
+estado2 :: Estado
+estado2 = Estado {mapaEstado = mapaOk, objetosEstado =
         [Disparo {posicaoDisparo = (2,-1), direcaoDisparo = Oeste, tipoDisparo = Bazuca, tempoDisparo = Nothing, donoDisparo = 0} 
         ,Barril {posicaoBarril = (2,0), explodeBarril = False}
         ]
@@ -61,8 +75,9 @@ estadoInvalido3 = Estado {mapaEstado = mapaOk, objetosEstado =
         ,Minhoca {posicaoMinhoca = Just (3,3), vidaMinhoca = Viva 100, jetpackMinhoca = 1, escavadoraMinhoca = 1, bazucaMinhoca = 1, minaMinhoca = 1, dinamiteMinhoca = 1}
         ]}
 
-estadoValido2 :: Estado
-estadoValido2 = Estado {mapaEstado = mapaOk,  objetosEstado =
+-- Original: estadoValido2 (Bazuca em Terra, pos anterior Ar)
+estado3 :: Estado
+estado3 = Estado {mapaEstado = mapaOk,  objetosEstado =
         [Disparo {posicaoDisparo = (3,2), direcaoDisparo = Oeste, tipoDisparo = Bazuca, tempoDisparo = Nothing, donoDisparo = 0} 
         ,Barril {posicaoBarril = (2,0), explodeBarril = False}
         ]
@@ -71,8 +86,9 @@ estadoValido2 = Estado {mapaEstado = mapaOk,  objetosEstado =
         ,Minhoca {posicaoMinhoca = Just (3,3), vidaMinhoca = Viva 100, jetpackMinhoca = 1, escavadoraMinhoca = 1, bazucaMinhoca = 1, minaMinhoca = 1, dinamiteMinhoca = 1}
         ]}
 
-estadoInvalido4 :: Estado
-estadoInvalido4 = Estado {mapaEstado = mapaOk, objetosEstado =
+-- Original: estadoInvalido4 (Bazuca em Terra, pos anterior Terra)
+estado4 :: Estado
+estado4 = Estado {mapaEstado = mapaOk, objetosEstado =
         [Disparo {posicaoDisparo = (3,1), direcaoDisparo = Oeste, tipoDisparo = Bazuca, tempoDisparo = Nothing, donoDisparo = 0} 
         ,Barril {posicaoBarril = (2,0), explodeBarril = False}
         ]
@@ -81,8 +97,9 @@ estadoInvalido4 = Estado {mapaEstado = mapaOk, objetosEstado =
         ,Minhoca {posicaoMinhoca = Just (3,3), vidaMinhoca = Viva 100, jetpackMinhoca = 1, escavadoraMinhoca = 1, bazucaMinhoca = 1, minaMinhoca = 1, dinamiteMinhoca = 1}
         ]}
 
-estadoInvalido5 :: Estado
-estadoInvalido5 = Estado {mapaEstado = mapaOk, objetosEstado =
+-- Original: estadoInvalido5 (Barril em Terra)
+estado5 :: Estado
+estado5 = Estado {mapaEstado = mapaOk, objetosEstado =
         [Disparo {posicaoDisparo = (2,1), direcaoDisparo = Oeste, tipoDisparo = Bazuca, tempoDisparo = Nothing, donoDisparo = 0}
         ,Barril {posicaoBarril = (3,0), explodeBarril = False} 
         ]
@@ -91,8 +108,9 @@ estadoInvalido5 = Estado {mapaEstado = mapaOk, objetosEstado =
         ,Minhoca {posicaoMinhoca = Just (3,3), vidaMinhoca = Viva 100, jetpackMinhoca = 1, escavadoraMinhoca = 1, bazucaMinhoca = 1, minaMinhoca = 1, dinamiteMinhoca = 1}
         ]}
     
-estadoInvalido6 :: Estado
-estadoInvalido6 = Estado {mapaEstado = mapaOk, objetosEstado =
+-- Original: estadoInvalido6 (Barril em Pedra)
+estado6 :: Estado
+estado6 = Estado {mapaEstado = mapaOk, objetosEstado =
         [Disparo {posicaoDisparo = (2,1), direcaoDisparo = Oeste, tipoDisparo = Bazuca, tempoDisparo = Nothing, donoDisparo = 0}
         ,Barril {posicaoBarril = (4,3), explodeBarril = False} 
         ]
@@ -101,8 +119,9 @@ estadoInvalido6 = Estado {mapaEstado = mapaOk, objetosEstado =
         ,Minhoca {posicaoMinhoca = Just (3,3), vidaMinhoca = Viva 100, jetpackMinhoca = 1, escavadoraMinhoca = 1, bazucaMinhoca = 1, minaMinhoca = 1, dinamiteMinhoca = 1}
         ]}
 
-estadoInvalido7 :: Estado
-estadoInvalido7 = Estado {mapaEstado = mapaOk, objetosEstado =
+-- Original: estadoInvalido7 (Dois disparos Bazuca do mesmo dono)
+estado7 :: Estado
+estado7 = Estado {mapaEstado = mapaOk, objetosEstado =
         [Disparo {posicaoDisparo = (2,1), direcaoDisparo = Oeste, tipoDisparo = Bazuca, tempoDisparo = Nothing, donoDisparo = 0}
         ,Barril {posicaoBarril = (2,0), explodeBarril = False}
         ,Disparo {posicaoDisparo = (1,2), direcaoDisparo = Norte, tipoDisparo = Bazuca, tempoDisparo = Nothing, donoDisparo = 0} 
@@ -112,8 +131,9 @@ estadoInvalido7 = Estado {mapaEstado = mapaOk, objetosEstado =
         ,Minhoca {posicaoMinhoca = Just (3,3), vidaMinhoca = Viva 100, jetpackMinhoca = 1, escavadoraMinhoca = 1, bazucaMinhoca = 1, minaMinhoca = 1, dinamiteMinhoca = 1}
         ]}
     
-estadoValido3 :: Estado
-estadoValido3 = Estado {mapaEstado = mapaOk, objetosEstado =
+-- Original: estadoValido3 (Disparos diferentes, mesmo dono)
+estado8 :: Estado
+estado8 = Estado {mapaEstado = mapaOk, objetosEstado =
         [Disparo {posicaoDisparo = (2,1), direcaoDisparo = Norte, tipoDisparo = Mina, tempoDisparo = Just 2, donoDisparo = 0}
         ,Barril {posicaoBarril = (2,0), explodeBarril = False}
         ,Disparo {posicaoDisparo = (1,2), direcaoDisparo = Norte, tipoDisparo = Bazuca, tempoDisparo = Nothing, donoDisparo = 0}
@@ -123,8 +143,9 @@ estadoValido3 = Estado {mapaEstado = mapaOk, objetosEstado =
         ,Minhoca {posicaoMinhoca = Just (3,3), vidaMinhoca = Viva 100, jetpackMinhoca = 1, escavadoraMinhoca = 1, bazucaMinhoca = 1, minaMinhoca = 1, dinamiteMinhoca = 1}
         ]}
 
-estadoValido4 :: Estado
-estadoValido4 = Estado {mapaEstado = mapaOk, objetosEstado =
+-- Original: estadoValido4 (Disparos diferentes, mesmo dono)
+estado9 :: Estado
+estado9 = Estado {mapaEstado = mapaOk, objetosEstado =
         [Disparo {posicaoDisparo = (2,1), direcaoDisparo = Norte, tipoDisparo = Mina, tempoDisparo = Just 2, donoDisparo = 0}
         ,Barril {posicaoBarril = (2,0), explodeBarril = False}
         ,Disparo {posicaoDisparo = (1,2), direcaoDisparo = Norte, tipoDisparo = Dinamite, tempoDisparo = Just 3, donoDisparo = 0}
@@ -134,8 +155,9 @@ estadoValido4 = Estado {mapaEstado = mapaOk, objetosEstado =
         ,Minhoca {posicaoMinhoca = Just (3,3), vidaMinhoca = Viva 100, jetpackMinhoca = 1, escavadoraMinhoca = 1, bazucaMinhoca = 1, minaMinhoca = 1, dinamiteMinhoca = 1}
         ]}
 
-estadoValido5 :: Estado
-estadoValido5 = Estado {mapaEstado = mapaOk, objetosEstado =
+-- Original: estadoValido5 (Disparos diferentes, donos diferentes)
+estado10 :: Estado
+estado10 = Estado {mapaEstado = mapaOk, objetosEstado =
         [Disparo {posicaoDisparo = (1,3), direcaoDisparo = Norte, tipoDisparo = Bazuca, tempoDisparo = Nothing, donoDisparo = 1}
         ,Barril {posicaoBarril = (2,0), explodeBarril = False}
         ,Disparo {posicaoDisparo = (2,1), direcaoDisparo = Norte, tipoDisparo = Mina, tempoDisparo = Just 1, donoDisparo = 0}
@@ -145,8 +167,9 @@ estadoValido5 = Estado {mapaEstado = mapaOk, objetosEstado =
         ,Minhoca {posicaoMinhoca = Just (3,3), vidaMinhoca = Viva 100, jetpackMinhoca = 1, escavadoraMinhoca = 1, bazucaMinhoca = 1, minaMinhoca = 1, dinamiteMinhoca = 1}
         ]}
 
-estadoValido_MinaSemTempo :: Estado
-estadoValido_MinaSemTempo = Estado {mapaEstado = mapaOk, objetosEstado =
+-- Original: estadoValido_MinaSemTempo
+estado11 :: Estado
+estado11 = Estado {mapaEstado = mapaOk, objetosEstado =
         [Disparo {posicaoDisparo = (2,1), direcaoDisparo = Norte, tipoDisparo = Mina, tempoDisparo = Nothing, donoDisparo = 0}
         ,Barril {posicaoBarril = (2,0), explodeBarril = False}
         ,Disparo {posicaoDisparo = (1,2), direcaoDisparo = Norte, tipoDisparo = Dinamite, tempoDisparo = Just 3, donoDisparo = 0}
@@ -156,8 +179,9 @@ estadoValido_MinaSemTempo = Estado {mapaEstado = mapaOk, objetosEstado =
         ,Minhoca {posicaoMinhoca = Just (3,3), vidaMinhoca = Viva 100, jetpackMinhoca = 1, escavadoraMinhoca = 1, bazucaMinhoca = 1, minaMinhoca = 1, dinamiteMinhoca = 1}
         ]}
     
-estadoInvalido9 :: Estado
-estadoInvalido9 = Estado {mapaEstado = mapaOk, objetosEstado =
+-- Original: estadoInvalido9 (Dinamite com tempo Nothing)
+estado12 :: Estado
+estado12 = Estado {mapaEstado = mapaOk, objetosEstado =
         [Disparo {posicaoDisparo = (2,1), direcaoDisparo = Norte, tipoDisparo = Mina, tempoDisparo = Just 2, donoDisparo = 0}
         ,Barril {posicaoBarril = (2,0), explodeBarril = False}
         ,Disparo {posicaoDisparo = (1,2), direcaoDisparo = Norte, tipoDisparo = Dinamite, tempoDisparo = Nothing, donoDisparo = 0} 
@@ -167,8 +191,9 @@ estadoInvalido9 = Estado {mapaEstado = mapaOk, objetosEstado =
         ,Minhoca {posicaoMinhoca = Just (3,3), vidaMinhoca = Viva 100, jetpackMinhoca = 1, escavadoraMinhoca = 1, bazucaMinhoca = 1, minaMinhoca = 1, dinamiteMinhoca = 1}
         ]}
     
-estadoInvalido10 :: Estado
-estadoInvalido10 = Estado {mapaEstado = mapaOk, objetosEstado =
+-- Original: estadoInvalido10 (Mina sobre Barril)
+estado13 :: Estado
+estado13 = Estado {mapaEstado = mapaOk, objetosEstado =
         [Disparo {posicaoDisparo = (2,0), direcaoDisparo = Norte, tipoDisparo = Mina, tempoDisparo = Just 2, donoDisparo = 0} 
         ,Barril {posicaoBarril = (2,0), explodeBarril = False}
         ,Disparo {posicaoDisparo = (1,3), direcaoDisparo = Norte, tipoDisparo = Bazuca, tempoDisparo = Nothing, donoDisparo = 1}
@@ -178,8 +203,9 @@ estadoInvalido10 = Estado {mapaEstado = mapaOk, objetosEstado =
         ,Minhoca {posicaoMinhoca = Just (3,3), vidaMinhoca = Viva 100, jetpackMinhoca = 1, escavadoraMinhoca = 1, bazucaMinhoca = 1, minaMinhoca = 1, dinamiteMinhoca = 1}
         ]}
     
-estadoInvalido11 :: Estado
-estadoInvalido11 = Estado {mapaEstado = mapaOk, objetosEstado =
+-- Original: estadoInvalido11 (Dinamite sobre Barril)
+estado14 :: Estado
+estado14 = Estado {mapaEstado = mapaOk, objetosEstado =
         [Disparo {posicaoDisparo = (2,0), direcaoDisparo = Norte, tipoDisparo = Dinamite, tempoDisparo = Just 0, donoDisparo = 0} 
         ,Barril {posicaoBarril = (2,0), explodeBarril = False}
         ,Disparo {posicaoDisparo = (1,3), direcaoDisparo = Norte, tipoDisparo = Bazuca, tempoDisparo = Nothing, donoDisparo = 1}
@@ -189,8 +215,9 @@ estadoInvalido11 = Estado {mapaEstado = mapaOk, objetosEstado =
         ,Minhoca {posicaoMinhoca = Just (3,3), vidaMinhoca = Viva 100, jetpackMinhoca = 1, escavadoraMinhoca = 1, bazucaMinhoca = 1, minaMinhoca = 1, dinamiteMinhoca = 1}
         ]}
 
-estadoValido6 :: Estado
-estadoValido6 = Estado {mapaEstado = mapaOk, objetosEstado =
+-- Original: estadoValido6 (Bazuca sobre Barril - permitido)
+estado15 :: Estado
+estado15 = Estado {mapaEstado = mapaOk, objetosEstado =
         [Disparo {posicaoDisparo = (2,0), direcaoDisparo = Oeste, tipoDisparo = Bazuca, tempoDisparo = Nothing, donoDisparo = 0} 
         ,Barril {posicaoBarril = (2,0), explodeBarril = False}
         ,Disparo {posicaoDisparo = (1,3), direcaoDisparo = Norte, tipoDisparo = Bazuca, tempoDisparo = Nothing, donoDisparo = 1}
@@ -200,8 +227,9 @@ estadoValido6 = Estado {mapaEstado = mapaOk, objetosEstado =
         ,Minhoca {posicaoMinhoca = Just (3,3), vidaMinhoca = Viva 100, jetpackMinhoca = 1, escavadoraMinhoca = 1, bazucaMinhoca = 1, minaMinhoca = 1, dinamiteMinhoca = 1}
         ]}
 
-estadoInvalido12 :: Estado
-estadoInvalido12 = Estado {mapaEstado = mapaOk, objetosEstado =
+-- Original: estadoInvalido12 (Dois Barris na mesma Posição)
+estado16 :: Estado
+estado16 = Estado {mapaEstado = mapaOk, objetosEstado =
         [Disparo {posicaoDisparo = (1,2), direcaoDisparo = Norte, tipoDisparo = Bazuca, tempoDisparo = Nothing, donoDisparo = 0}
         ,Barril {posicaoBarril = (2,0), explodeBarril = False}
         ,Disparo {posicaoDisparo = (1,3), direcaoDisparo = Norte, tipoDisparo = Bazuca, tempoDisparo = Nothing, donoDisparo = 1}
@@ -212,8 +240,9 @@ estadoInvalido12 = Estado {mapaEstado = mapaOk, objetosEstado =
         ,Minhoca {posicaoMinhoca = Just (3,3), vidaMinhoca = Viva 100, jetpackMinhoca = 1, escavadoraMinhoca = 1, bazucaMinhoca = 1, minaMinhoca = 1, dinamiteMinhoca = 1}
         ]}
     
-estadoInvalido13 :: Estado
-estadoInvalido13 = Estado {mapaEstado = mapaOk, objetosEstado =
+-- Original: estadoInvalido13 (Barril sobre Minhoca)
+estado17 :: Estado
+estado17 = Estado {mapaEstado = mapaOk, objetosEstado =
         [Disparo {posicaoDisparo = (1,2), direcaoDisparo = Norte, tipoDisparo = Bazuca, tempoDisparo = Nothing, donoDisparo = 0}
         ,Barril {posicaoBarril = (2,0), explodeBarril = False}
         ,Disparo {posicaoDisparo = (1,3), direcaoDisparo = Norte, tipoDisparo = Bazuca, tempoDisparo = Nothing, donoDisparo = 1}
@@ -224,8 +253,9 @@ estadoInvalido13 = Estado {mapaEstado = mapaOk, objetosEstado =
         ,Minhoca {posicaoMinhoca = Just (3,3), vidaMinhoca = Viva 100, jetpackMinhoca = 1, escavadoraMinhoca = 1, bazucaMinhoca = 1, minaMinhoca = 1, dinamiteMinhoca = 1}
         ]}
     
-estadoValido7 :: Estado
-estadoValido7 = Estado {mapaEstado = mapaOk, objetosEstado =
+-- Original: estadoValido7
+estado18 :: Estado
+estado18 = Estado {mapaEstado = mapaOk, objetosEstado =
         [Disparo {posicaoDisparo = (1,1), direcaoDisparo = Este, tipoDisparo = Bazuca, tempoDisparo = Nothing, donoDisparo = 0}
         ,Barril {posicaoBarril = (2,0), explodeBarril = False}
         ,Disparo {posicaoDisparo = (1,3), direcaoDisparo = Norte, tipoDisparo = Bazuca, tempoDisparo = Nothing, donoDisparo = 1}
@@ -236,8 +266,9 @@ estadoValido7 = Estado {mapaEstado = mapaOk, objetosEstado =
         ,Minhoca {posicaoMinhoca = Just (3,3), vidaMinhoca = Viva 100, jetpackMinhoca = 1, escavadoraMinhoca = 1, bazucaMinhoca = 1, minaMinhoca = 1, dinamiteMinhoca = 1}
         ]}
 
-estadoInvalido14 :: Estado
-estadoInvalido14 = Estado {mapaEstado = mapaOk, objetosEstado =
+-- Original: estadoInvalido14 (Minhoca sobre Barril)
+estado19 :: Estado
+estado19 = Estado {mapaEstado = mapaOk, objetosEstado =
         [Disparo {posicaoDisparo = (2,1), direcaoDisparo = Este, tipoDisparo = Bazuca, tempoDisparo = Nothing, donoDisparo = 0}
         ,Barril {posicaoBarril = (2,0), explodeBarril = False}
         ,Disparo {posicaoDisparo = (1,3), direcaoDisparo = Norte, tipoDisparo = Bazuca, tempoDisparo = Nothing, donoDisparo = 1}
@@ -248,8 +279,9 @@ estadoInvalido14 = Estado {mapaEstado = mapaOk, objetosEstado =
         ,Minhoca {posicaoMinhoca = Just (3,3), vidaMinhoca = Viva 100, jetpackMinhoca = 1, escavadoraMinhoca = 1, bazucaMinhoca = 1, minaMinhoca = 1, dinamiteMinhoca = 1}
         ]}
     
-estadoValido8 :: Estado
-estadoValido8 = Estado {mapaEstado = mapaOk, objetosEstado =
+-- Original: estadoValido8
+estado20 :: Estado
+estado20 = Estado {mapaEstado = mapaOk, objetosEstado =
         [Disparo {posicaoDisparo = (1,0), direcaoDisparo = Norte, tipoDisparo = Mina, tempoDisparo = Just 1, donoDisparo = 0}
         ,Barril {posicaoBarril = (2,0), explodeBarril = False}
         ,Disparo {posicaoDisparo = (1,3), direcaoDisparo = Norte, tipoDisparo = Bazuca, tempoDisparo = Nothing, donoDisparo = 1}
@@ -260,8 +292,9 @@ estadoValido8 = Estado {mapaEstado = mapaOk, objetosEstado =
         ,Minhoca {posicaoMinhoca = Just (3,3), vidaMinhoca = Viva 100, jetpackMinhoca = 1, escavadoraMinhoca = 1, bazucaMinhoca = 1, minaMinhoca = 1, dinamiteMinhoca = 1}
         ]}
 
-estadoValido9 :: Estado
-estadoValido9 = Estado {mapaEstado = mapaOk, objetosEstado =
+-- Original: estadoValido9 (Barril em Agua)
+estado21 :: Estado
+estado21 = Estado {mapaEstado = mapaOk, objetosEstado =
         [Disparo {posicaoDisparo = (1,0), direcaoDisparo = Norte, tipoDisparo = Mina, tempoDisparo = Just 1, donoDisparo = 0}
         ,Barril {posicaoBarril = (2,0), explodeBarril = False}
         ,Disparo {posicaoDisparo = (1,3), direcaoDisparo = Norte, tipoDisparo = Bazuca, tempoDisparo = Nothing, donoDisparo = 1}
@@ -273,8 +306,9 @@ estadoValido9 = Estado {mapaEstado = mapaOk, objetosEstado =
         ]}
 
 
-estadoInvalido27 :: Estado
-estadoInvalido27 = Estado {mapaEstado = mapaOk,  objetosEstado =
+-- Original: estadoInvalido27 (Mina com tempo Just 3)
+estado22 :: Estado
+estado22 = Estado {mapaEstado = mapaOk,  objetosEstado =
         [Disparo {posicaoDisparo = (1,0), direcaoDisparo = Norte, tipoDisparo = Mina, tempoDisparo = Just 3, donoDisparo = 0} 
         ,Barril {posicaoBarril = (2,0), explodeBarril = False}
         ,Disparo {posicaoDisparo = (1,3), direcaoDisparo = Norte, tipoDisparo = Bazuca, tempoDisparo = Nothing, donoDisparo = 1}
@@ -285,8 +319,9 @@ estadoInvalido27 = Estado {mapaEstado = mapaOk,  objetosEstado =
         ,Minhoca {posicaoMinhoca = Just (3,3), vidaMinhoca = Viva 100, jetpackMinhoca = 1, escavadoraMinhoca = 1, bazucaMinhoca = 1, minaMinhoca = 1, dinamiteMinhoca = 1}
         ]}
 
-estadoInvalido15 :: Estado
-estadoInvalido15 = Estado {mapaEstado = mapaOk, objetosEstado =
+-- Original: estadoInvalido15 (Dinamite com tempo Just 8)
+estado23 :: Estado
+estado23 = Estado {mapaEstado = mapaOk, objetosEstado =
         [Disparo {posicaoDisparo = (1,0), direcaoDisparo = Norte, tipoDisparo = Dinamite, tempoDisparo = Just 8, donoDisparo = 0} 
         ,Barril {posicaoBarril = (2,0), explodeBarril = False}
         ,Disparo {posicaoDisparo = (1,3), direcaoDisparo = Norte, tipoDisparo = Bazuca, tempoDisparo = Nothing, donoDisparo = 1}
@@ -297,8 +332,9 @@ estadoInvalido15 = Estado {mapaEstado = mapaOk, objetosEstado =
         ,Minhoca {posicaoMinhoca = Just (3,3), vidaMinhoca = Viva 100, jetpackMinhoca = 1, escavadoraMinhoca = 1, bazucaMinhoca = 1, minaMinhoca = 1, dinamiteMinhoca = 1}
         ]}
 
-estadoValido_BazucaExcecao :: Estado
-estadoValido_BazucaExcecao = Estado {mapaEstado = mapaOk, objetosEstado =
+-- Original: estadoValido_BazucaExcecao (Bazuca em Pedra, pos anterior Ar)
+estado24 :: Estado
+estado24 = Estado {mapaEstado = mapaOk, objetosEstado =
         [Disparo {posicaoDisparo = (1,2), direcaoDisparo = Este, tipoDisparo = Bazuca, tempoDisparo = Nothing, donoDisparo = 0}
         ,Barril {posicaoBarril = (2,0), explodeBarril = False}
         ,Disparo {posicaoDisparo = (4,3), direcaoDisparo = Sul, tipoDisparo = Bazuca, tempoDisparo = Nothing, donoDisparo = 1} 
@@ -309,8 +345,9 @@ estadoValido_BazucaExcecao = Estado {mapaEstado = mapaOk, objetosEstado =
         ,Minhoca {posicaoMinhoca = Just (3,3), vidaMinhoca = Viva 100, jetpackMinhoca = 1, escavadoraMinhoca = 1, bazucaMinhoca = 1, minaMinhoca = 1, dinamiteMinhoca = 1}
         ]}
 
-estadoInvalido17 :: Estado
-estadoInvalido17 = Estado {mapaEstado = mapaOk, objetosEstado =
+-- Original: estadoInvalido17 (Disparo Jetpack)
+estado25 :: Estado
+estado25 = Estado {mapaEstado = mapaOk, objetosEstado =
         [Disparo {posicaoDisparo = (2,3), direcaoDisparo = Norte, tipoDisparo = Jetpack, tempoDisparo = Nothing, donoDisparo = 0} 
         ,Barril {posicaoBarril = (2,0), explodeBarril = False}
         ,Disparo {posicaoDisparo = (3,4), direcaoDisparo = Este, tipoDisparo = Bazuca, tempoDisparo = Nothing, donoDisparo = 1}
@@ -321,8 +358,9 @@ estadoInvalido17 = Estado {mapaEstado = mapaOk, objetosEstado =
         ,Minhoca {posicaoMinhoca = Just (3,3), vidaMinhoca = Viva 100, jetpackMinhoca = 1, escavadoraMinhoca = 1, bazucaMinhoca = 1, minaMinhoca = 1, dinamiteMinhoca = 1}
         ]}
 
-estadoInvalido18 :: Estado
-estadoInvalido18 = Estado {mapaEstado = mapaOk, objetosEstado =
+-- Original: estadoInvalido18 (Minhocas sobrepostas)
+estado26 :: Estado
+estado26 = Estado {mapaEstado = mapaOk, objetosEstado =
         [Disparo {posicaoDisparo = (1,3), direcaoDisparo = Norte, tipoDisparo = Bazuca, tempoDisparo = Nothing, donoDisparo = 0}
         ,Barril {posicaoBarril = (2,0), explodeBarril = False}
         ,Disparo {posicaoDisparo = (3,4), direcaoDisparo = Este, tipoDisparo = Bazuca, tempoDisparo = Nothing, donoDisparo = 1}
@@ -333,8 +371,9 @@ estadoInvalido18 = Estado {mapaEstado = mapaOk, objetosEstado =
         ,Minhoca {posicaoMinhoca = Just (3,3), vidaMinhoca = Viva 100, jetpackMinhoca = 1, escavadoraMinhoca = 1, bazucaMinhoca = 1, minaMinhoca = 1, dinamiteMinhoca = 1} 
         ]}
 
-estadoValido10 :: Estado
-estadoValido10 = Estado {mapaEstado = mapaOk, objetosEstado =
+-- Original: estadoValido10 (Minhoca Morta em Agua)
+estado27 :: Estado
+estado27 = Estado {mapaEstado = mapaOk, objetosEstado =
         [Disparo {posicaoDisparo = (1,3), direcaoDisparo = Norte, tipoDisparo = Bazuca, tempoDisparo = Nothing, donoDisparo = 0}
         ,Barril {posicaoBarril = (2,0), explodeBarril = False}
         ,Disparo {posicaoDisparo = (3,4), direcaoDisparo = Este, tipoDisparo = Bazuca, tempoDisparo = Nothing, donoDisparo = 1}
@@ -345,8 +384,9 @@ estadoValido10 = Estado {mapaEstado = mapaOk, objetosEstado =
         ,Minhoca {posicaoMinhoca = Just (4,4), vidaMinhoca = Morta, jetpackMinhoca = 1, escavadoraMinhoca = 1, bazucaMinhoca = 1, minaMinhoca = 1, dinamiteMinhoca = 1} 
         ]}
 
-estadoInvalido19 :: Estado
-estadoInvalido19 = Estado {mapaEstado = mapaOk, objetosEstado =
+-- Original: estadoInvalido19 (Minhoca Viva em Agua)
+estado28 :: Estado
+estado28 = Estado {mapaEstado = mapaOk, objetosEstado =
         [Disparo {posicaoDisparo = (1,3), direcaoDisparo = Norte, tipoDisparo = Bazuca, tempoDisparo = Nothing, donoDisparo = 0}
         ,Barril {posicaoBarril = (2,0), explodeBarril = False}
         ,Disparo {posicaoDisparo = (3,4), direcaoDisparo = Este, tipoDisparo = Bazuca, tempoDisparo = Nothing, donoDisparo = 1}
@@ -357,8 +397,9 @@ estadoInvalido19 = Estado {mapaEstado = mapaOk, objetosEstado =
         ,Minhoca {posicaoMinhoca = Just (4,4), vidaMinhoca = Viva 100, jetpackMinhoca = 1, escavadoraMinhoca = 1, bazucaMinhoca = 1, minaMinhoca = 1, dinamiteMinhoca = 1} 
         ]}
 
-estadoInvalido20 :: Estado
-estadoInvalido20 = Estado {mapaEstado = mapaOk, objetosEstado =
+-- Original: estadoInvalido20 (Minhoca Viva 0 em Agua)
+estado29 :: Estado
+estado29 = Estado {mapaEstado = mapaOk, objetosEstado =
         [Disparo {posicaoDisparo = (1,3), direcaoDisparo = Norte, tipoDisparo = Bazuca, tempoDisparo = Nothing, donoDisparo = 0}
         ,Barril {posicaoBarril = (2,0), explodeBarril = False}
         ,Disparo {posicaoDisparo = (3,4), direcaoDisparo = Este, tipoDisparo = Bazuca, tempoDisparo = Nothing, donoDisparo = 1}
@@ -370,8 +411,9 @@ estadoInvalido20 = Estado {mapaEstado = mapaOk, objetosEstado =
         ]}
 
 
-estadoValido_VidaZero :: Estado
-estadoValido_VidaZero = Estado {mapaEstado = mapaOk, objetosEstado =
+-- Original: estadoValido_VidaZero
+estado30 :: Estado
+estado30 = Estado {mapaEstado = mapaOk, objetosEstado =
         [Disparo {posicaoDisparo = (1,3), direcaoDisparo = Norte, tipoDisparo = Bazuca, tempoDisparo = Nothing, donoDisparo = 0}
         ,Barril {posicaoBarril = (2,0), explodeBarril = False}
         ,Disparo {posicaoDisparo = (3,4), direcaoDisparo = Este, tipoDisparo = Bazuca, tempoDisparo = Nothing, donoDisparo = 1}
@@ -382,8 +424,9 @@ estadoValido_VidaZero = Estado {mapaEstado = mapaOk, objetosEstado =
         ,Minhoca {posicaoMinhoca = Just (3,3), vidaMinhoca = Viva 0, jetpackMinhoca = 1, escavadoraMinhoca = 1, bazucaMinhoca = 1, minaMinhoca = 1, dinamiteMinhoca = 1} 
         ]}
 
-estadoValido12 :: Estado
-estadoValido12 = Estado {mapaEstado = mapaOk, objetosEstado =
+-- Original: estadoValido12
+estado31 :: Estado
+estado31 = Estado {mapaEstado = mapaOk, objetosEstado =
         [Disparo {posicaoDisparo = (1,4), direcaoDisparo = Norte, tipoDisparo = Mina, tempoDisparo = Just 0, donoDisparo = 1}
         ,Barril {posicaoBarril = (2,0), explodeBarril = False}
         ,Disparo {posicaoDisparo = (3,4), direcaoDisparo = Este, tipoDisparo = Bazuca, tempoDisparo = Nothing, donoDisparo = 1}
@@ -394,8 +437,9 @@ estadoValido12 = Estado {mapaEstado = mapaOk, objetosEstado =
         ,Minhoca {posicaoMinhoca = Just (3,3), vidaMinhoca = Viva 50, jetpackMinhoca = 1, escavadoraMinhoca = 1, bazucaMinhoca = 1, minaMinhoca = 1, dinamiteMinhoca = 1}
         ]}
 
-estadoInvalido21 :: Estado
-estadoInvalido21 = Estado {mapaEstado = mapaOk,  objetosEstado =
+-- Original: estadoInvalido21 (Minhoca fora do mapa, Viva)
+estado32 :: Estado
+estado32 = Estado {mapaEstado = mapaOk,  objetosEstado =
         [Barril {posicaoBarril = (2,0), explodeBarril = False}
         ,Disparo {posicaoDisparo = (3,4), direcaoDisparo = Este, tipoDisparo = Bazuca, tempoDisparo = Nothing, donoDisparo = 1}
         ,Barril {posicaoBarril = (2,1), explodeBarril = False}
@@ -405,8 +449,9 @@ estadoInvalido21 = Estado {mapaEstado = mapaOk,  objetosEstado =
         ,Minhoca {posicaoMinhoca = Just (3,3), vidaMinhoca = Viva 50, jetpackMinhoca = 1, escavadoraMinhoca = 1, bazucaMinhoca = 1, minaMinhoca = 1, dinamiteMinhoca = 1}
         ]}
 
-estadoInvalido22 :: Estado
-estadoInvalido22 = Estado {mapaEstado = mapaOk,  objetosEstado =
+-- Original: estadoInvalido22 (Vida > 100)
+estado33 :: Estado
+estado33 = Estado {mapaEstado = mapaOk,  objetosEstado =
         [Barril {posicaoBarril = (2,0), explodeBarril = False}
         ,Disparo {posicaoDisparo = (3,4), direcaoDisparo = Este, tipoDisparo = Bazuca, tempoDisparo = Nothing, donoDisparo = 1}
         ,Barril {posicaoBarril = (2,1), explodeBarril = False}
@@ -416,8 +461,9 @@ estadoInvalido22 = Estado {mapaEstado = mapaOk,  objetosEstado =
         ,Minhoca {posicaoMinhoca = Just (3,3), vidaMinhoca = Viva 50, jetpackMinhoca = 1, escavadoraMinhoca = 1, bazucaMinhoca = 1, minaMinhoca = 1, dinamiteMinhoca = 1}
         ]}
 
-estadoInvalido23 :: Estado
-estadoInvalido23 = Estado {mapaEstado = mapaOk,  objetosEstado =
+-- Original: estadoInvalido23 (Vida < 0)
+estado34 :: Estado
+estado34 = Estado {mapaEstado = mapaOk,  objetosEstado =
         [Barril {posicaoBarril = (2,0), explodeBarril = False}
         ,Disparo {posicaoDisparo = (3,4), direcaoDisparo = Este, tipoDisparo = Bazuca, tempoDisparo = Nothing, donoDisparo = 1}
         ,Barril {posicaoBarril = (2,1), explodeBarril = False}
@@ -427,8 +473,9 @@ estadoInvalido23 = Estado {mapaEstado = mapaOk,  objetosEstado =
         ,Minhoca {posicaoMinhoca = Just (3,3), vidaMinhoca = Viva 50, jetpackMinhoca = 1, escavadoraMinhoca = 1, bazucaMinhoca = 1, minaMinhoca = 1, dinamiteMinhoca = 1}
         ]}
 
-estadoInvalido_MinhocaForaMapa :: Estado
-estadoInvalido_MinhocaForaMapa = Estado {mapaEstado = mapaOk, objetosEstado =
+-- Original: estadoInvalido_MinhocaForaMapa (Minhoca fora do mapa, Morta)
+estado35 :: Estado
+estado35 = Estado {mapaEstado = mapaOk, objetosEstado =
         [Barril {posicaoBarril = (2,0), explodeBarril = False}
         ,Disparo {posicaoDisparo = (3,4), direcaoDisparo = Este, tipoDisparo = Bazuca, tempoDisparo = Nothing, donoDisparo = 1}
         ,Barril {posicaoBarril = (2,1), explodeBarril = False}
@@ -438,8 +485,9 @@ estadoInvalido_MinhocaForaMapa = Estado {mapaEstado = mapaOk, objetosEstado =
         ,Minhoca {posicaoMinhoca = Just (3,3), vidaMinhoca = Viva 50, jetpackMinhoca = 1, escavadoraMinhoca = 1, bazucaMinhoca = 1, minaMinhoca = 1, dinamiteMinhoca = 1}
         ]}
 
-estadoValido_MunicaoZero :: Estado
-estadoValido_MunicaoZero = Estado {mapaEstado = mapaOk, objetosEstado =
+-- Original: estadoValido_MunicaoZero
+estado36 :: Estado
+estado36 = Estado {mapaEstado = mapaOk, objetosEstado =
         [Disparo {posicaoDisparo = (1,2), direcaoDisparo = Norte, tipoDisparo = Bazuca, tempoDisparo = Nothing, donoDisparo = 0}
         ,Disparo {posicaoDisparo = (3,4), direcaoDisparo = Este, tipoDisparo = Bazuca, tempoDisparo = Nothing, donoDisparo = 1}
         ,Barril {posicaoBarril = (3,5), explodeBarril = False}
@@ -450,8 +498,9 @@ estadoValido_MunicaoZero = Estado {mapaEstado = mapaOk, objetosEstado =
         ,Minhoca {posicaoMinhoca = Just (3,3), vidaMinhoca = Viva 100, jetpackMinhoca = 1, escavadoraMinhoca = 1, bazucaMinhoca = 1, minaMinhoca = 1, dinamiteMinhoca = 1}
         ]}
     
-estadoInvalido_DisparoForaMapa :: Estado
-estadoInvalido_DisparoForaMapa = Estado {mapaEstado = mapaOk, objetosEstado =
+-- Original: estadoInvalido_DisparoForaMapa
+estado37 :: Estado
+estado37 = Estado {mapaEstado = mapaOk, objetosEstado =
         [Disparo {posicaoDisparo = (-1,2), direcaoDisparo = Norte, tipoDisparo = Bazuca, tempoDisparo = Nothing, donoDisparo = 0}
         ,Disparo {posicaoDisparo = (3,4), direcaoDisparo = Este, tipoDisparo = Bazuca, tempoDisparo = Nothing, donoDisparo = 1}
         ,Barril {posicaoBarril = (3,5), explodeBarril = False}
@@ -462,8 +511,9 @@ estadoInvalido_DisparoForaMapa = Estado {mapaEstado = mapaOk, objetosEstado =
         ,Minhoca {posicaoMinhoca = Just (3,3), vidaMinhoca = Viva 100, jetpackMinhoca = 1, escavadoraMinhoca = 1, bazucaMinhoca = 1, minaMinhoca = 1, dinamiteMinhoca = 1}
         ]}
 
-estadoInvalido25 :: Estado
-estadoInvalido25 = Estado {mapaEstado = mapaOk, objetosEstado =
+-- Original: estadoInvalido25 (Mina sobre Minhoca)
+estado38 :: Estado
+estado38 = Estado {mapaEstado = mapaOk, objetosEstado =
         [Disparo {posicaoDisparo = (0,2), direcaoDisparo = Norte, tipoDisparo = Bazuca, tempoDisparo = Nothing, donoDisparo = 0}
         ,Disparo {posicaoDisparo = (3,3), direcaoDisparo = Este, tipoDisparo = Mina, tempoDisparo = Just 0, donoDisparo = 1}
         ,Barril {posicaoBarril = (3,5), explodeBarril = False}
@@ -474,8 +524,9 @@ estadoInvalido25 = Estado {mapaEstado = mapaOk, objetosEstado =
         ,Minhoca {posicaoMinhoca = Just (3,3), vidaMinhoca = Viva 100, jetpackMinhoca = 1, escavadoraMinhoca = 1, bazucaMinhoca = 1, minaMinhoca = 1, dinamiteMinhoca = 1}
         ]}
     
-estadoInvalido26 :: Estado
-estadoInvalido26 = Estado {mapaEstado = mapaOk,  objetosEstado =
+-- Original: estadoInvalido26 (Minhoca Viva 0 em Agua)
+estado39 :: Estado
+estado39 = Estado {mapaEstado = mapaOk,  objetosEstado =
         [Disparo {posicaoDisparo = (0,2), direcaoDisparo = Norte, tipoDisparo = Bazuca, tempoDisparo = Nothing, donoDisparo = 0}
         ,Disparo {posicaoDisparo = (3,3), direcaoDisparo = Este, tipoDisparo = Dinamite, tempoDisparo = Just 0, donoDisparo = 1}
         ,Barril {posicaoBarril = (1,0), explodeBarril = False}
@@ -486,8 +537,9 @@ estadoInvalido26 = Estado {mapaEstado = mapaOk,  objetosEstado =
         ,Minhoca {posicaoMinhoca = Just (4,4), vidaMinhoca = Viva 0, jetpackMinhoca = 1, escavadoraMinhoca = 1, bazucaMinhoca = 1, minaMinhoca = 1, dinamiteMinhoca = 1} 
         ]}
 
-estadoValido15 :: Estado
-estadoValido15 = Estado {mapaEstado = mapaOk, objetosEstado =
+-- Original: estadoValido15 (Minhoca Morta em Agua)
+estado40 :: Estado
+estado40 = Estado {mapaEstado = mapaOk, objetosEstado =
         [Disparo {posicaoDisparo = (0,2), direcaoDisparo = Norte, tipoDisparo = Bazuca, tempoDisparo = Nothing, donoDisparo = 0}
         ,Disparo {posicaoDisparo = (3,3), direcaoDisparo = Este, tipoDisparo = Dinamite, tempoDisparo = Just 0, donoDisparo = 1}
         ,Barril {posicaoBarril = (1,0), explodeBarril = False}
@@ -499,8 +551,9 @@ estadoValido15 = Estado {mapaEstado = mapaOk, objetosEstado =
         ,Minhoca {posicaoMinhoca = Just (4,4), vidaMinhoca = Morta, jetpackMinhoca = 1, escavadoraMinhoca = 1, bazucaMinhoca = 1, minaMinhoca = 1, dinamiteMinhoca = 1}
         ]}
     
-estadoValido16 :: Estado
-estadoValido16 = Estado {mapaEstado = mapaOk, objetosEstado =
+-- Original: estadoValido16
+estado41 :: Estado
+estado41 = Estado {mapaEstado = mapaOk, objetosEstado =
         [Disparo {posicaoDisparo = (0,2), direcaoDisparo = Oeste, tipoDisparo = Bazuca, tempoDisparo = Nothing, donoDisparo = 0}
         ,Disparo {posicaoDisparo = (4,6), direcaoDisparo = Este, tipoDisparo = Bazuca, tempoDisparo = Nothing, donoDisparo = 1} 
         ,Barril {posicaoBarril = (1,0), explodeBarril = False}
@@ -512,8 +565,9 @@ estadoValido16 = Estado {mapaEstado = mapaOk, objetosEstado =
         ,Minhoca {posicaoMinhoca = Just (4,4), vidaMinhoca = Morta, jetpackMinhoca = 1, escavadoraMinhoca = 1, bazucaMinhoca = 1, minaMinhoca = 1, dinamiteMinhoca = 1}
         ]}
 
-estadoInvalido_DisparosDuplicados :: Estado
-estadoInvalido_DisparosDuplicados = Estado {mapaEstado = mapaOk,  objetosEstado =
+-- Original: estadoInvalido_DisparosDuplicados
+estado42 :: Estado
+estado42 = Estado {mapaEstado = mapaOk,  objetosEstado =
         [Disparo {posicaoDisparo = (0,2), direcaoDisparo = Oeste, tipoDisparo = Bazuca, tempoDisparo = Nothing, donoDisparo = 0}
         ,Disparo {posicaoDisparo = (4,5), direcaoDisparo = Este, tipoDisparo = Bazuca, tempoDisparo = Nothing, donoDisparo = 1}
         ,Barril {posicaoBarril = (2,0), explodeBarril = False}
@@ -526,8 +580,9 @@ estadoInvalido_DisparosDuplicados = Estado {mapaEstado = mapaOk,  objetosEstado 
         ,Minhoca {posicaoMinhoca = Just (4,4), vidaMinhoca = Morta, jetpackMinhoca = 1, escavadoraMinhoca = 1, bazucaMinhoca = 1, minaMinhoca = 1, dinamiteMinhoca = 1}
         ]}
 
-estadoInvalido_VidaZero2 :: Estado
-estadoInvalido_VidaZero2 = Estado {mapaEstado = mapaOk, objetosEstado =
+-- Original: estadoInvalido_VidaZero2 (CORRIGIDO para Válido)
+estado43 :: Estado
+estado43 = Estado {mapaEstado = mapaOk, objetosEstado =
         [Disparo {posicaoDisparo = (0,2), direcaoDisparo = Oeste, tipoDisparo = Bazuca, tempoDisparo = Nothing, donoDisparo = 0}
         ,Disparo {posicaoDisparo = (4,5), direcaoDisparo = Este, tipoDisparo = Bazuca, tempoDisparo = Nothing, donoDisparo = 1}
         ,Barril {posicaoBarril = (2,0), explodeBarril = False}
@@ -540,53 +595,93 @@ estadoInvalido_VidaZero2 = Estado {mapaEstado = mapaOk, objetosEstado =
         ,Minhoca {posicaoMinhoca = Just (3,3), vidaMinhoca = Viva 100, jetpackMinhoca = 1, escavadoraMinhoca = 1, bazucaMinhoca = 1, minaMinhoca = 1, dinamiteMinhoca = 1}
         ]}
 
--- | Definir aqui os testes do grupo para a Tarefa 1
+-- Original: estadoTempDisparoBazuca (Invalido)
+estado44 :: Estado
+estado44 = Estado {mapaEstado = mapaOk, objetosEstado =
+        [Disparo {posicaoDisparo = (2,1), direcaoDisparo = Oeste, tipoDisparo = Bazuca, tempoDisparo = Just 1, donoDisparo = 0}
+        ,Barril {posicaoBarril = (2,0), explodeBarril = False}
+        ]
+    , minhocasEstado =
+        [Minhoca {posicaoMinhoca = Just (2,2), vidaMinhoca = Viva 100, jetpackMinhoca = 1, escavadoraMinhoca = 1, bazucaMinhoca = 1, minaMinhoca = 1, dinamiteMinhoca = 1}
+        ,Minhoca {posicaoMinhoca = Just (3,3), vidaMinhoca = Viva 100, jetpackMinhoca = 1, escavadoraMinhoca = 1, bazucaMinhoca = 1, minaMinhoca = 1, dinamiteMinhoca = 1}
+        ]}
+
+-- Original: estadoTempDisparoJetpack (Invalido)
+estado45 :: Estado
+estado45 = Estado {mapaEstado = mapaOk, objetosEstado =
+        [Disparo {posicaoDisparo = (2,1), direcaoDisparo = Oeste, tipoDisparo = Jetpack, tempoDisparo = Just 1, donoDisparo = 0}
+        ,Barril {posicaoBarril = (2,0), explodeBarril = False}
+        ]
+    , minhocasEstado =
+        [Minhoca {posicaoMinhoca = Just (2,2), vidaMinhoca = Viva 100, jetpackMinhoca = 1, escavadoraMinhoca = 1, bazucaMinhoca = 1, minaMinhoca = 1, dinamiteMinhoca = 1}
+        ,Minhoca {posicaoMinhoca = Just (3,3), vidaMinhoca = Viva 100, jetpackMinhoca = 1, escavadoraMinhoca = 1, bazucaMinhoca = 1, minaMinhoca = 1, dinamiteMinhoca = 1}
+        ]}
+
+estado46 :: Estado 
+estado46 = Estado {mapaEstado = mapaBase, objetosEstado = [], minhocasEstado =
+        [Minhoca {posicaoMinhoca = Nothing, vidaMinhoca = Morta, jetpackMinhoca = 1, escavadoraMinhoca = 1, bazucaMinhoca = 1, minaMinhoca = 1, dinamiteMinhoca = 1}]}
+
+estado47 :: Estado 
+estado47 = Estado {mapaEstado = mapaBase, objetosEstado = [], minhocasEstado =
+        [Minhoca {posicaoMinhoca = Nothing, vidaMinhoca = Viva 100, jetpackMinhoca = 1, escavadoraMinhoca = 1, bazucaMinhoca = 1, minaMinhoca = 1, dinamiteMinhoca = 1}]}
+
+estado48 :: Estado 
+estado48 = Estado {mapaEstado = mapaBase, 
+                   objetosEstado = [Disparo {posicaoDisparo = (2, 1), direcaoDisparo = Norte, tipoDisparo = Jetpack, tempoDisparo = Just 1, donoDisparo = 0}],
+                   minhocasEstado = [Minhoca {posicaoMinhoca = Just (1, 2), vidaMinhoca = Viva 100, jetpackMinhoca = 1, escavadoraMinhoca = 1, bazucaMinhoca = 1, minaMinhoca = 1, dinamiteMinhoca = 1}]
+                }
+
 testesTarefa1 :: [Estado]
 testesTarefa1 = [
-     estadoValido1
-    ,estadoInvalido1
-    ,estadoInvalido3
-    ,estadoValido2
-    ,estadoInvalido4
-    ,estadoInvalido5
-    ,estadoInvalido6
-    ,estadoInvalido7
-    ,estadoValido3
-    ,estadoValido4
-    ,estadoValido5
-    ,estadoValido_MinaSemTempo      
-    ,estadoInvalido9
-    ,estadoInvalido10
-    ,estadoInvalido11
-    ,estadoValido6
-    ,estadoInvalido12
-    ,estadoInvalido13
-    ,estadoValido7
-    ,estadoInvalido14
-    ,estadoValido8
-    ,estadoValido9
-    ,estadoInvalido27
-    ,estadoInvalido15
-    ,estadoValido_BazucaExcecao    
-    ,estadoInvalido17
-    ,estadoInvalido18
-    ,estadoValido10
-    ,estadoInvalido19
-    ,estadoInvalido20
-    ,estadoValido_VidaZero       
-    ,estadoValido12
-    ,estadoInvalido21
-    ,estadoInvalido22
-    ,estadoInvalido23
-    ,estadoInvalido_MinhocaForaMapa 
-    ,estadoValido_MunicaoZero      
-    ,estadoInvalido_DisparoForaMapa 
-    ,estadoInvalido25
-    ,estadoInvalido26
-    ,estadoValido15
-    ,estadoValido16                
-    ,estadoInvalido_DisparosDuplicados 
-    ,estadoInvalido_VidaZero2     
+     estado0
+    ,estado1
+    ,estado2
+    ,estado3
+    ,estado4
+    ,estado5
+    ,estado6
+    ,estado7
+    ,estado8
+    ,estado9
+    ,estado10
+    ,estado11      
+    ,estado12
+    ,estado13
+    ,estado14
+    ,estado15
+    ,estado16
+    ,estado17
+    ,estado18
+    ,estado19
+    ,estado20
+    ,estado21
+    ,estado22
+    ,estado23
+    ,estado24    
+    ,estado25
+    ,estado26
+    ,estado27
+    ,estado28
+    ,estado29
+    ,estado30       
+    ,estado31
+    ,estado32
+    ,estado33
+    ,estado34
+    ,estado35 
+    ,estado36      
+    ,estado37 
+    ,estado38
+    ,estado39
+    ,estado40
+    ,estado41                
+    ,estado42 
+    ,estado43
+    ,estado44 
+    ,estado45 
+    ,estado46  
+    ,estado47 
+    ,estado48
     ]
 
 dataTarefa1 :: IO TaskData

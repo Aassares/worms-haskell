@@ -96,7 +96,7 @@ span.spaces    { background: white }
 <span class="lineno">   77 </span>
 <span class="lineno">   78 </span>tempDisparo :: TipoArma -&gt; Maybe Ticks -&gt; Bool
 <span class="lineno">   79 </span><span class="decl"><span class="istickedoff">tempDisparo Bazuca Nothing = True </span>
-<span class="lineno">   80 </span><span class="spaces"></span><span class="istickedoff">tempDisparo Bazuca (Just _) = <span class="nottickedoff">False</span> </span>
+<span class="lineno">   80 </span><span class="spaces"></span><span class="istickedoff">tempDisparo Bazuca (Just _) = False </span>
 <span class="lineno">   81 </span><span class="spaces"></span><span class="istickedoff">tempDisparo Mina Nothing = True</span>
 <span class="lineno">   82 </span><span class="spaces"></span><span class="istickedoff">tempDisparo Mina (Just t) = t &gt;= 0 &amp;&amp; t &lt;= 2</span>
 <span class="lineno">   83 </span><span class="spaces"></span><span class="istickedoff">tempDisparo Dinamite (Just t) = t &gt;= 0 &amp;&amp; t &lt;= 4</span>
@@ -133,7 +133,7 @@ span.spaces    { background: white }
 <span class="lineno">  114 </span><span class="spaces">    </span><span class="istickedoff">minhocas = minhocasEstado estado</span>
 <span class="lineno">  115 </span><span class="spaces"></span><span class="istickedoff"></span>
 <span class="lineno">  116 </span><span class="spaces">    </span><span class="istickedoff">posicaoValidaMinhoca = case pos of </span>
-<span class="lineno">  117 </span><span class="spaces">                            </span><span class="istickedoff">Nothing -&gt; <span class="nottickedoff">True</span></span>
+<span class="lineno">  117 </span><span class="spaces">                            </span><span class="istickedoff">Nothing -&gt; True</span>
 <span class="lineno">  118 </span><span class="spaces">                            </span><span class="istickedoff">Just p -&gt;</span>
 <span class="lineno">  119 </span><span class="spaces">                                </span><span class="istickedoff">let posicoesOutrasMinhocas = </span>
 <span class="lineno">  120 </span><span class="spaces">                                        </span><span class="istickedoff">[pos | m &lt;- removeElemento minhoca minhocas, Just pos &lt;- [posicaoMinhoca m]] </span>
@@ -148,8 +148,8 @@ span.spaces    { background: white }
 <span class="lineno">  129 </span><span class="spaces">       </span><span class="istickedoff">_  -&gt; False</span>
 <span class="lineno">  130 </span><span class="spaces"></span><span class="istickedoff"></span>
 <span class="lineno">  131 </span><span class="spaces">    </span><span class="istickedoff">vidaValidaMinhoca = case (pos, vida) of</span>
-<span class="lineno">  132 </span><span class="spaces">        </span><span class="istickedoff">(Nothing, Morta) -&gt; <span class="nottickedoff">True</span></span>
-<span class="lineno">  133 </span><span class="spaces">        </span><span class="istickedoff">(Nothing, Viva _) -&gt; <span class="nottickedoff">False</span></span>
+<span class="lineno">  132 </span><span class="spaces">        </span><span class="istickedoff">(Nothing, Morta) -&gt; True</span>
+<span class="lineno">  133 </span><span class="spaces">        </span><span class="istickedoff">(Nothing, Viva _) -&gt; False</span>
 <span class="lineno">  134 </span><span class="spaces">        </span><span class="istickedoff">(Just p, Morta) -&gt; True                   </span>
 <span class="lineno">  135 </span><span class="spaces">        </span><span class="istickedoff">(Just p, Viva v) -&gt; </span>
 <span class="lineno">  136 </span><span class="spaces">            </span><span class="istickedoff">let vidaOK = v &gt;= 0 &amp;&amp; v &lt;= 100</span>
