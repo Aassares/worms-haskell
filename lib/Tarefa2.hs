@@ -48,20 +48,6 @@ minhocaNoAr minhoca estado = case posicaoMinhoca minhoca of
         terrenoAtual = encontraPosicaoMatriz pos (mapaEstado estado)
         posInfLivre = ePosicaoEstadoLivre (movePosicao Sul pos) estado      
 
--- | Verifica se uma @Minhoca@ está "na água".
---
--- Uma minhoca está na água se cumulativamente:
---
--- 1. O @Terreno@ atual é @Agua@.
--- 2. A @Posicao@ imediatamente abaixo (@Sul@) está livre no estado (ver @'ePosicaoEstadoLivre'@).
-minhocaNaAgua :: Minhoca -> Estado -> Bool
-minhocaNaAgua minhoca estado = case posicaoMinhoca minhoca of
-    Nothing -> False
-    Just pos -> terrenoAtual == Just Agua && posInfLivre
-     where
-        terrenoAtual = encontraPosicaoMatriz pos (mapaEstado estado)
-        posInfLivre = ePosicaoEstadoLivre (movePosicao Sul pos) estado
-
 -- | Verifica se uma @Minhoca@ está "no chão".
 --
 -- Uma minhoca está no chão se a @Posicao@ imediatamente abaixo (@Sul@)
@@ -234,24 +220,16 @@ aplicaBazuca n minhoca destino dir estado =
 colocaArma :: NumMinhoca -> Minhoca -> Posicao -> Posicao -> Direcao -> Estado -> TipoArma -> Maybe Ticks -> Estado
 colocaArma n minhoca posAtual destino dir estado arma tempo =
     let estadoBase = atualizaMinhocaEstado n minhoca estado
-
-        ePosicaoValidaParaColocar :: Posicao -> Estado -> Bool
-        ePosicaoValidaParaColocar pos estado =
-            ePosicaoMatrizValida pos (mapaEstado estado) &&
-            ePosicaoMapaLivre pos (mapaEstado estado) &&
-            ePosicaoBarrilLivre pos (objetosEstado estado) &&
-            ePosicaoDisparoLivre pos (objetosEstado estado)
-
+        mapa = mapaEstado estado
     in
-        if ePosicaoValidaParaColocar destino estado then  
+        if not (ePosicaoMatrizValida destino mapa) then
+            estadoBase
+        else if ePosicaoEstadoLivre destino estado then
             let novoDisparo = Disparo destino dir arma tempo n
             in adicionaObjeto novoDisparo estadoBase
-        
-        else if ePosicaoValidaParaColocar posAtual estado then
-            let novoDisparo = Disparo posAtual dir arma tempo n 
+        else
+            let novoDisparo = Disparo posAtual dir arma tempo n
             in adicionaObjeto novoDisparo estadoBase
-        
-        else estadoBase
 
 -- | Chama @'colocaArma'@ para criar um @Disparo@ de @Mina@ com tempo @Nothing@ (por armar).
 aplicaMina :: NumMinhoca -> Minhoca -> Posicao -> Posicao-> Direcao -> Estado -> Estado

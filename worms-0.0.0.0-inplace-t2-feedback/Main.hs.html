@@ -43,162 +43,265 @@ span.spaces    { background: white }
 <span class="lineno">   24 </span><span class="spaces">        </span><span class="istickedoff">,[Terra,Terra,Terra,Pedra,Agua,Agua]</span>
 <span class="lineno">   25 </span><span class="spaces">        </span><span class="istickedoff">]</span></span>
 <span class="lineno">   26 </span>
-<span class="lineno">   27 </span>---------------------------------------------------------------
-<span class="lineno">   28 </span>--ESTADOS INICIAIS 
-<span class="lineno">   29 </span>---------------------------------------------------------------
-<span class="lineno">   30 </span>
-<span class="lineno">   31 </span><span class="decl"><span class="istickedoff">estadoBase = Estado {mapaEstado = mapaOk, objetosEstado =</span>
-<span class="lineno">   32 </span><span class="spaces">        </span><span class="istickedoff">[Barril {posicaoBarril = (3,0), explodeBarril = False}</span>
-<span class="lineno">   33 </span><span class="spaces">        </span><span class="istickedoff">]</span>
-<span class="lineno">   34 </span><span class="spaces">    </span><span class="istickedoff">, minhocasEstado =</span>
-<span class="lineno">   35 </span><span class="spaces">        </span><span class="istickedoff">[Minhoca {posicaoMinhoca = Just (3,2), vidaMinhoca = Viva 100, jetpackMinhoca = 5, escavadoraMinhoca = 5, bazucaMinhoca = 5, minaMinhoca = 5, dinamiteMinhoca = 5}</span>
-<span class="lineno">   36 </span><span class="spaces">        </span><span class="istickedoff">,Minhoca {posicaoMinhoca = Just (4,5), vidaMinhoca = Viva 100, jetpackMinhoca = 6, escavadoraMinhoca = 5, bazucaMinhoca = 5, minaMinhoca = 3, dinamiteMinhoca = 4}</span>
-<span class="lineno">   37 </span><span class="spaces">        </span><span class="istickedoff">]</span>
-<span class="lineno">   38 </span><span class="spaces">    </span><span class="istickedoff">}</span></span>
-<span class="lineno">   39 </span>
-<span class="lineno">   40 </span><span class="decl"><span class="istickedoff">estadoMinhocaNoAr = Estado {mapaEstado = mapaOk, objetosEstado =     --minhoca 0 no ar </span>
-<span class="lineno">   41 </span><span class="spaces">        </span><span class="istickedoff">[Barril {posicaoBarril = (3,0), explodeBarril = False}</span>
-<span class="lineno">   42 </span><span class="spaces">        </span><span class="istickedoff">]</span>
-<span class="lineno">   43 </span><span class="spaces">    </span><span class="istickedoff">, minhocasEstado =</span>
-<span class="lineno">   44 </span><span class="spaces">        </span><span class="istickedoff">[Minhoca {posicaoMinhoca = Just (2,2), vidaMinhoca = Viva 100, jetpackMinhoca = 5, escavadoraMinhoca = 5, bazucaMinhoca = 5, minaMinhoca = 5, dinamiteMinhoca = 5}</span>
-<span class="lineno">   45 </span><span class="spaces">        </span><span class="istickedoff">,Minhoca {posicaoMinhoca = Just (4,5), vidaMinhoca = Viva 100, jetpackMinhoca = 6, escavadoraMinhoca = 5, bazucaMinhoca = 5, minaMinhoca = 3, dinamiteMinhoca = 4}</span>
-<span class="lineno">   46 </span><span class="spaces">        </span><span class="istickedoff">]}</span></span>
-<span class="lineno">   47 </span>
-<span class="lineno">   48 </span>
-<span class="lineno">   49 </span><span class="decl"><span class="istickedoff">estadoMinhocaMorta = Estado {mapaEstado = mapaOk, objetosEstado =     --minhoca 0 morta não se pode mover nem disparar </span>
-<span class="lineno">   50 </span><span class="spaces">        </span><span class="istickedoff">[Barril {posicaoBarril = (3,0), explodeBarril = False}</span>
-<span class="lineno">   51 </span><span class="spaces">        </span><span class="istickedoff">]</span>
-<span class="lineno">   52 </span><span class="spaces">    </span><span class="istickedoff">, minhocasEstado =</span>
-<span class="lineno">   53 </span><span class="spaces">        </span><span class="istickedoff">[Minhoca {posicaoMinhoca = Just (3,2), vidaMinhoca = Morta, jetpackMinhoca = 5, escavadoraMinhoca = 5, bazucaMinhoca = 5, minaMinhoca = 5, dinamiteMinhoca = 5}</span>
-<span class="lineno">   54 </span><span class="spaces">        </span><span class="istickedoff">,Minhoca {posicaoMinhoca = Just (4,5), vidaMinhoca = Viva 100, jetpackMinhoca = 6, escavadoraMinhoca = 5, bazucaMinhoca = 5, minaMinhoca = 3, dinamiteMinhoca = 4}</span>
-<span class="lineno">   55 </span><span class="spaces">        </span><span class="istickedoff">]}</span></span>
-<span class="lineno">   56 </span>
-<span class="lineno">   57 </span>    
-<span class="lineno">   58 </span><span class="decl"><span class="istickedoff">estadoMinhocaSemPosicao = Estado {mapaEstado = mapaOk, objetosEstado =        --minhoca 0 sem posição nao se pode mover nem disparar</span>
-<span class="lineno">   59 </span><span class="spaces">        </span><span class="istickedoff">[Barril {posicaoBarril = (3,0), explodeBarril = False}</span>
-<span class="lineno">   60 </span><span class="spaces">        </span><span class="istickedoff">]</span>
-<span class="lineno">   61 </span><span class="spaces">    </span><span class="istickedoff">, minhocasEstado =</span>
-<span class="lineno">   62 </span><span class="spaces">        </span><span class="istickedoff">[Minhoca {posicaoMinhoca = Nothing, vidaMinhoca = Viva 100, jetpackMinhoca = 5, escavadoraMinhoca = 5, bazucaMinhoca = 5, minaMinhoca = 5, dinamiteMinhoca = 5}</span>
-<span class="lineno">   63 </span><span class="spaces">        </span><span class="istickedoff">,Minhoca {posicaoMinhoca = Just (4,5), vidaMinhoca = Viva 100, jetpackMinhoca = 6, escavadoraMinhoca = 5, bazucaMinhoca = 5, minaMinhoca = 3, dinamiteMinhoca = 4}</span>
-<span class="lineno">   64 </span><span class="spaces">        </span><span class="istickedoff">]}</span></span>
-<span class="lineno">   65 </span>
-<span class="lineno">   66 </span>
-<span class="lineno">   67 </span><span class="decl"><span class="istickedoff">estadoMinhocaContraBarril = Estado {mapaEstado = mapaOk, objetosEstado =</span>
-<span class="lineno">   68 </span><span class="spaces">        </span><span class="istickedoff">[Barril {posicaoBarril = (3,0), explodeBarril = False}</span>
+<span class="lineno">   27 </span>mapaAgua :: Mapa
+<span class="lineno">   28 </span><span class="decl"><span class="istickedoff">mapaAgua =</span>
+<span class="lineno">   29 </span><span class="spaces">        </span><span class="istickedoff">[[Ar,Ar,Ar,Ar,Ar,Ar]</span>
+<span class="lineno">   30 </span><span class="spaces">        </span><span class="istickedoff">,[Ar,Ar,Ar,Ar,Ar,Ar]</span>
+<span class="lineno">   31 </span><span class="spaces">        </span><span class="istickedoff">,[Ar,Ar,Agua,Ar,Ar,Ar]</span>
+<span class="lineno">   32 </span><span class="spaces">        </span><span class="istickedoff">,[Terra,Terra,Terra,Ar,Ar,Ar]</span>
+<span class="lineno">   33 </span><span class="spaces">        </span><span class="istickedoff">,[Terra,Terra,Terra,Pedra,Agua,Agua]</span>
+<span class="lineno">   34 </span><span class="spaces">        </span><span class="istickedoff">]</span></span>
+<span class="lineno">   35 </span>
+<span class="lineno">   36 </span>estadoBase :: Estado
+<span class="lineno">   37 </span><span class="decl"><span class="istickedoff">estadoBase = Estado {mapaEstado = mapaOk, objetosEstado =</span>
+<span class="lineno">   38 </span><span class="spaces">        </span><span class="istickedoff">[Barril {posicaoBarril = (2,0), explodeBarril = False}</span>
+<span class="lineno">   39 </span><span class="spaces">        </span><span class="istickedoff">]</span>
+<span class="lineno">   40 </span><span class="spaces">    </span><span class="istickedoff">, minhocasEstado =</span>
+<span class="lineno">   41 </span><span class="spaces">        </span><span class="istickedoff">[Minhoca {posicaoMinhoca = Just (2,2), vidaMinhoca = Viva 100, jetpackMinhoca = 5, escavadoraMinhoca = 5, bazucaMinhoca = 5, minaMinhoca = 5, dinamiteMinhoca = 5}</span>
+<span class="lineno">   42 </span><span class="spaces">        </span><span class="istickedoff">,Minhoca {posicaoMinhoca = Just (3,3), vidaMinhoca = Viva 100, jetpackMinhoca = 6, escavadoraMinhoca = 5, bazucaMinhoca = 5, minaMinhoca = 3, dinamiteMinhoca = 4}</span>
+<span class="lineno">   43 </span><span class="spaces">        </span><span class="istickedoff">]</span>
+<span class="lineno">   44 </span><span class="spaces">    </span><span class="istickedoff">}</span></span>
+<span class="lineno">   45 </span>
+<span class="lineno">   46 </span>estadoMinhocaNoAr :: Estado
+<span class="lineno">   47 </span><span class="decl"><span class="istickedoff">estadoMinhocaNoAr = Estado {mapaEstado = mapaOk, objetosEstado =</span>
+<span class="lineno">   48 </span><span class="spaces">        </span><span class="istickedoff">[Barril {posicaoBarril = (2,0), explodeBarril = False}</span>
+<span class="lineno">   49 </span><span class="spaces">        </span><span class="istickedoff">]</span>
+<span class="lineno">   50 </span><span class="spaces">    </span><span class="istickedoff">, minhocasEstado =</span>
+<span class="lineno">   51 </span><span class="spaces">        </span><span class="istickedoff">[Minhoca {posicaoMinhoca = Just (1,2), vidaMinhoca = Viva 100, jetpackMinhoca = 5, escavadoraMinhoca = 5, bazucaMinhoca = 5, minaMinhoca = 5, dinamiteMinhoca = 5}</span>
+<span class="lineno">   52 </span><span class="spaces">        </span><span class="istickedoff">,Minhoca {posicaoMinhoca = Just (3,3), vidaMinhoca = Viva 100, jetpackMinhoca = 6, escavadoraMinhoca = 5, bazucaMinhoca = 5, minaMinhoca = 3, dinamiteMinhoca = 4}</span>
+<span class="lineno">   53 </span><span class="spaces">        </span><span class="istickedoff">]}</span></span>
+<span class="lineno">   54 </span>
+<span class="lineno">   55 </span>
+<span class="lineno">   56 </span>estadoMinhocaMorta :: Estado
+<span class="lineno">   57 </span><span class="decl"><span class="istickedoff">estadoMinhocaMorta = Estado {mapaEstado = mapaOk, objetosEstado =</span>
+<span class="lineno">   58 </span><span class="spaces">        </span><span class="istickedoff">[Barril {posicaoBarril = (2,0), explodeBarril = False}</span>
+<span class="lineno">   59 </span><span class="spaces">        </span><span class="istickedoff">]</span>
+<span class="lineno">   60 </span><span class="spaces">    </span><span class="istickedoff">, minhocasEstado =</span>
+<span class="lineno">   61 </span><span class="spaces">        </span><span class="istickedoff">[Minhoca {posicaoMinhoca = Just (2,2), vidaMinhoca = Morta, jetpackMinhoca = 5, escavadoraMinhoca = 5, bazucaMinhoca = 5, minaMinhoca = 5, dinamiteMinhoca = 5}</span>
+<span class="lineno">   62 </span><span class="spaces">        </span><span class="istickedoff">,Minhoca {posicaoMinhoca = Just (3,3), vidaMinhoca = Viva 100, jetpackMinhoca = 6, escavadoraMinhoca = 5, bazucaMinhoca = 5, minaMinhoca = 3, dinamiteMinhoca = 4}</span>
+<span class="lineno">   63 </span><span class="spaces">        </span><span class="istickedoff">]}</span></span>
+<span class="lineno">   64 </span>
+<span class="lineno">   65 </span>    
+<span class="lineno">   66 </span>estadoMinhocaSemPosicao :: Estado
+<span class="lineno">   67 </span><span class="decl"><span class="istickedoff">estadoMinhocaSemPosicao = Estado {mapaEstado = mapaOk, objetosEstado =</span>
+<span class="lineno">   68 </span><span class="spaces">        </span><span class="istickedoff">[Barril {posicaoBarril = (2,0), explodeBarril = False}</span>
 <span class="lineno">   69 </span><span class="spaces">        </span><span class="istickedoff">]</span>
 <span class="lineno">   70 </span><span class="spaces">    </span><span class="istickedoff">, minhocasEstado =</span>
-<span class="lineno">   71 </span><span class="spaces">        </span><span class="istickedoff">[Minhoca {posicaoMinhoca = Just (3,1), vidaMinhoca = Viva 100, jetpackMinhoca = 5, escavadoraMinhoca = 5, bazucaMinhoca = 5, minaMinhoca = 5, dinamiteMinhoca = 5}</span>
-<span class="lineno">   72 </span><span class="spaces">        </span><span class="istickedoff">,Minhoca {posicaoMinhoca = Just (4,5), vidaMinhoca = Viva 100, jetpackMinhoca = 6, escavadoraMinhoca = 5, bazucaMinhoca = 5, minaMinhoca = 3, dinamiteMinhoca = 4}</span>
+<span class="lineno">   71 </span><span class="spaces">        </span><span class="istickedoff">[Minhoca {posicaoMinhoca = Nothing, vidaMinhoca = Morta, jetpackMinhoca = 5, escavadoraMinhoca = 5, bazucaMinhoca = 5, minaMinhoca = 5, dinamiteMinhoca = 5}</span>
+<span class="lineno">   72 </span><span class="spaces">        </span><span class="istickedoff">,Minhoca {posicaoMinhoca = Just (3,3), vidaMinhoca = Viva 100, jetpackMinhoca = 6, escavadoraMinhoca = 5, bazucaMinhoca = 5, minaMinhoca = 3, dinamiteMinhoca = 4}</span>
 <span class="lineno">   73 </span><span class="spaces">        </span><span class="istickedoff">]}</span></span>
 <span class="lineno">   74 </span>
-<span class="lineno">   75 </span><span class="decl"><span class="istickedoff">estadoMinhocaEmcimaDeBarril = Estado {mapaEstado = mapaOk, objetosEstado =</span>
-<span class="lineno">   76 </span><span class="spaces">        </span><span class="istickedoff">[Barril {posicaoBarril = (3,1), explodeBarril = False}</span>
-<span class="lineno">   77 </span><span class="spaces">        </span><span class="istickedoff">]</span>
-<span class="lineno">   78 </span><span class="spaces">    </span><span class="istickedoff">, minhocasEstado =</span>
-<span class="lineno">   79 </span><span class="spaces">        </span><span class="istickedoff">[Minhoca {posicaoMinhoca = Just (2,1), vidaMinhoca = Viva 100, jetpackMinhoca = 5, escavadoraMinhoca = 5, bazucaMinhoca = 5, minaMinhoca = 5, dinamiteMinhoca = 5}</span>
-<span class="lineno">   80 </span><span class="spaces">        </span><span class="istickedoff">,Minhoca {posicaoMinhoca = Just (3,3), vidaMinhoca = Viva 100, jetpackMinhoca = 6, escavadoraMinhoca = 5, bazucaMinhoca = 5, minaMinhoca = 3, dinamiteMinhoca = 4}</span>
-<span class="lineno">   81 </span><span class="spaces">        </span><span class="istickedoff">]}</span></span>
-<span class="lineno">   82 </span>
-<span class="lineno">   83 </span><span class="decl"><span class="istickedoff">estadoMinhocaContraParede = Estado {mapaEstado = mapaOk, objetosEstado =</span>
-<span class="lineno">   84 </span><span class="spaces">        </span><span class="istickedoff">[Barril {posicaoBarril = (3,0), explodeBarril = False}</span>
-<span class="lineno">   85 </span><span class="spaces">        </span><span class="istickedoff">]</span>
-<span class="lineno">   86 </span><span class="spaces">    </span><span class="istickedoff">, minhocasEstado =</span>
-<span class="lineno">   87 </span><span class="spaces">        </span><span class="istickedoff">[Minhoca {posicaoMinhoca = Just (3,2), vidaMinhoca = Viva 100, jetpackMinhoca = 5, escavadoraMinhoca = 5, bazucaMinhoca = 5, minaMinhoca = 5, dinamiteMinhoca = 5}</span>
-<span class="lineno">   88 </span><span class="spaces">        </span><span class="istickedoff">,Minhoca {posicaoMinhoca = Just (4,4), vidaMinhoca = Viva 100, jetpackMinhoca = 6, escavadoraMinhoca = 5, bazucaMinhoca = 5, minaMinhoca = 3, dinamiteMinhoca = 4}</span>
-<span class="lineno">   89 </span><span class="spaces">        </span><span class="istickedoff">]}</span></span>
-<span class="lineno">   90 </span>
-<span class="lineno">   91 </span><span class="decl"><span class="istickedoff">estadoMinhocaNaBordaDoMapa1 = Estado {mapaEstado = mapaOk, objetosEstado =</span>
-<span class="lineno">   92 </span><span class="spaces">        </span><span class="istickedoff">[Barril {posicaoBarril = (3,2), explodeBarril = False}</span>
-<span class="lineno">   93 </span><span class="spaces">        </span><span class="istickedoff">]</span>
-<span class="lineno">   94 </span><span class="spaces">    </span><span class="istickedoff">, minhocasEstado =</span>
-<span class="lineno">   95 </span><span class="spaces">        </span><span class="istickedoff">[Minhoca {posicaoMinhoca = Just (3,0), vidaMinhoca = Viva 100, jetpackMinhoca = 5, escavadoraMinhoca = 5, bazucaMinhoca = 5, minaMinhoca = 5, dinamiteMinhoca = 5}</span>
-<span class="lineno">   96 </span><span class="spaces">        </span><span class="istickedoff">,Minhoca {posicaoMinhoca = Just (4,4), vidaMinhoca = Viva 100, jetpackMinhoca = 6, escavadoraMinhoca = 5, bazucaMinhoca = 5, minaMinhoca = 3, dinamiteMinhoca = 4}</span>
-<span class="lineno">   97 </span><span class="spaces">        </span><span class="istickedoff">]}</span></span>
-<span class="lineno">   98 </span>
-<span class="lineno">   99 </span><span class="decl"><span class="istickedoff">estadoMinhocaNaBordaDoMapa2 = Estado {mapaEstado = mapaOk, objetosEstado =</span>
-<span class="lineno">  100 </span><span class="spaces">        </span><span class="istickedoff">[Barril {posicaoBarril = (3,0), explodeBarril = False}</span>
-<span class="lineno">  101 </span><span class="spaces">        </span><span class="istickedoff">]</span>
-<span class="lineno">  102 </span><span class="spaces">    </span><span class="istickedoff">, minhocasEstado =</span>
-<span class="lineno">  103 </span><span class="spaces">        </span><span class="istickedoff">[Minhoca {posicaoMinhoca = Just (0,0), vidaMinhoca = Viva 100, jetpackMinhoca = 5, escavadoraMinhoca = 5, bazucaMinhoca = 5, minaMinhoca = 5, dinamiteMinhoca = 5}</span>
-<span class="lineno">  104 </span><span class="spaces">        </span><span class="istickedoff">,Minhoca {posicaoMinhoca = Just (3,2), vidaMinhoca = Viva 100, jetpackMinhoca = 6, escavadoraMinhoca = 5, bazucaMinhoca = 5, minaMinhoca = 3, dinamiteMinhoca = 4}</span>
-<span class="lineno">  105 </span><span class="spaces">        </span><span class="istickedoff">]}</span></span>
-<span class="lineno">  106 </span>
-<span class="lineno">  107 </span><span class="decl"><span class="istickedoff">estadoMinhocaSemMunicao = Estado {mapaEstado = mapaOk, objetosEstado =</span>
-<span class="lineno">  108 </span><span class="spaces">        </span><span class="istickedoff">[Barril {posicaoBarril = (3,0), explodeBarril = False}</span>
-<span class="lineno">  109 </span><span class="spaces">        </span><span class="istickedoff">]</span>
-<span class="lineno">  110 </span><span class="spaces">    </span><span class="istickedoff">, minhocasEstado =</span>
-<span class="lineno">  111 </span><span class="spaces">        </span><span class="istickedoff">[Minhoca {posicaoMinhoca = Just (3,2), vidaMinhoca = Viva 100, jetpackMinhoca = 0, escavadoraMinhoca = 0, bazucaMinhoca = 0, minaMinhoca = 0, dinamiteMinhoca = 0}</span>
-<span class="lineno">  112 </span><span class="spaces">        </span><span class="istickedoff">,Minhoca {posicaoMinhoca = Just (4,5), vidaMinhoca = Viva 100, jetpackMinhoca = 6, escavadoraMinhoca = 5, bazucaMinhoca = 5, minaMinhoca = 3, dinamiteMinhoca = 4}</span>
-<span class="lineno">  113 </span><span class="spaces">        </span><span class="istickedoff">]}</span></span>
-<span class="lineno">  114 </span>
-<span class="lineno">  115 </span><span class="decl"><span class="istickedoff">estadoMinhocaComDisparoAtivo = Estado {mapaEstado = mapaOk, objetosEstado =</span>
-<span class="lineno">  116 </span><span class="spaces">        </span><span class="istickedoff">[Barril {posicaoBarril = (3,0), explodeBarril = False}</span>
-<span class="lineno">  117 </span><span class="spaces">        </span><span class="istickedoff">,Disparo {posicaoDisparo = (2,2), direcaoDisparo = Norte, tipoDisparo = Bazuca, tempoDisparo = Nothing, donoDisparo = 0}</span>
-<span class="lineno">  118 </span><span class="spaces">        </span><span class="istickedoff">]</span>
-<span class="lineno">  119 </span><span class="spaces">    </span><span class="istickedoff">, minhocasEstado =</span>
-<span class="lineno">  120 </span><span class="spaces">        </span><span class="istickedoff">[Minhoca {posicaoMinhoca = Just (3,2), vidaMinhoca = Viva 100, jetpackMinhoca = 5, escavadoraMinhoca = 5, bazucaMinhoca = 5, minaMinhoca = 5, dinamiteMinhoca = 5}</span>
-<span class="lineno">  121 </span><span class="spaces">        </span><span class="istickedoff">,Minhoca {posicaoMinhoca = Just (4,5), vidaMinhoca = Viva 100, jetpackMinhoca = 6, escavadoraMinhoca = 5, bazucaMinhoca = 5, minaMinhoca = 3, dinamiteMinhoca = 4}</span>
-<span class="lineno">  122 </span><span class="spaces">        </span><span class="istickedoff">]}</span></span>
-<span class="lineno">  123 </span>
-<span class="lineno">  124 </span>
-<span class="lineno">  125 </span>testesTarefa2 :: [(NumMinhoca, Jogada, Estado)]
-<span class="lineno">  126 </span><span class="decl"><span class="istickedoff">testesTarefa2 = [</span>
-<span class="lineno">  127 </span><span class="spaces">    </span><span class="istickedoff"></span>
-<span class="lineno">  128 </span><span class="spaces">    </span><span class="istickedoff">--ESTADO BASE</span>
-<span class="lineno">  129 </span><span class="spaces">    </span><span class="istickedoff">--VALIDOS</span>
-<span class="lineno">  130 </span><span class="spaces">    </span><span class="istickedoff">(0, Move Este, estadoBase),</span>
-<span class="lineno">  131 </span><span class="spaces">    </span><span class="istickedoff">(1, Move Este, estadoBase),</span>
-<span class="lineno">  132 </span><span class="spaces">    </span><span class="istickedoff">(0, Move Oeste, estadoBase),</span>
-<span class="lineno">  133 </span><span class="spaces">    </span><span class="istickedoff">(0, Move Norte, estadoBase),</span>
-<span class="lineno">  134 </span><span class="spaces">    </span><span class="istickedoff">(1, Move Norte, estadoBase),</span>
-<span class="lineno">  135 </span><span class="spaces">    </span><span class="istickedoff">(1, Move Oeste, estadoBase),</span>
-<span class="lineno">  136 </span><span class="spaces">    </span><span class="istickedoff">--INVALIDOS</span>
-<span class="lineno">  137 </span><span class="spaces">    </span><span class="istickedoff">(0, Move Sul, estadoBase),</span>
-<span class="lineno">  138 </span><span class="spaces">    </span><span class="istickedoff">(1, Move Sul, estadoBase),</span>
-<span class="lineno">  139 </span><span class="spaces"></span><span class="istickedoff"></span>
-<span class="lineno">  140 </span><span class="spaces">    </span><span class="istickedoff">--ESTADO MINHOCA NO AR</span>
-<span class="lineno">  141 </span><span class="spaces">    </span><span class="istickedoff">--TODOS OS MOVIMENTOS SÃO INVALIDOS</span>
-<span class="lineno">  142 </span><span class="spaces">    </span><span class="istickedoff">(0, Move Este, estadoMinhocaNoAr),</span>
-<span class="lineno">  143 </span><span class="spaces">    </span><span class="istickedoff">(0, Move Norte, estadoMinhocaNoAr),</span>
-<span class="lineno">  144 </span><span class="spaces"></span><span class="istickedoff"></span>
-<span class="lineno">  145 </span><span class="spaces">    </span><span class="istickedoff">--ESTADO MINHOCA MORTA</span>
-<span class="lineno">  146 </span><span class="spaces">    </span><span class="istickedoff">(0, Move Oeste, estadoMinhocaMorta),</span>
-<span class="lineno">  147 </span><span class="spaces">    </span><span class="istickedoff">(0, Move Norte, estadoMinhocaMorta),</span>
-<span class="lineno">  148 </span><span class="spaces"></span><span class="istickedoff"></span>
-<span class="lineno">  149 </span><span class="spaces">    </span><span class="istickedoff">--ESTADO MINHOCA SEM POSICAO</span>
-<span class="lineno">  150 </span><span class="spaces">    </span><span class="istickedoff">(0, Move Oeste, estadoMinhocaSemPosicao),</span>
-<span class="lineno">  151 </span><span class="spaces">    </span><span class="istickedoff">(0, Move Norte, estadoMinhocaSemPosicao),</span>
-<span class="lineno">  152 </span><span class="spaces"></span><span class="istickedoff"></span>
-<span class="lineno">  153 </span><span class="spaces">    </span><span class="istickedoff">--ESTADO MINHOCA CONTRA BARRIL</span>
-<span class="lineno">  154 </span><span class="spaces">    </span><span class="istickedoff">(0, Move Este, estadoMinhocaContraBarril),</span>
-<span class="lineno">  155 </span><span class="spaces">    </span><span class="istickedoff">(0, Move Sul, estadoMinhocaEmcimaDeBarril),</span>
-<span class="lineno">  156 </span><span class="spaces">    </span><span class="istickedoff">(0, Dispara Mina Este, estadoMinhocaEmcimaDeBarril),</span>
-<span class="lineno">  157 </span><span class="spaces">    </span><span class="istickedoff">(0, Dispara Mina Sul, estadoMinhocaEmcimaDeBarril),</span>
-<span class="lineno">  158 </span><span class="spaces">    </span><span class="istickedoff">(1, Dispara Mina Este, estadoMinhocaContraBarril),</span>
-<span class="lineno">  159 </span><span class="spaces">    </span><span class="istickedoff">(0, Dispara Dinamite Este, estadoMinhocaContraBarril),</span>
-<span class="lineno">  160 </span><span class="spaces">    </span><span class="istickedoff">(1, Dispara Dinamite Sul, estadoMinhocaContraBarril),</span>
-<span class="lineno">  161 </span><span class="spaces">    </span><span class="istickedoff">(0, Dispara Dinamite Sul, estadoMinhocaEmcimaDeBarril),</span>
-<span class="lineno">  162 </span><span class="spaces"></span><span class="istickedoff"></span>
-<span class="lineno">  163 </span><span class="spaces">    </span><span class="istickedoff">--ESTADO MINHOCA CONTRA PAREDE DE TERRA</span>
-<span class="lineno">  164 </span><span class="spaces">    </span><span class="istickedoff">(1, Move Este, estadoMinhocaContraParede),</span>
-<span class="lineno">  165 </span><span class="spaces"></span><span class="istickedoff"></span>
-<span class="lineno">  166 </span><span class="spaces">    </span><span class="istickedoff">--ESTADO MINHOCA NA BORDA DO MAPA</span>
-<span class="lineno">  167 </span><span class="spaces">    </span><span class="istickedoff">(0, Move Este, estadoMinhocaNaBordaDoMapa1),</span>
-<span class="lineno">  168 </span><span class="spaces">    </span><span class="istickedoff">(0, Move Este, estadoMinhocaNaBordaDoMapa2),</span>
-<span class="lineno">  169 </span><span class="spaces">    </span><span class="istickedoff">(0, Move Norte, estadoMinhocaNaBordaDoMapa2),</span>
-<span class="lineno">  170 </span><span class="spaces"></span><span class="istickedoff"></span>
-<span class="lineno">  171 </span><span class="spaces">    </span><span class="istickedoff">--ESTADO MINHOCA SEM MUNICAO</span>
-<span class="lineno">  172 </span><span class="spaces">    </span><span class="istickedoff">(0, Dispara Jetpack Este, estadoMinhocaSemMunicao),    </span>
-<span class="lineno">  173 </span><span class="spaces">    </span><span class="istickedoff">(0, Dispara Escavadora Sul, estadoMinhocaSemMunicao),  </span>
-<span class="lineno">  174 </span><span class="spaces">    </span><span class="istickedoff">(0, Dispara Bazuca Este, estadoMinhocaSemMunicao),    </span>
-<span class="lineno">  175 </span><span class="spaces">    </span><span class="istickedoff">(0, Dispara Mina Este, estadoMinhocaSemMunicao),      </span>
-<span class="lineno">  176 </span><span class="spaces">    </span><span class="istickedoff">(0, Dispara Dinamite Este, estadoMinhocaSemMunicao),</span>
-<span class="lineno">  177 </span><span class="spaces"></span><span class="istickedoff"></span>
-<span class="lineno">  178 </span><span class="spaces">    </span><span class="istickedoff">--ESTADO MINHOCA COM DISPARO</span>
-<span class="lineno">  179 </span><span class="spaces">    </span><span class="istickedoff">(0, Dispara Bazuca Este, estadoMinhocaComDisparoAtivo),</span>
-<span class="lineno">  180 </span><span class="spaces">    </span><span class="istickedoff">(0, Dispara Mina Este, estadoMinhocaComDisparoAtivo)</span>
-<span class="lineno">  181 </span><span class="spaces"></span><span class="istickedoff"></span>
-<span class="lineno">  182 </span><span class="spaces">    </span><span class="istickedoff">]</span></span>
+<span class="lineno">   75 </span>
+<span class="lineno">   76 </span>estadoMinhocaContraBarril :: Estado
+<span class="lineno">   77 </span><span class="decl"><span class="istickedoff">estadoMinhocaContraBarril = Estado {mapaEstado = mapaOk, objetosEstado =</span>
+<span class="lineno">   78 </span><span class="spaces">        </span><span class="istickedoff">[Barril {posicaoBarril = (2,1), explodeBarril = False}</span>
+<span class="lineno">   79 </span><span class="spaces">        </span><span class="istickedoff">]</span>
+<span class="lineno">   80 </span><span class="spaces">    </span><span class="istickedoff">, minhocasEstado =</span>
+<span class="lineno">   81 </span><span class="spaces">        </span><span class="istickedoff">[Minhoca {posicaoMinhoca = Just (2,2), vidaMinhoca = Viva 100, jetpackMinhoca = 5, escavadoraMinhoca = 5, bazucaMinhoca = 5, minaMinhoca = 5, dinamiteMinhoca = 5}</span>
+<span class="lineno">   82 </span><span class="spaces">        </span><span class="istickedoff">,Minhoca {posicaoMinhoca = Just (3,3), vidaMinhoca = Viva 100, jetpackMinhoca = 6, escavadoraMinhoca = 5, bazucaMinhoca = 5, minaMinhoca = 3, dinamiteMinhoca = 4}</span>
+<span class="lineno">   83 </span><span class="spaces">        </span><span class="istickedoff">]}</span></span>
+<span class="lineno">   84 </span>
+<span class="lineno">   85 </span>estadoMinhocaEmcimaDeBarril :: Estado
+<span class="lineno">   86 </span><span class="decl"><span class="istickedoff">estadoMinhocaEmcimaDeBarril = Estado {mapaEstado = mapaOk, objetosEstado =</span>
+<span class="lineno">   87 </span><span class="spaces">        </span><span class="istickedoff">[Barril {posicaoBarril = (2,1), explodeBarril = False}</span>
+<span class="lineno">   88 </span><span class="spaces">        </span><span class="istickedoff">]</span>
+<span class="lineno">   89 </span><span class="spaces">    </span><span class="istickedoff">, minhocasEstado =</span>
+<span class="lineno">   90 </span><span class="spaces">        </span><span class="istickedoff">[Minhoca {posicaoMinhoca = Just (1,1), vidaMinhoca = Viva 100, jetpackMinhoca = 5, escavadoraMinhoca = 5, bazucaMinhoca = 5, minaMinhoca = 5, dinamiteMinhoca = 5}</span>
+<span class="lineno">   91 </span><span class="spaces">        </span><span class="istickedoff">,Minhoca {posicaoMinhoca = Just (3,3), vidaMinhoca = Viva 100, jetpackMinhoca = 6, escavadoraMinhoca = 5, bazucaMinhoca = 5, minaMinhoca = 3, dinamiteMinhoca = 4}</span>
+<span class="lineno">   92 </span><span class="spaces">        </span><span class="istickedoff">]}</span></span>
+<span class="lineno">   93 </span>
+<span class="lineno">   94 </span>estadoMinhocaContraParede :: Estado
+<span class="lineno">   95 </span><span class="decl"><span class="istickedoff">estadoMinhocaContraParede = Estado {mapaEstado = mapaOk, objetosEstado =</span>
+<span class="lineno">   96 </span><span class="spaces">        </span><span class="istickedoff">[Barril {posicaoBarril = (2,0), explodeBarril = False}</span>
+<span class="lineno">   97 </span><span class="spaces">        </span><span class="istickedoff">]</span>
+<span class="lineno">   98 </span><span class="spaces">    </span><span class="istickedoff">, minhocasEstado =</span>
+<span class="lineno">   99 </span><span class="spaces">        </span><span class="istickedoff">[Minhoca {posicaoMinhoca = Just (2,2), vidaMinhoca = Viva 100, jetpackMinhoca = 5, escavadoraMinhoca = 5, bazucaMinhoca = 5, minaMinhoca = 5, dinamiteMinhoca = 5}</span>
+<span class="lineno">  100 </span><span class="spaces">        </span><span class="istickedoff">,Minhoca {posicaoMinhoca = Just (3,3), vidaMinhoca = Viva 100, jetpackMinhoca = 6, escavadoraMinhoca = 5, bazucaMinhoca = 5, minaMinhoca = 3, dinamiteMinhoca = 4}</span>
+<span class="lineno">  101 </span><span class="spaces">        </span><span class="istickedoff">]}</span></span>
+<span class="lineno">  102 </span>
+<span class="lineno">  103 </span>estadoMinhocaNaBordaDoMapa1 :: Estado
+<span class="lineno">  104 </span><span class="decl"><span class="istickedoff">estadoMinhocaNaBordaDoMapa1 = Estado {mapaEstado = mapaOk, objetosEstado =</span>
+<span class="lineno">  105 </span><span class="spaces">        </span><span class="istickedoff">[Barril {posicaoBarril = (2,2), explodeBarril = False}</span>
+<span class="lineno">  106 </span><span class="spaces">        </span><span class="istickedoff">]</span>
+<span class="lineno">  107 </span><span class="spaces">    </span><span class="istickedoff">, minhocasEstado =</span>
+<span class="lineno">  108 </span><span class="spaces">        </span><span class="istickedoff">[Minhoca {posicaoMinhoca = Just (2,0), vidaMinhoca = Viva 100, jetpackMinhoca = 5, escavadoraMinhoca = 5, bazucaMinhoca = 5, minaMinhoca = 5, dinamiteMinhoca = 5}</span>
+<span class="lineno">  109 </span><span class="spaces">        </span><span class="istickedoff">,Minhoca {posicaoMinhoca = Just (3,3), vidaMinhoca = Viva 100, jetpackMinhoca = 6, escavadoraMinhoca = 5, bazucaMinhoca = 5, minaMinhoca = 3, dinamiteMinhoca = 4}</span>
+<span class="lineno">  110 </span><span class="spaces">        </span><span class="istickedoff">]}</span></span>
+<span class="lineno">  111 </span>
+<span class="lineno">  112 </span>estadoMinhocaNaBordaDoMapa2 :: Estado
+<span class="lineno">  113 </span><span class="decl"><span class="istickedoff">estadoMinhocaNaBordaDoMapa2 = Estado {mapaEstado = mapaOk, objetosEstado =</span>
+<span class="lineno">  114 </span><span class="spaces">        </span><span class="istickedoff">[Barril {posicaoBarril = (2,0), explodeBarril = False}</span>
+<span class="lineno">  115 </span><span class="spaces">        </span><span class="istickedoff">]</span>
+<span class="lineno">  116 </span><span class="spaces">    </span><span class="istickedoff">, minhocasEstado =</span>
+<span class="lineno">  117 </span><span class="spaces">        </span><span class="istickedoff">[Minhoca {posicaoMinhoca = Just (0,0), vidaMinhoca = Viva 100, jetpackMinhoca = 5, escavadoraMinhoca = 5, bazucaMinhoca = 5, minaMinhoca = 5, dinamiteMinhoca = 5}</span>
+<span class="lineno">  118 </span><span class="spaces">        </span><span class="istickedoff">,Minhoca {posicaoMinhoca = Just (2,2), vidaMinhoca = Viva 100, jetpackMinhoca = 6, escavadoraMinhoca = 5, bazucaMinhoca = 5, minaMinhoca = 3, dinamiteMinhoca = 4}</span>
+<span class="lineno">  119 </span><span class="spaces">        </span><span class="istickedoff">]}</span></span>
+<span class="lineno">  120 </span>
+<span class="lineno">  121 </span>estadoMinhocaSemMunicao :: Estado
+<span class="lineno">  122 </span><span class="decl"><span class="istickedoff">estadoMinhocaSemMunicao = Estado {mapaEstado = mapaOk, objetosEstado =</span>
+<span class="lineno">  123 </span><span class="spaces">        </span><span class="istickedoff">[Barril {posicaoBarril = (2,0), explodeBarril = False}</span>
+<span class="lineno">  124 </span><span class="spaces">        </span><span class="istickedoff">]</span>
+<span class="lineno">  125 </span><span class="spaces">    </span><span class="istickedoff">, minhocasEstado =</span>
+<span class="lineno">  126 </span><span class="spaces">        </span><span class="istickedoff">[Minhoca {posicaoMinhoca = Just (2,2), vidaMinhoca = Viva 100, jetpackMinhoca = 0, escavadoraMinhoca = 0, bazucaMinhoca = 0, minaMinhoca = 0, dinamiteMinhoca = 0}</span>
+<span class="lineno">  127 </span><span class="spaces">        </span><span class="istickedoff">,Minhoca {posicaoMinhoca = Just (3,3), vidaMinhoca = Viva 100, jetpackMinhoca = 6, escavadoraMinhoca = 5, bazucaMinhoca = 5, minaMinhoca = 3, dinamiteMinhoca = 4}</span>
+<span class="lineno">  128 </span><span class="spaces">        </span><span class="istickedoff">]}</span></span>
+<span class="lineno">  129 </span>
+<span class="lineno">  130 </span>estadoMinhocaComDisparoAtivo :: Estado
+<span class="lineno">  131 </span><span class="decl"><span class="istickedoff">estadoMinhocaComDisparoAtivo = Estado {mapaEstado = mapaOk, objetosEstado =</span>
+<span class="lineno">  132 </span><span class="spaces">        </span><span class="istickedoff">[Barril {posicaoBarril = (2,0), explodeBarril = False}</span>
+<span class="lineno">  133 </span><span class="spaces">        </span><span class="istickedoff">,Disparo {posicaoDisparo = (1,2), direcaoDisparo = Norte, tipoDisparo = Bazuca, tempoDisparo = Nothing, donoDisparo = 0}</span>
+<span class="lineno">  134 </span><span class="spaces">        </span><span class="istickedoff">]</span>
+<span class="lineno">  135 </span><span class="spaces">    </span><span class="istickedoff">, minhocasEstado =</span>
+<span class="lineno">  136 </span><span class="spaces">        </span><span class="istickedoff">[Minhoca {posicaoMinhoca = Just (2,2), vidaMinhoca = Viva 100, jetpackMinhoca = 5, escavadoraMinhoca = 5, bazucaMinhoca = 5, minaMinhoca = 5, dinamiteMinhoca = 5}</span>
+<span class="lineno">  137 </span><span class="spaces">        </span><span class="istickedoff">,Minhoca {posicaoMinhoca = Just (3,3), vidaMinhoca = Viva 100, jetpackMinhoca = 6, escavadoraMinhoca = 5, bazucaMinhoca = 5, minaMinhoca = 3, dinamiteMinhoca = 4}</span>
+<span class="lineno">  138 </span><span class="spaces">        </span><span class="istickedoff">]}</span></span>
+<span class="lineno">  139 </span>
+<span class="lineno">  140 </span>estadoMinhocasJuntas :: Estado
+<span class="lineno">  141 </span><span class="decl"><span class="istickedoff">estadoMinhocasJuntas = Estado {mapaEstado = mapaOk, objetosEstado =</span>
+<span class="lineno">  142 </span><span class="spaces">        </span><span class="istickedoff">[Barril {posicaoBarril = (2,0), explodeBarril = False}</span>
+<span class="lineno">  143 </span><span class="spaces">        </span><span class="istickedoff">]</span>
+<span class="lineno">  144 </span><span class="spaces">    </span><span class="istickedoff">, minhocasEstado =</span>
+<span class="lineno">  145 </span><span class="spaces">        </span><span class="istickedoff">[Minhoca {posicaoMinhoca = Just (2,1), vidaMinhoca = Viva 100, jetpackMinhoca = 5, escavadoraMinhoca = 5, bazucaMinhoca = 5, minaMinhoca = 5, dinamiteMinhoca = 5}</span>
+<span class="lineno">  146 </span><span class="spaces">        </span><span class="istickedoff">,Minhoca {posicaoMinhoca = Just (2,2), vidaMinhoca = Viva 100, jetpackMinhoca = 6, escavadoraMinhoca = 5, bazucaMinhoca = 5, minaMinhoca = 3, dinamiteMinhoca = 4}</span>
+<span class="lineno">  147 </span><span class="spaces">        </span><span class="istickedoff">]}</span></span>
+<span class="lineno">  148 </span>
+<span class="lineno">  149 </span>estadoMinhocaPertoDeParede :: Estado
+<span class="lineno">  150 </span><span class="decl"><span class="istickedoff">estadoMinhocaPertoDeParede = Estado {mapaEstado = mapaOk, objetosEstado =</span>
+<span class="lineno">  151 </span><span class="spaces">        </span><span class="istickedoff">[Barril {posicaoBarril = (2,0), explodeBarril = False}</span>
+<span class="lineno">  152 </span><span class="spaces">        </span><span class="istickedoff">]</span>
+<span class="lineno">  153 </span><span class="spaces">    </span><span class="istickedoff">, minhocasEstado =</span>
+<span class="lineno">  154 </span><span class="spaces">        </span><span class="istickedoff">[Minhoca {posicaoMinhoca = Just (3,3), vidaMinhoca = Viva 100, jetpackMinhoca = 5, escavadoraMinhoca = 5, bazucaMinhoca = 5, minaMinhoca = 5, dinamiteMinhoca = 5}</span>
+<span class="lineno">  155 </span><span class="spaces">        </span><span class="istickedoff">,Minhoca {posicaoMinhoca = Just (2,1), vidaMinhoca = Viva 100, jetpackMinhoca = 6, escavadoraMinhoca = 5, bazucaMinhoca = 5, minaMinhoca = 3, dinamiteMinhoca = 4}</span>
+<span class="lineno">  156 </span><span class="spaces">        </span><span class="istickedoff">]}</span></span>
+<span class="lineno">  157 </span>
+<span class="lineno">  158 </span>estadoMinhocaPertoDeAgua :: Estado
+<span class="lineno">  159 </span><span class="decl"><span class="istickedoff">estadoMinhocaPertoDeAgua = Estado {mapaEstado = mapaOk, objetosEstado =</span>
+<span class="lineno">  160 </span><span class="spaces">        </span><span class="istickedoff">[Barril {posicaoBarril = (2,0), explodeBarril = False}</span>
+<span class="lineno">  161 </span><span class="spaces">        </span><span class="istickedoff">]</span>
+<span class="lineno">  162 </span><span class="spaces">    </span><span class="istickedoff">, minhocasEstado =</span>
+<span class="lineno">  163 </span><span class="spaces">        </span><span class="istickedoff">[Minhoca {posicaoMinhoca = Just (3,3), vidaMinhoca = Viva 100, jetpackMinhoca = 5, escavadoraMinhoca = 5, bazucaMinhoca = 5, minaMinhoca = 5, dinamiteMinhoca = 5}</span>
+<span class="lineno">  164 </span><span class="spaces">        </span><span class="istickedoff">,Minhoca {posicaoMinhoca = Just (2,2), vidaMinhoca = Viva 100, jetpackMinhoca = 6, escavadoraMinhoca = 5, bazucaMinhoca = 5, minaMinhoca = 3, dinamiteMinhoca = 4}</span>
+<span class="lineno">  165 </span><span class="spaces">        </span><span class="istickedoff">]}</span></span>
+<span class="lineno">  166 </span>
+<span class="lineno">  167 </span>estadoMinhocaComDisparosAtivos :: Estado
+<span class="lineno">  168 </span><span class="decl"><span class="istickedoff">estadoMinhocaComDisparosAtivos = Estado {mapaEstado = mapaOk, objetosEstado =</span>
+<span class="lineno">  169 </span><span class="spaces">        </span><span class="istickedoff">[Barril {posicaoBarril = (2,0), explodeBarril = False}</span>
+<span class="lineno">  170 </span><span class="spaces">        </span><span class="istickedoff">,Disparo {posicaoDisparo = (1,1), direcaoDisparo = Norte, tipoDisparo = Mina, tempoDisparo = Nothing, donoDisparo = 0}</span>
+<span class="lineno">  171 </span><span class="spaces">        </span><span class="istickedoff">,Disparo {posicaoDisparo = (1,2), direcaoDisparo = Norte, tipoDisparo = Dinamite, tempoDisparo = Just 4, donoDisparo = 1}</span>
+<span class="lineno">  172 </span><span class="spaces">        </span><span class="istickedoff">]</span>
+<span class="lineno">  173 </span><span class="spaces">    </span><span class="istickedoff">, minhocasEstado =</span>
+<span class="lineno">  174 </span><span class="spaces">        </span><span class="istickedoff">[Minhoca {posicaoMinhoca = Just (2,2), vidaMinhoca = Viva 100, jetpackMinhoca = 5, escavadoraMinhoca = 5, bazucaMinhoca = 5, minaMinhoca = 5, dinamiteMinhoca = 5}</span>
+<span class="lineno">  175 </span><span class="spaces">        </span><span class="istickedoff">,Minhoca {posicaoMinhoca = Just (3,3), vidaMinhoca = Viva 100, jetpackMinhoca = 6, escavadoraMinhoca = 5, bazucaMinhoca = 5, minaMinhoca = 3, dinamiteMinhoca = 4}</span>
+<span class="lineno">  176 </span><span class="spaces">        </span><span class="istickedoff">]}</span></span>
+<span class="lineno">  177 </span>
+<span class="lineno">  178 </span>minhocaSemPosicao :: Estado
+<span class="lineno">  179 </span><span class="decl"><span class="istickedoff">minhocaSemPosicao = Estado {mapaEstado = mapaOk, objetosEstado = [], minhocasEstado =</span>
+<span class="lineno">  180 </span><span class="spaces">        </span><span class="istickedoff">[Minhoca {posicaoMinhoca = Nothing, vidaMinhoca = Viva 100, jetpackMinhoca = 5, escavadoraMinhoca = 5, bazucaMinhoca = 5, minaMinhoca = 5, dinamiteMinhoca = 5}]}</span></span>
+<span class="lineno">  181 </span>
+<span class="lineno">  182 </span>minhocaMorreAgua :: Estado
+<span class="lineno">  183 </span><span class="decl"><span class="istickedoff">minhocaMorreAgua = Estado {mapaEstado = mapaAgua, objetosEstado = [], minhocasEstado =</span>
+<span class="lineno">  184 </span><span class="spaces">        </span><span class="istickedoff">[Minhoca {posicaoMinhoca = Just (2, 1), vidaMinhoca = Viva 100, jetpackMinhoca = 5, escavadoraMinhoca = 5, bazucaMinhoca = 5, minaMinhoca = 5, dinamiteMinhoca = 5}]}</span></span>
+<span class="lineno">  185 </span>
+<span class="lineno">  186 </span>minhocaNoArr :: Estado
+<span class="lineno">  187 </span><span class="decl"><span class="istickedoff">minhocaNoArr = Estado {mapaEstado = mapaAgua, objetosEstado = [], minhocasEstado =</span>
+<span class="lineno">  188 </span><span class="spaces">        </span><span class="istickedoff">[Minhoca {posicaoMinhoca = Just (1, 2), vidaMinhoca = Viva 100, jetpackMinhoca = 5, escavadoraMinhoca = 5, bazucaMinhoca = 5, minaMinhoca = 5, dinamiteMinhoca = 5}]}</span></span>
+<span class="lineno">  189 </span>
+<span class="lineno">  190 </span>estadoVazio :: Estado
+<span class="lineno">  191 </span><span class="decl"><span class="istickedoff">estadoVazio = Estado {mapaEstado = mapaAgua, objetosEstado = [], minhocasEstado = []}</span></span>
+<span class="lineno">  192 </span>
+<span class="lineno">  193 </span>mapaAguaFlutuante :: Mapa
+<span class="lineno">  194 </span><span class="decl"><span class="istickedoff">mapaAguaFlutuante =</span>
+<span class="lineno">  195 </span><span class="spaces">        </span><span class="istickedoff">[[Ar,Ar,Ar,Ar]</span>
+<span class="lineno">  196 </span><span class="spaces">        </span><span class="istickedoff">,[Ar,Agua,Ar,Ar]  </span>
+<span class="lineno">  197 </span><span class="spaces">        </span><span class="istickedoff">,[Ar,Ar,Ar,Ar] </span>
+<span class="lineno">  198 </span><span class="spaces">        </span><span class="istickedoff">,[Terra,Terra,Terra,Terra]</span>
+<span class="lineno">  199 </span><span class="spaces">        </span><span class="istickedoff">]</span></span>
+<span class="lineno">  200 </span>
+<span class="lineno">  201 </span>estadoSaltoNaAgua :: Estado
+<span class="lineno">  202 </span><span class="decl"><span class="istickedoff">estadoSaltoNaAgua = Estado {mapaEstado = mapaAguaFlutuante, objetosEstado = []</span>
+<span class="lineno">  203 </span><span class="spaces">    </span><span class="istickedoff">, minhocasEstado =</span>
+<span class="lineno">  204 </span><span class="spaces">        </span><span class="istickedoff">[Minhoca {posicaoMinhoca = Just (1,1), vidaMinhoca = Viva 100, jetpackMinhoca = 5, escavadoraMinhoca = 5, bazucaMinhoca = 5, minaMinhoca = 5, dinamiteMinhoca = 5}</span>
+<span class="lineno">  205 </span><span class="spaces">        </span><span class="istickedoff">,Minhoca {posicaoMinhoca = Just (2,0), vidaMinhoca = Viva 100, jetpackMinhoca = 5, escavadoraMinhoca = 5, bazucaMinhoca = 5, minaMinhoca = 5, dinamiteMinhoca = 5}</span>
+<span class="lineno">  206 </span><span class="spaces">        </span><span class="istickedoff">]</span>
+<span class="lineno">  207 </span><span class="spaces">    </span><span class="istickedoff">}</span></span>
+<span class="lineno">  208 </span>
+<span class="lineno">  209 </span>testesTarefa2 :: [(NumMinhoca, Jogada, Estado)]
+<span class="lineno">  210 </span><span class="decl"><span class="istickedoff">testesTarefa2 = [</span>
+<span class="lineno">  211 </span><span class="spaces">    </span><span class="istickedoff">(0, Move Este, estadoBase),</span>
+<span class="lineno">  212 </span><span class="spaces">    </span><span class="istickedoff">(0, Move Oeste, estadoBase),</span>
+<span class="lineno">  213 </span><span class="spaces">    </span><span class="istickedoff">(0, Move Norte, estadoBase),</span>
+<span class="lineno">  214 </span><span class="spaces">    </span><span class="istickedoff">(0, Move Nordeste, estadoBase),</span>
+<span class="lineno">  215 </span><span class="spaces">    </span><span class="istickedoff">(0, Move Sul, estadoBase),</span>
+<span class="lineno">  216 </span><span class="spaces">    </span><span class="istickedoff">(1, Move Este, estadoBase),</span>
+<span class="lineno">  217 </span><span class="spaces">    </span><span class="istickedoff">(1, Move Oeste, estadoBase),</span>
+<span class="lineno">  218 </span><span class="spaces">    </span><span class="istickedoff">(1, Move Norte, estadoBase),</span>
+<span class="lineno">  219 </span><span class="spaces">    </span><span class="istickedoff">(1, Move Sul, estadoBase),</span>
+<span class="lineno">  220 </span><span class="spaces">    </span><span class="istickedoff">(0, Move Este, estadoMinhocaNoAr),</span>
+<span class="lineno">  221 </span><span class="spaces">    </span><span class="istickedoff">(0, Move Oeste, estadoMinhocaNoAr),</span>
+<span class="lineno">  222 </span><span class="spaces">    </span><span class="istickedoff">(0, Move Norte, estadoMinhocaNoAr),</span>
+<span class="lineno">  223 </span><span class="spaces">    </span><span class="istickedoff">(0, Move Sul, estadoMinhocaNoAr),</span>
+<span class="lineno">  224 </span><span class="spaces">    </span><span class="istickedoff">(0, Move Nordeste, estadoMinhocaNoAr),</span>
+<span class="lineno">  225 </span><span class="spaces">    </span><span class="istickedoff">(0, Move Noroeste, estadoMinhocaNoAr),</span>
+<span class="lineno">  226 </span><span class="spaces">    </span><span class="istickedoff">(0, Move Oeste, estadoMinhocaMorta),</span>
+<span class="lineno">  227 </span><span class="spaces">    </span><span class="istickedoff">(0, Move Norte, estadoMinhocaMorta),</span>
+<span class="lineno">  228 </span><span class="spaces">    </span><span class="istickedoff">(0, Move Oeste, estadoMinhocaSemPosicao),</span>
+<span class="lineno">  229 </span><span class="spaces">    </span><span class="istickedoff">(0, Move Norte, estadoMinhocaSemPosicao),</span>
+<span class="lineno">  230 </span><span class="spaces">    </span><span class="istickedoff">(0, Move Este, estadoMinhocaNaBordaDoMapa1),</span>
+<span class="lineno">  231 </span><span class="spaces">    </span><span class="istickedoff">(0, Move Oeste, estadoMinhocaNaBordaDoMapa1),</span>
+<span class="lineno">  232 </span><span class="spaces">    </span><span class="istickedoff">(0, Move Norte, estadoMinhocaNaBordaDoMapa1),</span>
+<span class="lineno">  233 </span><span class="spaces">    </span><span class="istickedoff">(0, Move Este, estadoMinhocaNaBordaDoMapa2),</span>
+<span class="lineno">  234 </span><span class="spaces">    </span><span class="istickedoff">(0, Move Norte, estadoMinhocaNaBordaDoMapa2),</span>
+<span class="lineno">  235 </span><span class="spaces">    </span><span class="istickedoff">(0, Move Este, estadoMinhocasJuntas),</span>
+<span class="lineno">  236 </span><span class="spaces">    </span><span class="istickedoff">(1, Move Oeste, estadoMinhocasJuntas),</span>
+<span class="lineno">  237 </span><span class="spaces">    </span><span class="istickedoff">(0, Move Oeste, estadoMinhocaContraBarril),</span>
+<span class="lineno">  238 </span><span class="spaces">    </span><span class="istickedoff">(0, Move Sul, estadoMinhocaEmcimaDeBarril),</span>
+<span class="lineno">  239 </span><span class="spaces">    </span><span class="istickedoff">(1, Move Este, estadoMinhocaContraParede),</span>
+<span class="lineno">  240 </span><span class="spaces">    </span><span class="istickedoff">(1, Move Oeste, estadoMinhocaContraParede),</span>
+<span class="lineno">  241 </span><span class="spaces">    </span><span class="istickedoff">(0, Move Noroeste, estadoMinhocaPertoDeAgua),</span>
+<span class="lineno">  242 </span><span class="spaces">    </span><span class="istickedoff">(0, Move Sudoeste, estadoMinhocaPertoDeAgua),</span>
+<span class="lineno">  243 </span><span class="spaces">    </span><span class="istickedoff">(0, Dispara Bazuca Este, estadoMinhocaMorta),</span>
+<span class="lineno">  244 </span><span class="spaces">    </span><span class="istickedoff">(0, Dispara Jetpack Norte, estadoMinhocaMorta),</span>
+<span class="lineno">  245 </span><span class="spaces">    </span><span class="istickedoff">(0, Dispara Mina Sul, estadoMinhocaSemPosicao),</span>
+<span class="lineno">  246 </span><span class="spaces">    </span><span class="istickedoff">(0, Dispara Escavadora Oeste, estadoMinhocaSemPosicao),</span>
+<span class="lineno">  247 </span><span class="spaces">    </span><span class="istickedoff">(0, Dispara Jetpack Este, estadoMinhocaSemMunicao),</span>
+<span class="lineno">  248 </span><span class="spaces">    </span><span class="istickedoff">(0, Dispara Escavadora Sul, estadoMinhocaSemMunicao),</span>
+<span class="lineno">  249 </span><span class="spaces">    </span><span class="istickedoff">(0, Dispara Bazuca Este, estadoMinhocaSemMunicao),</span>
+<span class="lineno">  250 </span><span class="spaces">    </span><span class="istickedoff">(1, Dispara Mina Este, estadoMinhocaSemMunicao),</span>
+<span class="lineno">  251 </span><span class="spaces">    </span><span class="istickedoff">(0, Dispara Dinamite Este, estadoMinhocaSemMunicao),</span>
+<span class="lineno">  252 </span><span class="spaces">    </span><span class="istickedoff">(0, Dispara Bazuca Este, estadoMinhocaComDisparoAtivo),</span>
+<span class="lineno">  253 </span><span class="spaces">    </span><span class="istickedoff">(0, Dispara Mina Este, estadoMinhocaComDisparoAtivo),</span>
+<span class="lineno">  254 </span><span class="spaces">    </span><span class="istickedoff">(0, Dispara Mina Este, estadoMinhocaComDisparosAtivos),</span>
+<span class="lineno">  255 </span><span class="spaces">    </span><span class="istickedoff">(1, Dispara Dinamite Sul, estadoMinhocaComDisparosAtivos),</span>
+<span class="lineno">  256 </span><span class="spaces">    </span><span class="istickedoff">(1, Dispara Bazuca Norte, estadoMinhocaComDisparosAtivos),</span>
+<span class="lineno">  257 </span><span class="spaces">    </span><span class="istickedoff">(0, Dispara Jetpack Este, estadoBase),</span>
+<span class="lineno">  258 </span><span class="spaces">    </span><span class="istickedoff">(0, Dispara Jetpack Sul, estadoBase),</span>
+<span class="lineno">  259 </span><span class="spaces">    </span><span class="istickedoff">(1, Dispara Jetpack Este, estadoMinhocaPertoDeAgua),</span>
+<span class="lineno">  260 </span><span class="spaces">    </span><span class="istickedoff">(0, Dispara Jetpack Oeste, estadoMinhocaNaBordaDoMapa1),</span>
+<span class="lineno">  261 </span><span class="spaces">    </span><span class="istickedoff">(0, Dispara Escavadora Oeste, estadoMinhocaPertoDeParede),</span>
+<span class="lineno">  262 </span><span class="spaces">    </span><span class="istickedoff">(0, Dispara Escavadora Norte, estadoMinhocaPertoDeParede),</span>
+<span class="lineno">  263 </span><span class="spaces">    </span><span class="istickedoff">(0, Dispara Escavadora Sul, estadoMinhocaPertoDeParede),</span>
+<span class="lineno">  264 </span><span class="spaces">    </span><span class="istickedoff">(0, Dispara Escavadora Sudoeste, estadoMinhocasJuntas),</span>
+<span class="lineno">  265 </span><span class="spaces">    </span><span class="istickedoff">(0, Dispara Escavadora Este, estadoMinhocasJuntas),</span>
+<span class="lineno">  266 </span><span class="spaces">    </span><span class="istickedoff">(0, Dispara Escavadora Oeste, estadoMinhocaContraBarril),</span>
+<span class="lineno">  267 </span><span class="spaces">    </span><span class="istickedoff">(0, Dispara Bazuca Este, estadoBase),</span>
+<span class="lineno">  268 </span><span class="spaces">    </span><span class="istickedoff">(0, Dispara Bazuca Norte, estadoMinhocaNaBordaDoMapa2),</span>
+<span class="lineno">  269 </span><span class="spaces">    </span><span class="istickedoff">(0, Dispara Mina Este, estadoMinhocaEmcimaDeBarril),</span>
+<span class="lineno">  270 </span><span class="spaces">    </span><span class="istickedoff">(0, Dispara Dinamite Este, estadoMinhocaContraBarril),</span>
+<span class="lineno">  271 </span><span class="spaces">    </span><span class="istickedoff">(0, Dispara Mina Sul, estadoMinhocaEmcimaDeBarril),</span>
+<span class="lineno">  272 </span><span class="spaces">    </span><span class="istickedoff">(0, Dispara Dinamite Sul, estadoMinhocaEmcimaDeBarril),</span>
+<span class="lineno">  273 </span><span class="spaces">    </span><span class="istickedoff">(0, Dispara Mina Sul, estadoBase),</span>
+<span class="lineno">  274 </span><span class="spaces">    </span><span class="istickedoff">(1, Dispara Dinamite Oeste, estadoBase),</span>
+<span class="lineno">  275 </span><span class="spaces">    </span><span class="istickedoff">(0, Dispara Mina Este, estadoMinhocasJuntas),</span>
+<span class="lineno">  276 </span><span class="spaces">    </span><span class="istickedoff">(1, Dispara Dinamite Oeste, estadoMinhocasJuntas),</span>
+<span class="lineno">  277 </span><span class="spaces">    </span><span class="istickedoff">(0, Dispara Mina Oeste, estadoMinhocaNaBordaDoMapa1),</span>
+<span class="lineno">  278 </span><span class="spaces">    </span><span class="istickedoff">(1, Dispara Dinamite Sul, estadoMinhocaContraBarril),</span>
+<span class="lineno">  279 </span><span class="spaces">    </span><span class="istickedoff">(99, Dispara Jetpack Este, estadoBase),</span>
+<span class="lineno">  280 </span><span class="spaces">    </span><span class="istickedoff">(0, Move Norte, minhocaSemPosicao),</span>
+<span class="lineno">  281 </span><span class="spaces">    </span><span class="istickedoff">(0, Move Este, minhocaMorreAgua),</span>
+<span class="lineno">  282 </span><span class="spaces">    </span><span class="istickedoff">(0, Move Norte, minhocaNoArr),</span>
+<span class="lineno">  283 </span><span class="spaces">    </span><span class="istickedoff">(0, Move Norte, estadoVazio),</span>
+<span class="lineno">  284 </span><span class="spaces">    </span><span class="istickedoff">(0, Move Norte, estadoSaltoNaAgua)</span>
+<span class="lineno">  285 </span><span class="spaces">    </span><span class="istickedoff">]</span></span>
 
 </pre>
 </body>
