@@ -44,4 +44,13 @@ avancaObjetoJogada e objetos (i,objeto') = if elem objeto' objetos
 
 -- | Para um número de ticks desde o início da tática, dado um estado, determina a próxima jogada.
 jogadaTatica :: Ticks -> Estado -> (NumMinhoca,Jogada)
-jogadaTatica t e = undefined
+jogadaTatica t e = (i, jogada)
+    where 
+        listaMinhocas = minhocasEstado e 
+        nMinhocas = lenght listaMinhocas
+        i = t `mod` nMinhocas
+        minhocaAtual = listaMinhocas !! i  -- Garante jogadas com todas as minhocas.
+
+        jogada = case posicaoMinhoca minhocaAtual of 
+            Nothing -> Move Norte  -- Se a minhoca está morta gasta a jogada (não faz nada).
+            Just pos -> 

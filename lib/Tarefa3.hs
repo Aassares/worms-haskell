@@ -273,7 +273,8 @@ aplicaDanos danos e@(Estado mapa objetos minhocas) =
     let posicoesAfetadas = map fst danos
         mapa' = foldr destroiPosicao mapa posicoesAfetadas
         minhocas' = map (aplicaDanoMinhocas danos) minhocas
-    in Estado mapa' objetos minhocas'
+        objetos' = map (aplicaDanoObjeto danos) objetos
+    in Estado mapa' objetos' minhocas'
 
 -- | Aplica uma lista de @Danos@ a uma /única/ @Minhoca@.
 --
@@ -293,7 +294,23 @@ aplicaDanoMinhocas danos m@(Minhoca {posicaoMinhoca = Just pos, vidaMinhoca = Vi
              in if novaVida <= 0
                 then m {vidaMinhoca = Morta}
                 else m {vidaMinhoca = Viva novaVida}
- 
+
+-- | Aplica uma lista de @Danos@ a um @Barril@.
+--
+-- * Se um @Barril@ estiver na posição de um @dano@
+--   (explodeBarril = True)
+aplicaDanoObjeto :: Danos -> Objeto -> Objeto 
+aplicaDanoObjeto danos obj@(Barril pos _) =
+    let posicoesAfetadas = map fst danos 
+    in if pos `elem` posicoesAfetadas then 
+        obj {explodeBarril = True} 
+       else obj 
+aplicaDanoObjeto _ obj = obj
+
+
+
+
+    
 
 
 
