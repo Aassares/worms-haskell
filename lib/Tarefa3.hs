@@ -16,6 +16,8 @@ import Labs2025
 import Data.Bool (Bool(False))
 import GHC.Base (undefined)
 import Tarefa0_2025
+import Tarefa0_geral (atualizaPosicaoMatriz, encontraPosicaoMatriz)
+
 
 -- | O valor numérico de dano a aplicar.
 type Dano = Int
@@ -265,7 +267,7 @@ minhocaNaArea ((i, m):ims) dono area =
 -- 1. Destrói o terreno: Converte @Terra@ em @Ar@ nas posições afetadas
 --    (usando @'destroiPosicao'@).
 -- 2. Aplica dano: Subtrai vida às minhocas nas posições afetadas
---    (usando @'aplicaDanoMinhocas'@).
+--    (usando @'aplicaDanoMinhocas'@).import GHC.IO.Handle.Types (Handle__(Handle__))
 aplicaDanos :: Danos -> Estado -> Estado
 aplicaDanos danos e@(Estado mapa objetos minhocas) =
     let posicoesAfetadas = map fst danos
@@ -291,3 +293,11 @@ aplicaDanoMinhocas danos m@(Minhoca {posicaoMinhoca = Just pos, vidaMinhoca = Vi
              in if novaVida <= 0
                 then m {vidaMinhoca = Morta}
                 else m {vidaMinhoca = Viva novaVida}
+ 
+
+
+
+
+
+
+

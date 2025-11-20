@@ -66,7 +66,7 @@ ePosicaoEstadoLivre (l, c) e =
 
 -- | Verifica se não existe uma minhoca na posição dada.
 ePosicaoMinhocaLivre :: Posicao -> [Minhoca] -> Bool
-ePosicaoMinhocaLivre pos [] = True
+ePosicaoMinhocaLivre _ [] = True
 ePosicaoMinhocaLivre pos (h:t)
     | posicaoMinhoca h == Just pos = False
     | otherwise = ePosicaoMinhocaLivre pos t
@@ -94,12 +94,6 @@ minhocaTemDisparo arma n (Disparo _ _ t _ d:objs)
     | t == arma && d == n = True                                                      
     | otherwise = minhocaTemDisparo arma n objs                                                              
 minhocaTemDisparo arma n (x:xs) = minhocaTemDisparo arma n xs                         
-
-
-minhocaTemDisparo arma n (Disparo _ _ t _ d:objs)                                     
-    | t == arma && d == n = True                                                      
-    | otherwise = minhocaTemDisparo arma n objs
-minhocaTemDisparo arma n (x:xs) = minhocaTemDisparo arma n xs  
                                                 
 -- | Destrói uma dada posição no mapa (tipicamente como consequência de uma explosão).
 --
