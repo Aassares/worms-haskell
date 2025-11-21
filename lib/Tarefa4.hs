@@ -50,12 +50,25 @@ jogadaTatica t e =
     let 
         minhocas = minhocasEstado e 
         numeroDeMinhocas = length minhocas 
+        indicesTodos = [0 .. (numeroDeMinhocas -1)]
 
-        indice = if numeroDeMinhocas == 0 then 0 
-                 else t `mod` numeroDeMinhocas 
+        indiceVivo :: Int -> Bool 
+        indiceVivo i = case encontraIndiceLista i minhocas of 
+            Just m -> if Minhoca {vidaMinhoca = Viva _} then True 
+                      else False 
+            Nothing -> False 
+        
+        minhocasVivas = length (filter indiceVivo indicesTodos)
+
 
     in 
-        (indice, Move Este)
+        if minhocasVivas == 0 then --não sei o que por aqui quando ninguem esta vivo
+        else 
+            (minhocaAJogar, Move Norte)
+
+           where minhocaAJogar = case encontraIndiceLista (t `mod` minhocasVivas) of
+                                      Just i -> i 
+                                      Nothing -> 0
 
 
 
@@ -109,5 +122,17 @@ terraMaisProxima p mapa =
     
                     
 
+
+
+jogadaTatica t e = (i, jogada)
+    where 
+        listaMinhocas = minhocasEstado e 
+        nMinhocas = lenght listaMinhocas
+        i = t `mod` nMinhocas
+        minhocaAtual = listaMinhocas !! i  -- Garante jogadas com todas as minhocas.
+
+        jogada = case posicaoMinhoca minhocaAtual of 
+            Nothing -> Move Norte  -- Se a minhoca está morta gasta a jogada (não faz nada).
+            Just pos -> 
 
 
