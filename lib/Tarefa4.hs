@@ -70,6 +70,47 @@ jogadaTatica t e =
                     Nothing -> (0, Move Norte )
 
 
+escolheJogada :: Minhoca -> Estado -> Jogada 
+escolheJogada minhoca estado = 
+    let 
+        mapa = mapaEstado estado 
+        minhocas = minhocasEstado estado 
+
+        pos = case posicaoMinhoca minhoca of 
+            Just p -> p 
+            Nothing -> (0,0) --tem de ter uma posicao 
+
+
+        -------------------------------
+        --BAZUCA CONTRA MINHOCA 
+        -------------------------------
+
+        municaoBazuca = encontraQuantidadeArmaMinhoca Bazuca minhoca 
+
+        -----------------------------------------------
+        --ESCAVADORA CONTRA TERRA PRÓXIMA DE MINHOCA 
+        -----------------------------------------------
+        municoesEscavadora = encontraQuantidadeArmaMinhoca Escavadora minhoca 
+
+        terrenoAVolta = [(Este, movePosicao Este pos), (Oeste, movePosicao Oeste pos), (Sul, movePosicao Sul pos), (Norte, movePosicao Norte pos)] 
+
+        eTerra :: Posicao -> Bool 
+        eTerra p = encontraPosicaoMatriz p mapa == Just Terra 
+
+        encontraPrimeiraTerra :: [(Direcao, Posicao)] -> (Posicao -> Bool) -> Maybe Direcao 
+        encontraPrimeiraTerra [] _ = Nothing 
+        encontraPrimeiraTerra ((dir, p):xs) verificaTerra 
+             | verificaTerra p = Just dir 
+             | otherwise = encontraPrimeiraTerra xs verificaTerra
+
+        furar = encontraPrimeiraTerra terrenoAVolta eTerra 
+    
+           
+    in 
+        case furar of 
+            Just dir | municoesEscavadora > 0 -> Dispara Escavadora dir 
+
+            _ -> Move Este 
 
 
     
