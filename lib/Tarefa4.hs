@@ -87,6 +87,12 @@ escolheJogada minhoca estado =
 
         municaoBazuca = encontraQuantidadeArmaMinhoca Bazuca minhoca 
 
+        inimigoNaMira :: Posicao -> Direcao -> [Minhoca] -> Bool 
+        inimigoNaMira (l, c) dir (vidaMinhoca m, posicaoMinhoca m) = 
+            let 
+                alvoValido m = case (vidaMinhoca m, posicaoMinhoca m) of 
+                    (Viva _, Just (l, c)) -> 
+
         -----------------------------------------------
         --ESCAVADORA CONTRA TERRA PRÓXIMA DE MINHOCA 
         -----------------------------------------------
