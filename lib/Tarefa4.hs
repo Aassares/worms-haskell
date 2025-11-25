@@ -87,11 +87,37 @@ escolheJogada minhoca estado =
 
         municaoBazuca = encontraQuantidadeArmaMinhoca Bazuca minhoca 
 
-        inimigoNaMira :: Posicao -> Direcao -> [Minhoca] -> Bool 
-        inimigoNaMira (l, c) dir (vidaMinhoca m, posicaoMinhoca m) = 
+        inimigoNaMira :: Posicao -> Direcao -> Bool 
+        inimigoNaMira posicaoAtual dir = 
             let 
-                alvoValido m = case (vidaMinhoca m, posicaoMinhoca m) of 
-                    (Viva _, Just (l, c)) -> 
+                proximaPosicao = movePosicao dir posicaoAtual 
+
+                haMinhocaNaMira :: [Minhoca] -> Bool 
+                haMinhocaNaMira [] = False 
+                haMinhocaNaMira (m:resto) = 
+                    if posicaoMinhoca m == Just proximaPosicao && vidaMinhoca m /= Morta && m /= minhoca 
+                    then True 
+                    else haMinhocaNaMira resto 
+            in 
+                if not (ePosicaoMatrizValida proximaPosicao mapa) then False 
+                else 
+                    case encontraPosicaoMatriz proximaPosicao mapa of 
+                        Just Terra -> False 
+                        Just Pedra -> False 
+                        _ -> 
+                            if haMinhocaNaMira minhocas then True 
+                            else inimigoNaMira proximaPosicao dir
+
+        direcaoTiro [] = Nothing 
+        direcaoTiro (d:ds) = if inimigoNaMira pos d then Just d
+                             else direcaoTiro ds 
+        
+        direcaoTiroBazuca = direcaoTiro [Norte, Nordeste, Este, Sudeste, Sul, Oeste, Noroeste]
+            
+
+                            
+
+    
 
         -----------------------------------------------
         --ESCAVADORA CONTRA TERRA PRÓXIMA DE MINHOCA 
@@ -110,13 +136,47 @@ escolheJogada minhoca estado =
              | otherwise = encontraPrimeiraTerra xs verificaTerra
 
         furar = encontraPrimeiraTerra terrenoAVolta eTerra 
+
+
+        ---------------------------------------------------------------
+        --BAZUCA CONTRA TERRA MAIS PRÓXIMA COM DISTÂNCIA DE SEGURANÇA 
+        ---------------------------------------------------------------
+        bazucaContraTerraSegura :: Posicao -> Direcao -> Int -> Bool 
+        bazucaContraTerraSegura posAtual dir distancia = 
+            let 
+                proximaPosicao = movePosicao dir posAtual
+            in 
+                if not (ePosicaoMatrizValida proximaPosicao mapa) then False
+                else 
+                    case encontraPosicaoMatriz proximaPosicao mapa of 
+                        Just Pedra -> False 
+                        Just Terra -> distancia >= 3 
+                        _ -> bazucaContraTerraSegura proximaPosicao dir (distancia + 1)
+        
+        direcaoBazucaContraTerra [] = Nothing
+        direcaoBazucaContraTerra (d:ds) = 
+            if bazucaContraTerraSegura pos d 1 then Just d 
+            else direcaoBazucaContraTerra ds 
+        
+        direcaoTiroTerra = direcaoBazucaContraTerra [Norte, Nordeste, Este, Sudeste, Sul, Oeste, Noroeste]
+
+
+        -----------------------------------------------------------
+        --MOVIMENTO INTELIGENTE QUANDO NÃO ENCONTRA ENIMIGOS E NÃO 
+        -----------------------------------------------------------
+
     
            
     in 
-        case furar of 
-            Just dir | municoesEscavadora > 0 -> Dispara Escavadora dir 
-
-            _ -> Move Este 
+        case direcaoTiroBazuca of 
+            Just dir | municaoBazuca > 0 -> Dispara Bazuca dir 
+            _ -> 
+                case furar of 
+                    Just dir | municoesEscavadora > 0 -> Dispara Escavadora dir 
+                    _ -> 
+                        case direcaoTiroTerra of 
+                            Just dir | municaoBazuca > 0 -> Dispara Bazuca dir 
+                            _ -> Move Norte --substutuir aqui pelo movimento inteligente
 
 
     
