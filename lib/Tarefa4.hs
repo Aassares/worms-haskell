@@ -65,16 +65,12 @@ jogadaTatica t e =
         (iAtiva, jogadaAcao iAtiva minhocaAtiva e t)
 
 jogadaAcao :: NumMinhoca -> Minhoca -> Estado -> Int -> Jogada 
-jogadaAcao _ minhoca estado seed =
+jogadaAcao i minhoca estado t =
     case posicaoMinhoca minhoca of 
         Nothing -> Move Norte 
         Just pos -> 
             let 
                 mapa = mapaEstado estado 
-
-                alvoBarril = procuraAlvoBarril pos estado
-                alvoInimigo = procuraAlvoInimigo Bazuca pos estado 
-                alvoDinamite = procuraAlvoDinamite pos estado 
 
                 terraDinamite = find (terraDirecao pos mapa) [Sul, Sudoeste, Sudeste, Este]
                 terraBazuca = find (terraDirecao pos mapa) [Norte, Nordeste, Noroeste, Este, Oeste]
@@ -82,20 +78,19 @@ jogadaAcao _ minhoca estado seed =
 
                 movAleatorio =
                     let dirs = [Norte, Sul, Este, Oeste, Nordeste, Noroeste, Sudeste, Sudoeste]
-                    in Move (dirs !! (seed `mod` 8))
+                    in Move (dirs !! (t `mod` 8))
 
-                municaoValida :: TipoArma -> Minhoca -> Bool
                 municaoValida arma m = encontraQuantidadeArmaMinhoca arma m > 0
             in
     
-                if municaoValida Bazuca minhoca && isJust alvoBarril 
-                then Dispara Bazuca (fromJust alvoBarril)
+                if municaoValida Bazuca minhoca && isJust (procuraAlvoBarril pos estado) 
+                then Dispara Bazuca (fromJust (procuraAlvoBarril pos estado))
 
-                else if municaoValida Bazuca minhoca && isJust alvoInimigo
-                then Dispara Bazuca (fromJust alvoInimigo)
+                else if municaoValida Bazuca minhoca && isJust (procuraAlvoInimigo Bazuca pos estado)
+                then Dispara Bazuca (fromJust (procuraAlvoInimigo Bazuca pos estado))
 
-                else if municaoValida Dinamite minhoca && isJust alvoDinamite
-                then Dispara Dinamite (fromJust alvoDinamite)
+                else if municaoValida Dinamite minhoca && isJust (procuraAlvoDinamite pos estado)
+                then Dispara Dinamite (fromJust (procuraAlvoDinamite pos estado))
 
                 else if municaoValida Dinamite minhoca && isJust terraDinamite
                 then Dispara Dinamite (fromJust terraDinamite)
@@ -109,14 +104,10 @@ jogadaAcao _ minhoca estado seed =
                 else movAleatorio
 
 procuraAlvoBarril :: Posicao -> Estado -> Maybe Direcao 
-procuraAlvoBarril posIni estado =
+procuraAlvoBarril pos estado =
     find tiroValido [Norte, Nordeste, Este, Sudeste, Sul, Sudoeste, Oeste, Noroeste]
     where 
-        mapa = mapaEstado estado 
-        objetos = objetosEstado estado 
-        
-        tiroValido :: Direcao -> Bool 
-        tiroValido dir = case raycastObjetos (movePosicao dir posIni) dir mapa objetos 30 of 
+        tiroValido dir = case raycastObjetos (movePosicao dir pos) dir (mapaEstado estado) (objetosEstado estado) 30 of 
                             Just (Barril posB _) -> True 
                             _ -> False 
 
@@ -139,15 +130,15 @@ procuraAlvoInimigo _ posIni estado =
         [Norte, Nordeste, Este, Sudeste, Sul, Sudoeste, Oeste, Noroeste]
 
 inimigoDirecao :: Posicao -> Mapa -> [Minhoca] -> Direcao -> Bool 
-inimigoDirecao posIni mapa minhocas dir =
-    move (movePosicao dir posIni) 30 
+inimigoDirecao pos mapa minhocas dir =
+    movePos (movePosicao dir pos) 30 
     where 
-        move _ 0 = False 
-        move posAtual c 
+        movePos _ 0 = False 
+        movePos posAtual c 
             | not (ePosicaoMatrizValida posAtual mapa) = False 
             | not (ePosicaoMinhocaLivre posAtual minhocas) = True 
             | not (ePosicaoMapaLivre posAtual mapa) = False 
-            | otherwise = move (movePosicao dir posAtual) (c - 1)
+            | otherwise = movePos (movePosicao dir posAtual) (c - 1)
    
 procuraAlvoDinamite :: Posicao -> Estado -> Maybe Direcao
 procuraAlvoDinamite posIni estado =
@@ -166,104 +157,3 @@ procuraTerraEscavavel pos estado =
 
 
 
-
-
-
-
-
-
-
-{--
-escolheJogada :: Minhoca -> Estado -> Jogada 
-escolheJogada minhoca estado = 
-    let 
-        mapa = mapaEstado estado 
-        minhocas = minhocasEstado estado 
-
-        pos = case posicaoMinhoca minhoca of 
-            Just p -> p 
-            Nothing -> (0,0) --tem de ter uma posicao 
-
-
-        -------------------------------
-        --BAZUCA CONTRA MINHOCA 
-        -------------------------------
-
-        municaoBazuca = encontraQuantidadeArmaMinhoca Bazuca minhoca 
-
-        inimigoNaMira :: Posicao -> Direcao -> [Minhoca] -> Bool 
-        inimigoNaMira (l, c) dir (vidaMinhoca m, posicaoMinhoca m) = 
-            let 
-                alvoValido m = case (vidaMinhoca m, posicaoMinhoca m) of 
-                    (Viva _, Just (l, c)) -> 
-
-        -----------------------------------------------
-        --ESCAVADORA CONTRA TERRA PRÓXIMA DE MINHOCA 
-        -----------------------------------------------
-        municoesEscavadora = encontraQuantidadeArmaMinhoca Escavadora minhoca 
-
-        terrenoAVolta = [(Este, movePosicao Este pos), (Oeste, movePosicao Oeste pos), (Sul, movePosicao Sul pos), (Norte, movePosicao Norte pos)] 
-
-        eTerra :: Posicao -> Bool 
-        eTerra p = encontraPosicaoMatriz p mapa == Just Terra 
-
-        encontraPrimeiraTerra :: [(Direcao, Posicao)] -> (Posicao -> Bool) -> Maybe Direcao 
-        encontraPrimeiraTerra [] _ = Nothing 
-        encontraPrimeiraTerra ((dir, p):xs) verificaTerra 
-             | verificaTerra p = Just dir 
-             | otherwise = encontraPrimeiraTerra xs verificaTerra
-
-        furar = encontraPrimeiraTerra terrenoAVolta eTerra 
-    
-           
-    in 
-        case furar of 
-            Just dir | municoesEscavadora > 0 -> Dispara Escavadora dir 
-
-            _ -> Move Este 
-
-{-  
-    let 
-        minhocas = minhocasEstado e 
-        totalMinhocas = length minhocas
-
-    in  if totalMinhocas == 0 then (0, Move Este)
-        else 
-            let 
-                indiceMinhoca = t `mod` totalMinhocas
-            in case (encontraIndiceLista indiceMinhoca minhocas) of 
-
-                Nothing -> (indiceMinhoca, Move Este)
-                Just minhocaExiste -> 
-                    if not (minhocaValida minhocaExiste e) then (indiceMinhoca, Move Este)
-                    else 
-                        let 
-                            jogadaDisparoBazuca = if (encontraQuantidadeArmaMinhoca Bazuca minhocaExiste > 0) then Dispara Bazuca Este
-                            else Move Este
-                        in (indiceMinhoca, jogadaDisparoBazuca )
-
-
-terraMaisProxima :: Posicao -> Mapa -> Maybe Posicao 
-terraMaisProxima p mapa = 
-    let 
-        posicoesVizinhas pos = [move dir pos | dir <- [Norte, Nordeste, Este, Sudeste, Sul, Sudoeste, Oeste, Noroeste]]
-        calculaPosicao :: Mapa -> [Posicao] -> [Posicao] -> Maybe Posicao 
-        calculaPosicao mapa [] posicoesVerificadas = Nothing
-        calculaPosicao mapa [p:resto] posicoesVerificadas = 
-            case encontraPosicaoMatriz p mapa of 
-                Just Terra -> Just p 
-                Just Ar -> 
--}
-
-{-jogadaTatica t e = (i, jogada)
-    where 
-        listaMinhocas = minhocasEstado e 
-        nMinhocas = lenght listaMinhocas
-        i = t `mod` nMinhocas
-        minhocaAtual = listaMinhocas !! i  -- Garante jogadas com todas as minhocas.
-
-        jogada = case posicaoMinhoca minhocaAtual of 
-            Nothing -> Move Norte  -- Se a minhoca está morta gasta a jogada (não faz nada).
-            Just pos -> 
--}
---}
