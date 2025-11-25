@@ -13,6 +13,8 @@ import Tarefa0_2025
 import Labs2025
 import Tarefa2
 import Tarefa3
+import Tarefa0_2025 (encontraQuantidadeArmaMinhoca)
+import Tarefa1 (minhocaValida)
 
 import Data.Maybe (isJust, fromJust) 
 import Data.List (find)
@@ -164,3 +166,104 @@ procuraTerraEscavavel pos estado =
 
 
 
+
+
+
+
+
+
+
+{--
+escolheJogada :: Minhoca -> Estado -> Jogada 
+escolheJogada minhoca estado = 
+    let 
+        mapa = mapaEstado estado 
+        minhocas = minhocasEstado estado 
+
+        pos = case posicaoMinhoca minhoca of 
+            Just p -> p 
+            Nothing -> (0,0) --tem de ter uma posicao 
+
+
+        -------------------------------
+        --BAZUCA CONTRA MINHOCA 
+        -------------------------------
+
+        municaoBazuca = encontraQuantidadeArmaMinhoca Bazuca minhoca 
+
+        inimigoNaMira :: Posicao -> Direcao -> [Minhoca] -> Bool 
+        inimigoNaMira (l, c) dir (vidaMinhoca m, posicaoMinhoca m) = 
+            let 
+                alvoValido m = case (vidaMinhoca m, posicaoMinhoca m) of 
+                    (Viva _, Just (l, c)) -> 
+
+        -----------------------------------------------
+        --ESCAVADORA CONTRA TERRA PRÓXIMA DE MINHOCA 
+        -----------------------------------------------
+        municoesEscavadora = encontraQuantidadeArmaMinhoca Escavadora minhoca 
+
+        terrenoAVolta = [(Este, movePosicao Este pos), (Oeste, movePosicao Oeste pos), (Sul, movePosicao Sul pos), (Norte, movePosicao Norte pos)] 
+
+        eTerra :: Posicao -> Bool 
+        eTerra p = encontraPosicaoMatriz p mapa == Just Terra 
+
+        encontraPrimeiraTerra :: [(Direcao, Posicao)] -> (Posicao -> Bool) -> Maybe Direcao 
+        encontraPrimeiraTerra [] _ = Nothing 
+        encontraPrimeiraTerra ((dir, p):xs) verificaTerra 
+             | verificaTerra p = Just dir 
+             | otherwise = encontraPrimeiraTerra xs verificaTerra
+
+        furar = encontraPrimeiraTerra terrenoAVolta eTerra 
+    
+           
+    in 
+        case furar of 
+            Just dir | municoesEscavadora > 0 -> Dispara Escavadora dir 
+
+            _ -> Move Este 
+
+{-  
+    let 
+        minhocas = minhocasEstado e 
+        totalMinhocas = length minhocas
+
+    in  if totalMinhocas == 0 then (0, Move Este)
+        else 
+            let 
+                indiceMinhoca = t `mod` totalMinhocas
+            in case (encontraIndiceLista indiceMinhoca minhocas) of 
+
+                Nothing -> (indiceMinhoca, Move Este)
+                Just minhocaExiste -> 
+                    if not (minhocaValida minhocaExiste e) then (indiceMinhoca, Move Este)
+                    else 
+                        let 
+                            jogadaDisparoBazuca = if (encontraQuantidadeArmaMinhoca Bazuca minhocaExiste > 0) then Dispara Bazuca Este
+                            else Move Este
+                        in (indiceMinhoca, jogadaDisparoBazuca )
+
+
+terraMaisProxima :: Posicao -> Mapa -> Maybe Posicao 
+terraMaisProxima p mapa = 
+    let 
+        posicoesVizinhas pos = [move dir pos | dir <- [Norte, Nordeste, Este, Sudeste, Sul, Sudoeste, Oeste, Noroeste]]
+        calculaPosicao :: Mapa -> [Posicao] -> [Posicao] -> Maybe Posicao 
+        calculaPosicao mapa [] posicoesVerificadas = Nothing
+        calculaPosicao mapa [p:resto] posicoesVerificadas = 
+            case encontraPosicaoMatriz p mapa of 
+                Just Terra -> Just p 
+                Just Ar -> 
+-}
+
+{-jogadaTatica t e = (i, jogada)
+    where 
+        listaMinhocas = minhocasEstado e 
+        nMinhocas = lenght listaMinhocas
+        i = t `mod` nMinhocas
+        minhocaAtual = listaMinhocas !! i  -- Garante jogadas com todas as minhocas.
+
+        jogada = case posicaoMinhoca minhocaAtual of 
+            Nothing -> Move Norte  -- Se a minhoca está morta gasta a jogada (não faz nada).
+            Just pos -> 
+-}
+--}
