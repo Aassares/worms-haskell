@@ -307,14 +307,3 @@ aplicaDanoObjeto danos obj@(Barril pos _) =
        else obj 
 aplicaDanoObjeto _ obj = obj
 
-
-
-
-    
-
-
-
-
-
-
-
