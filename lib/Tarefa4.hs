@@ -11,13 +11,13 @@ import Data.Either
 import Tarefa0_geral
 import Tarefa0_2025
 import Labs2025
+import Tarefa1
 import Tarefa2
 import Tarefa3
-import Tarefa0_2025 (encontraQuantidadeArmaMinhoca)
-import Tarefa1 (minhocaValida)
 
-import Data.Maybe (isJust, fromJust) 
+import Data.Maybe (isJust, fromJust, mapMaybe, Maybe (Nothing)) 
 import Data.List (find)
+import Tarefa0_geral (Posicao)
 
 -- | Função principal da Tarefa 4. Dado um estado retorna uma lista de jogadas, com exatamente 100 jogadas.
 tatica :: Estado -> [(NumMinhoca,Jogada)]
@@ -68,44 +68,119 @@ jogadaAcao :: NumMinhoca -> Minhoca -> Estado -> Int -> Jogada
 jogadaAcao i minhoca estado t =
     case posicaoMinhoca minhoca of 
         Nothing -> Move Norte 
-        Just pos -> 
-            let 
-                mapa = mapaEstado estado 
+        Just pos ->
+            let tentativas = [
+                    tentaBazucaBarril pos minhoca estado,
+                    tentaBazucaInimigo pos minhoca estado,
+                    tentaDinamiteInimigo pos minhoca estado,
+                    tentaDinamiteTerreno pos minhoca estado,
+                    tentaBazucaEscavar pos minhoca estado,
+                    tentaEscavadora pos minhoca estado,
+                    mataMinhocas pos estado, 
+                    Just (movimentoAleatorio t)
+                    ]
+            in efetuaJogadas tentativas 
 
-                terraDinamite = find (terraDirecao pos mapa) [Sul, Sudoeste, Sudeste, Este]
-                terraBazuca = find (terraDirecao pos mapa) [Norte, Nordeste, Noroeste, Este, Oeste]
-                terraEscavavel = procuraTerraEscavavel pos estado 
+efetuaJogadas :: [Maybe Jogada] -> Jogada
+efetuaJogadas [] = Move Norte 
+efetuaJogadas (Just jogada:_) = jogada 
+efetuaJogadas (Nothing:t) = efetuaJogadas t 
 
-                movAleatorio =
-                    let dirs = [Norte, Sul, Este, Oeste, Nordeste, Noroeste, Sudeste, Sudoeste]
-                    in Move (dirs !! (t `mod` 8))
+mataMinhocas :: Posicao -> Estado -> Maybe Jogada
+mataMinhocas (l, c) estado =
+    let 
+        mapa = mapaEstado estado
+        (linhas, colunas) = dimensaoMatriz mapa
+        direcoes = [Norte, Sul, Este, Oeste, Nordeste, Noroeste, Sudeste, Sudoeste]
+        
+        morta :: Direcao -> Bool
+        morta dir = 
+            let novaPos = movePosicao dir (l, c)
+            in not (ePosicaoMatrizValida novaPos mapa) || encontraPosicaoMatriz novaPos mapa == Just Agua 
 
-                municaoValida arma m = encontraQuantidadeArmaMinhoca arma m > 0
-            in
-    
-                if municaoValida Bazuca minhoca && isJust (procuraAlvoBarril pos estado) 
-                then Dispara Bazuca (fromJust (procuraAlvoBarril pos estado))
+        direcaoParaBorda :: Direcao
+        direcaoParaBorda = 
+            let dists = [ (l, Norte),             
+                          ((linhas - 1) - l, Sul),    
+                          (c, Oeste),                
+                          ((colunas - 1) - c, Este) ] 
+                (_, melhorDir) = minimum dists
+            in melhorDir
 
-                else if municaoValida Bazuca minhoca && isJust (procuraAlvoInimigo Bazuca pos estado)
-                then Dispara Bazuca (fromJust (procuraAlvoInimigo Bazuca pos estado))
+        caminhoLivre :: Direcao -> Bool
+        caminhoLivre dir = 
+            let pos = movePosicao dir (l, c)
+            in encontraPosicaoMatriz pos mapa /= Just Terra && 
+               encontraPosicaoMatriz pos mapa /= Just Pedra
 
-                else if municaoValida Dinamite minhoca && isJust (procuraAlvoDinamite pos estado)
-                then Dispara Dinamite (fromJust (procuraAlvoDinamite pos estado))
+    in
+        case find morta direcoes of
+            Just dir -> Just (Move dir)
+            Nothing -> 
+                if caminhoLivre direcaoParaBorda 
+                then Just (Move direcaoParaBorda)
+                else Nothing
 
-                else if municaoValida Dinamite minhoca && isJust terraDinamite
-                then Dispara Dinamite (fromJust terraDinamite)
+tentaBazucaBarril :: Posicao -> Minhoca -> Estado -> Maybe Jogada 
+tentaBazucaBarril pos minhoca estado 
+    | municaoValida Bazuca minhoca =
+        case procuraAlvoBarril pos estado of 
+            Just dir -> Just (Dispara Bazuca dir)
+            Nothing -> Nothing
+    | otherwise = Nothing
 
-                else if municaoValida Bazuca minhoca && (encontraQuantidadeArmaMinhoca Bazuca minhoca > 1) && isJust terraBazuca
-                then Dispara Bazuca (fromJust terraBazuca)
+tentaBazucaInimigo :: Posicao -> Minhoca -> Estado -> Maybe Jogada 
+tentaBazucaInimigo pos minhoca estado 
+    | municaoValida Bazuca minhoca =
+        case procuraAlvoInimigo pos estado of 
+            Just dir -> Just (Dispara Bazuca dir)
+            Nothing -> Nothing
+    | otherwise = Nothing
 
-                else if municaoValida Escavadora minhoca && isJust terraEscavavel
-                then Dispara Escavadora (fromJust terraEscavavel)
+tentaDinamiteInimigo :: Posicao -> Minhoca -> Estado -> Maybe Jogada 
+tentaDinamiteInimigo pos minhoca estado 
+    | municaoValida Dinamite minhoca =
+        case procuraAlvoDinamite pos estado of 
+            Just dir -> Just (Dispara Dinamite dir)
+            Nothing -> Nothing
+    | otherwise = Nothing
 
-                else movAleatorio
+tentaDinamiteTerreno :: Posicao -> Minhoca -> Estado -> Maybe Jogada 
+tentaDinamiteTerreno pos minhoca estado 
+    | municaoValida Dinamite minhoca =
+        case find (terraDirecao pos (mapaEstado estado)) 
+        [Sul, Sudoeste, Sudeste, Este, Oeste] of 
+            Just dir -> Just (Dispara Dinamite dir)
+            Nothing -> Nothing
+    | otherwise = Nothing
+
+tentaBazucaEscavar :: Posicao -> Minhoca -> Estado -> Maybe Jogada 
+tentaBazucaEscavar pos minhoca estado 
+    | encontraQuantidadeArmaMinhoca Bazuca minhoca > 1 =
+        case find (terraDirecao pos (mapaEstado estado)) 
+        [Norte, Nordeste, Noroeste, Este, Oeste] of 
+            Just dir -> Just (Dispara Bazuca dir)
+            Nothing -> Nothing
+    | otherwise = Nothing
+
+tentaEscavadora :: Posicao -> Minhoca -> Estado -> Maybe Jogada 
+tentaEscavadora pos minhoca estado 
+    | municaoValida Escavadora minhoca =
+        case procuraTerraEscavavel pos estado of 
+            Just dir -> Just (Dispara Escavadora dir)
+            Nothing -> Nothing
+    | otherwise = Nothing
+
+municaoValida :: TipoArma -> Minhoca -> Bool
+municaoValida arma minhoca = encontraQuantidadeArmaMinhoca arma minhoca > 0 
+
+movimentoAleatorio :: Int -> Jogada 
+movimentoAleatorio t = Move ([Norte, Sul, Este, Oeste, Nordeste, Noroeste, Sudeste, Sudoeste] !! (t `mod` 8))
 
 procuraAlvoBarril :: Posicao -> Estado -> Maybe Direcao 
 procuraAlvoBarril pos estado =
-    find tiroValido [Norte, Nordeste, Este, Sudeste, Sul, Sudoeste, Oeste, Noroeste]
+    find tiroValido 
+    [Norte, Nordeste, Este, Sudeste, Sul, Sudoeste, Oeste, Noroeste]
     where 
         tiroValido dir = case raycastObjetos (movePosicao dir pos) dir (mapaEstado estado) (objetosEstado estado) 30 of 
                             Just (Barril posB _) -> True 
@@ -124,8 +199,8 @@ posicaoObjeto :: Objeto -> Posicao
 posicaoObjeto (Barril p _) = p
 posicaoObjeto (Disparo p _ _ _ _) = p 
 
-procuraAlvoInimigo :: TipoArma -> Posicao -> Estado -> Maybe Direcao
-procuraAlvoInimigo _ posIni estado =
+procuraAlvoInimigo :: Posicao -> Estado -> Maybe Direcao
+procuraAlvoInimigo posIni estado =
         find (inimigoDirecao posIni (mapaEstado estado) (minhocasEstado estado)) 
         [Norte, Nordeste, Este, Sudeste, Sul, Sudoeste, Oeste, Noroeste]
 
@@ -133,12 +208,12 @@ inimigoDirecao :: Posicao -> Mapa -> [Minhoca] -> Direcao -> Bool
 inimigoDirecao pos mapa minhocas dir =
     movePos (movePosicao dir pos) 30 
     where 
-        movePos _ 0 = False 
-        movePos posAtual c 
+        movePos posAtual 0 = False 
+        movePos posAtual cooldown
             | not (ePosicaoMatrizValida posAtual mapa) = False 
             | not (ePosicaoMinhocaLivre posAtual minhocas) = True 
             | not (ePosicaoMapaLivre posAtual mapa) = False 
-            | otherwise = movePos (movePosicao dir posAtual) (c - 1)
+            | otherwise = movePos (movePosicao dir posAtual) (cooldown - 1)
    
 procuraAlvoDinamite :: Posicao -> Estado -> Maybe Direcao
 procuraAlvoDinamite posIni estado =
@@ -152,8 +227,7 @@ terraDirecao pos mapa dir =
 
 procuraTerraEscavavel :: Posicao -> Estado -> Maybe Direcao
 procuraTerraEscavavel pos estado =
-    find (\d -> encontraPosicaoMatriz (movePosicao d pos) (mapaEstado estado) == Just Terra) [Norte, Sul, Este, Oeste]
-
-
+    find (\d -> encontraPosicaoMatriz (movePosicao d pos) (mapaEstado estado) == Just Terra) 
+    [Norte, Sul, Este, Oeste]
 
 
