@@ -13,6 +13,7 @@ module Tarefa2 where
 
 import Labs2025
 import Tarefa0_2025
+import Tarefa0_2025 (ePosicaoMapaLivre)
 
 -- | Função principal da Tarefa 2. Recebe o índice de uma minhoca (@NumMinhoca@),
 -- uma @Jogada@ e o @Estado@ atual.
@@ -103,7 +104,7 @@ movimentarMinhoca minhoca direcao estado =
                             minhoca {vidaMinhoca = Morta, posicaoMinhoca = Nothing}
                         else if encontraPosicaoMatriz novaPosicao (mapaEstado estado) == Just Agua then
                             minhoca {vidaMinhoca = Morta, posicaoMinhoca = Just novaPosicao}
-                        else if ePosicaoEstadoLivre novaPosicao estado then    
+                        else if ePosicaoMapaLivre novaPosicao (mapaEstado estado) && ePosicaoBarrilLivre novaPosicao (objetosEstado estado) && ePosicaoMinhocaLivre novaPosicao (minhocasEstado estado) then     
                                 if direcao `elem` [Norte, Nordeste, Noroeste] && not noChao then
                                     minhoca
                                 else minhoca {posicaoMinhoca = Just novaPosicao}
@@ -191,7 +192,10 @@ aplicaEscavadora n minhoca destino estado =
             let mapaNovo = if terrenoDestino == Just Terra then
                                destroiPosicao destino mapa 
                            else mapa 
-                novaMinhoca = minhoca {posicaoMinhoca = Just destino}
+                novaMinhoca = if terrenoDestino == Just Agua then
+                                minhoca {posicaoMinhoca = Just destino, vidaMinhoca = Morta}
+                              else 
+                                minhoca {posicaoMinhoca = Just destino}
                 estadoMapaNovo = estado {mapaEstado = mapaNovo}
             in 
                 atualizaMinhocaEstado n novaMinhoca estadoMapaNovo 

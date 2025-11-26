@@ -11,6 +11,7 @@ Módulo para a realização da Tarefa 1 de LI1\/LP1 em 2025\/26.
 module Tarefa1 where
 import Labs2025
 import Tarefa0_2025
+import Tarefa0_geral (ePosicaoMatrizValida)
 
 -- | Função principal da Tarefa 1. Recebe um estado e retorna se este é válido ou não.
 --
@@ -35,6 +36,7 @@ validaEstado (Estado mapa objetos minhocas) =
 -- * For uma matriz retangular (usa @'eMatrizValida'@).
 mapaValido :: Mapa -> Bool
 mapaValido [] = False
+mapaValido ([]:_) = False
 mapaValido mapa = eMatrizValida mapa
 
 -- | Verifica se /todos/ os objetos numa lista são válidos.
@@ -58,7 +60,7 @@ objetoValido (Barril pos _) mapa = ePosicaoMatrizValida pos mapa && ePosicaoMapa
 objetoValido (Disparo pos dir tipo _ _) mapa =
     let posAnterior = movePosicao (opostaDirecao dir) pos
     in case tipo of
-        Bazuca -> ePosicaoMatrizValida pos mapa && (ePosicaoMapaLivre pos mapa || ePosicaoMapaLivre posAnterior mapa)
+        Bazuca -> ePosicaoMatrizValida pos mapa && (ePosicaoMapaLivre pos mapa || ePosicaoMapaLivre posAnterior mapa || not (ePosicaoMatrizValida posAnterior mapa))
         _ -> ePosicaoMatrizValida pos mapa && ePosicaoMapaLivre pos mapa
 
 -- | Devolve a @Direcao@ oposta à direção dada (e.g., @Norte@ -> @Sul@).
