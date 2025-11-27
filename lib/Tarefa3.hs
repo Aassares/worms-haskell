@@ -1,5 +1,6 @@
 {-# OPTIONS_GHC -Wno-unrecognised-pragmas #-}
 {-# HLINT ignore "Use isNothing" #-}
+{-# HLINT ignore "Redundant if" #-}
 
 {-|
 Module      : Tarefa3
@@ -17,6 +18,7 @@ import Data.Bool (Bool(False))
 import GHC.Base (undefined)
 import Tarefa0_2025
 import Tarefa0_geral (atualizaPosicaoMatriz, encontraPosicaoMatriz)
+import Tarefa0_2025 (ePosicaoBarrilLivre, ePosicaoMapaLivre)
 
 
 -- | O valor numérico de dano a aplicar.
@@ -73,11 +75,13 @@ avancaMinhoca estado _ m@(Minhoca {posicaoMinhoca = Just pos, vidaMinhoca = _}) 
 aplicaGravidade :: Estado -> Minhoca -> Posicao -> Minhoca
 aplicaGravidade estado minhoca posicao =
     let mapa = mapaEstado estado
+        minhocas = minhocasEstado estado
+        objetos = objetosEstado estado
         posInferior = movePosicao Sul posicao
     in
         if not (ePosicaoMatrizValida posInferior mapa) then
             minhoca {posicaoMinhoca = Nothing, vidaMinhoca = Morta}
-        else if ePosicaoEstadoLivre posInferior estado then
+        else if ePosicaoMapaLivre posInferior mapa && ePosicaoMinhocaLivre posInferior minhocas && ePosicaoBarrilLivre posInferior objetos then
             let Just terrenoInf = encontraPosicaoMatriz posInferior mapa
             in if terrenoInf == Agua then
                    minhoca {posicaoMinhoca = Just posInferior, vidaMinhoca = Morta}
@@ -127,16 +131,23 @@ avancaObjeto estado numObj o@(Barril pos explode)
             Just Ar -> Left (Barril pos True)
             Just Agua -> Left (Barril pos True)
             _ -> Left o
-
 avancaObjeto estado numObj o@(Disparo pos dir arma tempo dono)
     | tempo == Just 0 = Right (calculaDanosExplosao pos arma)
 
     | arma == Bazuca =
         let mapa = mapaEstado estado
+            objetos = objetosEstado estado
             novaPos = movePosicao dir pos
-        in if not (ePosicaoMatrizValida novaPos mapa)
+            colisaoAtualBarril = not (ePosicaoBarrilExplodeLivre pos objetos)
+            colisaoAtualMapa = not (ePosicaoMapaLivre pos mapa)
+        in
+           if colisaoAtualMapa
+           then Right (calculaDanosExplosao pos arma)
+           else if colisaoAtualBarril
+           then Right (calculaDanosExplosao pos arma)
+           else if not (ePosicaoMatrizValida novaPos mapa)
            then Right []
-           else if not (ePosicaoEstadoLivre novaPos estado)
+           else if not (ePosicaoLivreParaProjetil novaPos estado)
            then Right (calculaDanosExplosao novaPos arma)
            else Left (Disparo novaPos dir arma tempo dono)
 
@@ -144,71 +155,118 @@ avancaObjeto estado numObj o@(Disparo pos dir arma tempo dono)
         let mapa = mapaEstado estado
             posInferior = movePosicao Sul pos
             terrenoInferior = encontraPosicaoMatriz posInferior mapa
-            
+
             noChao = case terrenoInferior of
                 Just Terra -> True
                 Just Pedra -> True
                 _ -> False
-            cimaMinhoca = not (ePosicaoMinhocaLivre posInferior (minhocasEstado estado))
+            
+            cimaMinhoca = case [m | m <- minhocasEstado estado, posicaoMinhoca m == Just posInferior] of
+                [] -> False 
+                (_:_) -> 
+                    let posAbaixoMinhoca = movePosicao Sul posInferior
+                    in case encontraPosicaoMatriz posAbaixoMinhoca mapa of
+                        Just Ar -> False 
+                        Just Agua -> False 
+                        _ -> True         
+
             suportado = noChao || cimaMinhoca
-        
-        in if arma == Dinamite
-           then
-               case dir of
-                   Norte -> if suportado
-                            then Left (Disparo pos Norte arma (decTempo tempo) dono) 
-                            else Left (Disparo posInferior Norte arma (decTempo tempo) dono) 
 
-                   Sul   -> if suportado
+            in if arma == Dinamite
+            then
+                case dir of
+                    d | d == Norte || d == Sul ->
+                            if suportado
                             then Left (Disparo pos Norte arma (decTempo tempo) dono)
-                            else Left (Disparo posInferior Norte arma (decTempo tempo) dono) 
-                   
-                   _     -> -- Lógica complexa da parábola
-                       let (posFinal, novaDir) = 
-                               case dir of
-                                   Este -> let (posLateral, dirRodada) = rodaPosicaoDirecao (pos, dir)
-                                           in (movePosicao Sul posLateral, dirRodada)
+                            else if ePosicaoMatrizValida posInferior mapa
+                                then Left (Disparo posInferior Norte arma (decTempo tempo) dono)
+                                else Right []
 
-                                   Oeste -> let (posLateral, _) = rodaPosicaoDirecao (pos, dir)
-                                            in (movePosicao Sul posLateral, Sudoeste)
+                    _ ->
+                        let (posFinal, novaDir) =
+                                case dir of
+                                    Este -> let (posLateral, dirRodada) = rodaPosicaoDirecao (pos, dir)
+                                            in (movePosicao Sul posLateral, dirRodada)
+                                    Oeste -> let (posLateral, _) = rodaPosicaoDirecao (pos, dir)
+                                                in (movePosicao Sul posLateral, Sudoeste)
+                                    _ -> let (posF, dirRodada) = rodaPosicaoDirecao (pos, dir)
+                                             dirF
+                                               | dir == Noroeste = Oeste
+                                               | dir == Sudoeste = Sul
+                                               | otherwise = dirRodada
+                                         in (posF, dirF)
 
-                                   _ -> let (posF, dirRodada) = rodaPosicaoDirecao (pos, dir)
-                                            dirF | dir == Noroeste = Oeste
-                                                 | dir == Sudoeste = Sul
-                                                 | otherwise = dirRodada
-                                        in (posF, dirF)
-                           
-                       in let terrenoFinal = encontraPosicaoMatriz posFinal mapa
-                              chaoFinal = case terrenoFinal of
-                                              Just Terra -> True
-                                              Just Pedra -> True
-                                              _ -> False
-                              minhocaFinal = not (ePosicaoMinhocaLivre posFinal (minhocasEstado estado))
-                              finalSuportado = chaoFinal || minhocaFinal 
-                          in if finalSuportado
-                             then if suportado
-                                  then Left (Disparo pos Norte arma (decTempo tempo) dono)
-                                  else Left (Disparo posInferior Norte arma (decTempo tempo) dono)
-                             else Left (Disparo posFinal novaDir arma (decTempo tempo) dono)
-           
-           else -- Mina
-               if suportado
-               then 
-                   if tempo == Nothing
-                   then let areaAtivacao = map fst (calculaAreaDano pos 3)
+                        in let terrenoFinal = encontraPosicaoMatriz posFinal mapa
+                               chaoFinal = case terrenoFinal of
+                                                Just Terra -> True
+                                                Just Pedra -> True
+                                                _ -> False
+                               minhocaFinal = not (ePosicaoMinhocaLivre posFinal (minhocasEstado estado))
+                               finalSuportado = chaoFinal || minhocaFinal
+                           in if finalSuportado
+                                then if suportado
+                                    then Left (Disparo pos Norte arma (decTempo tempo) dono)
+                                    else if ePosicaoMatrizValida posInferior mapa
+                                        then Left (Disparo posInferior Norte arma (decTempo tempo) dono)
+                                        else Right []
+                                else if ePosicaoMatrizValida posFinal mapa
+                                    then Left (Disparo posFinal novaDir arma (decTempo tempo) dono)
+                                    else Right []
+
+            else -- LÓGICA DA MINA 
+                if suportado
+                then
+                    if tempo == Nothing
+                    then let areaAtivacao = map fst (calculaAreaDano pos 5) 
+                             minhocasInd = zip [0..] (minhocasEstado estado)
+                         in if minhocaNaArea minhocasInd dono areaAtivacao
+                            then Left (Disparo pos Norte arma (Just 2) dono)
+                            else Left (Disparo pos Norte arma Nothing dono)
+                    else
+                        Left (Disparo pos Norte arma (decTempo tempo) dono)
+                else
+                    if ePosicaoMatrizValida posInferior mapa
+                    then 
+                        let areaAtivacao = map fst (calculaAreaDano posInferior 5)
                             minhocasInd = zip [0..] (minhocasEstado estado)
-                        in if minhocaNaArea minhocasInd dono areaAtivacao
-                           then Left (Disparo pos Norte arma (Just 2) dono)
-                           else Left (Disparo pos Norte arma Nothing dono)
-                   else
-                       Left (Disparo pos Norte arma (decTempo tempo) dono)
-               
-               else 
-                   if ePosicaoMatrizValida posInferior mapa
-                   then Left (Disparo posInferior Norte arma (decTempo tempo) dono) 
-                   else Right []
-    
+                            ativaAgora = tempo == Nothing && minhocaNaArea minhocasInd dono areaAtivacao
+                            novoTempo = if ativaAgora then Just 2 else decTempo tempo
+                        in Left (Disparo posInferior Norte arma novoTempo dono)
+                    else Right []
+
     | otherwise = Left (Disparo pos dir arma (decTempo tempo) dono)
+
+
+-- | Verifica se a posição está livre de BARRIS INTACTOS.
+-- Retorna True se a posição estiver livre OU se o barril lá presente já estiver a explodir.
+ePosicaoBarrilExplodeLivre :: Posicao -> [Objeto] -> Bool
+ePosicaoBarrilExplodeLivre _ [] = True
+ePosicaoBarrilExplodeLivre pos (Barril p explode : xs)
+    | pos == p && not explode = False
+    | otherwise = ePosicaoBarrilExplodeLivre pos xs
+ePosicaoBarrilExplodeLivre pos (_:xs) = ePosicaoBarrilExplodeLivre pos xs
+
+-- | Verifica se a posição está livre para um projétil passar.
+-- Considera livre se:
+-- 1. Não é terreno sólido (Pedra/Terra).
+-- 2. Não tem Barril.
+-- 3. Não tem Minhoca OU tem uma Minhoca que vai cair (terreno abaixo é Ar/Agua).
+ePosicaoLivreParaProjetil :: Posicao -> Estado -> Bool
+ePosicaoLivreParaProjetil pos estado =
+    let mapa = mapaEstado estado
+        minhocas = minhocasEstado estado
+        objetos = objetosEstado estado
+
+        minhocaLivreOuCair = case [m | m <- minhocas, posicaoMinhoca m == Just pos] of
+            [] -> True
+            (m:_) ->
+                let posAbaixo = movePosicao Sul pos
+                in case encontraPosicaoMatriz posAbaixo mapa of
+                    Just Ar -> True
+                    Just Agua -> True
+                    _ -> False
+
+    in ePosicaoMapaLivre pos mapa && ePosicaoBarrilExplodeLivre pos objetos && minhocaLivreOuCair
 
 -- | Mapeia um @TipoArma@ ao seu diâmetro de explosão e chama @'calculaAreaDano'@.
 --
@@ -299,11 +357,11 @@ aplicaDanoMinhocas danos m@(Minhoca {posicaoMinhoca = Just pos, vidaMinhoca = Vi
 --
 -- * Se um @Barril@ estiver na posição de um @dano@
 --   (explodeBarril = True)
-aplicaDanoObjeto :: Danos -> Objeto -> Objeto 
+aplicaDanoObjeto :: Danos -> Objeto -> Objeto
 aplicaDanoObjeto danos obj@(Barril pos _) =
-    let posicoesAfetadas = map fst danos 
-    in if pos `elem` posicoesAfetadas then 
-        obj {explodeBarril = True} 
-       else obj 
+    let posicoesAfetadas = map fst danos
+    in if pos `elem` posicoesAfetadas then
+        obj {explodeBarril = True}
+       else obj
 aplicaDanoObjeto _ obj = obj
 
