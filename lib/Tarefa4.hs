@@ -1,3 +1,6 @@
+{-# OPTIONS_GHC -Wno-unrecognised-pragmas #-}
+{-# HLINT ignore "Use infix" #-}
+{-# HLINT ignore "Use zipWith" #-}
 {-|
 Module      : Tarefa4
 Description : Implementar uma tática de jogo.
@@ -7,7 +10,6 @@ Módulo para a realização da Tarefa 4 de LI1\/LP1 em 2025\/26.
 module Tarefa4 where
 
 import Data.Either
-
 import Tarefa0_geral
 import Tarefa0_2025
 import Labs2025
@@ -50,7 +52,7 @@ avancaObjetoJogada e objetos (i,objeto') = if elem objeto' objetos
     else Left objeto'
 
 -- | Para um número de ticks desde o início da tática, dado um estado, determina a próxima jogada.
-jogadaTatica :: Ticks -> Estado -> (NumMinhoca,Jogada)
+jogadaTatica :: Ticks -> Estado -> (NumMinhoca, Jogada)
 jogadaTatica t e = 
     let 
         minhocas = minhocasEstado e 
@@ -122,19 +124,14 @@ mataMinhocas (l, c) estado =
 
         direcaoParaBorda :: Direcao
         direcaoParaBorda = 
-            let dists = [ (l, Norte),             
-                          ((linhas - 1) - l, Sul),    
-                          (c, Oeste),                
-                          ((colunas - 1) - c, Este) ] 
+            let dists = [(l, Norte), ((linhas - 1) - l, Sul), (c, Oeste), ((colunas - 1) - c, Este)]  
                 (_, melhorDir) = minimum dists
             in melhorDir
 
         caminhoLivre :: Direcao -> Bool
         caminhoLivre dir = 
             let pos = movePosicao dir (l, c)
-            in encontraPosicaoMatriz pos mapa /= Just Terra && 
-               encontraPosicaoMatriz pos mapa /= Just Pedra
-
+            in encontraPosicaoMatriz pos mapa /= Just Terra && encontraPosicaoMatriz pos mapa /= Just Pedra
     in
         case find morta direcoes of
             Just dir -> Just (Move dir)
