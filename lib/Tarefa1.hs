@@ -11,7 +11,7 @@ Módulo para a realização da Tarefa 1 de LI1\/LP1 em 2025\/26.
 module Tarefa1 where
 import Labs2025
 import Tarefa0_2025
-import Tarefa0_geral (ePosicaoMatrizValida)
+import Tarefa0_geral 
 
 -- | Função principal da Tarefa 1. Recebe um estado e retorna se este é válido ou não.
 --

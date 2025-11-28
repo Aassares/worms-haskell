@@ -13,7 +13,6 @@ module Tarefa2 where
 
 import Labs2025
 import Tarefa0_2025
-import Tarefa0_2025 (ePosicaoMapaLivre)
 
 -- | Função principal da Tarefa 2. Recebe o índice de uma minhoca (@NumMinhoca@),
 -- uma @Jogada@ e o @Estado@ atual.
