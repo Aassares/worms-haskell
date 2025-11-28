@@ -9,21 +9,21 @@ import Tarefa0_geral
 
 -- | Função que desenha o estado do jogo no Gloss.
 desenha :: Worms -> Picture
-desenha worms = desenhaMapa (mapaEstado (wEstado worms))
+desenha worms = desenhaMapa (mapaEstado (wEstado worms)) (wAssets worms)
 
 tamanhoBloco :: Float 
 tamanhoBloco = 50
 
-desenhaMapa :: Mapa -> Picture
-desenhaMapa mapa = Pictures [desenhaElemento dimensao l c terreno | 
+desenhaMapa :: Mapa -> Assets -> Picture
+desenhaMapa mapa assets = Pictures [desenhaElemento dimensao l c terreno assets | 
                             (l, linha) <- zip [0..] mapa, 
                             (c, terreno) <- zip [0..] linha
                             ]
                 where 
                     dimensao = dimensaoMatriz mapa
 
-desenhaElemento :: Dimensao -> Int -> Int -> Terreno -> Picture
-desenhaElemento dimensao linha coluna terreno =
+desenhaElemento :: Dimensao -> Int -> Int -> Terreno -> Assets -> Picture
+desenhaElemento dimensao linha coluna terreno assets =
     Translate x y (imagemTerreno terreno)
     where
         (lC, cC) = origemAoCentro dimensao (linha, coluna)
@@ -32,10 +32,10 @@ desenhaElemento dimensao linha coluna terreno =
         y = -(fromIntegral lC * tamanhoBloco)
 
         imagemTerreno :: Terreno -> Picture
-        imagemTerreno Ar = Color cyan bloco
-        imagemTerreno Terra = Color (makeColorI 139 69 19 255) bloco
-        imagemTerreno Pedra = Color (greyN 0.5) bloco 
-        imagemTerreno Agua = Color blue bloco 
+        imagemTerreno Ar = imagemAr assets
+        imagemTerreno Terra = imagemTerra assets
+        imagemTerreno Pedra = imagemPedra assets 
+        imagemTerreno Agua = imagemAgua assets 
 
-        bloco :: Picture
-        bloco = Polygon [(0,0), (tamanhoBloco, 0), (tamanhoBloco, tamanhoBloco), (0, tamanhoBloco)]
+       -- bloco :: Picture
+       -- bloco = Polygon [(0,0), (tamanhoBloco, 0), (tamanhoBloco, tamanhoBloco), (0, tamanhoBloco)]

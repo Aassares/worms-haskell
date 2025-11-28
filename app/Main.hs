@@ -40,6 +40,19 @@ main :: IO ()
 main = do
   putStrLn "Welcome to Worms!"
 
-  play janela fundo fr (Worms estado) desenha reageEventos reageTempo
-  where
-    it = Worms {}
+  imgAr <- loadBMP "assets/ar.bmp"
+  imgTerra <- loadBMP "assets/terra.bmp"
+  imgPedra <- loadBMP "assets/pedra.bmp"
+  imgAgua  <- loadBMP "assets/agua.bmp"
+
+  let meusAssets = Assets {
+    imagemAr = imgAr, 
+    imagemTerra = imgTerra, 
+    imagemPedra = imgPedra, 
+    imagemAgua = imgAgua
+  }
+
+
+
+  play janela fundo fr (Worms estado meusAssets) desenha reageEventos reageTempo
+

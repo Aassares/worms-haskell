@@ -4,8 +4,19 @@
 module Worms where
 
 import Labs2025
+import Graphics.Gloss
+
+
+
+data Assets = Assets {
+      imagemAr :: Picture
+    , imagemTerra :: Picture
+    , imagemPedra :: Picture 
+    , imagemAgua :: Picture
+    }
 
 -- | Estado do jogo no Gloss.
 data Worms = Worms {
-    wEstado :: Estado 
+    wEstado :: Estado,
+    wAssets :: Assets
 }
