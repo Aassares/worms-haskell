@@ -9,33 +9,34 @@ import Tarefa0_geral
 
 -- | Função que desenha o estado do jogo no Gloss.
 desenha :: Worms -> Picture
-desenha worms = desenhaMapa (mapaEstado (wEstado worms))
+desenha worms = desenhaMapa (mapaEstado (wEstado worms)) (wAssets worms)
 
-tamanhoBloco :: Float 
+tamanhoBloco :: Float
 tamanhoBloco = 50
 
-desenhaMapa :: Mapa -> Picture
-desenhaMapa mapa = Pictures [desenhaElemento dimensao l c terreno | 
-                            (l, linha) <- zip [0..] mapa, 
+desenhaMapa :: Mapa -> Assets -> Picture
+desenhaMapa mapa assets = Pictures [desenhaTerreno dimensao l c terreno assets |
+                            (l, linha) <- zip [0..] mapa,
                             (c, terreno) <- zip [0..] linha
                             ]
-                where 
+                where
                     dimensao = dimensaoMatriz mapa
 
-desenhaElemento :: Dimensao -> Int -> Int -> Terreno -> Picture
-desenhaElemento dimensao linha coluna terreno =
+desenhaTerreno :: Dimensao -> Int -> Int -> Terreno -> Assets -> Picture
+desenhaTerreno (nLinhas, nColunas) linha coluna terreno assets =
     Translate x y (imagemTerreno terreno)
     where
-        (lC, cC) = origemAoCentro dimensao (linha, coluna)
+        larguraTotal = fromIntegral nColunas * tamanhoBloco
+        alturaTotal = fromIntegral nLinhas  * tamanhoBloco
 
-        x = fromIntegral cC * tamanhoBloco
-        y = -(fromIntegral lC * tamanhoBloco)
+        startX = -(larguraTotal / 2)
+        startY = alturaTotal / 2
+
+        x = startX + (fromIntegral coluna * tamanhoBloco) + (tamanhoBloco / 2)
+        y = startY - (fromIntegral linha  * tamanhoBloco) - (tamanhoBloco / 2)
 
         imagemTerreno :: Terreno -> Picture
-        imagemTerreno Ar = Color cyan bloco
-        imagemTerreno Terra = Color (makeColorI 139 69 19 255) bloco
-        imagemTerreno Pedra = Color (greyN 0.5) bloco 
-        imagemTerreno Agua = Color blue bloco 
-
-        bloco :: Picture
-        bloco = Polygon [(0,0), (tamanhoBloco, 0), (tamanhoBloco, tamanhoBloco), (0, tamanhoBloco)]
+        imagemTerreno Ar = texturaAr assets
+        imagemTerreno Terra = texturaTerra assets
+        imagemTerreno Pedra = texturaPedra assets
+        imagemTerreno Agua = texturaAgua assets
