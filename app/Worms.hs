@@ -19,4 +19,7 @@ data Assets = Assets {
 data Worms = Worms {
     wEstado :: Estado,
     wAssets :: Assets
-}
+    }
+
+
+

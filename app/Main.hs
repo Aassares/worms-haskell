@@ -10,6 +10,7 @@ import Labs2025
 import Tarefa1
 import Tarefa2
 import Tarefa3
+import Graphics.Gloss (loadBMP, Picture (Blank))
 
 janela :: Display
 janela = InWindow "Worms" (1920, 1080) (0, 0)

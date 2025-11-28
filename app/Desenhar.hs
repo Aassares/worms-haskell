@@ -11,7 +11,7 @@ import Tarefa0_geral
 desenha :: Worms -> Picture
 desenha worms = desenhaMapa (mapaEstado (wEstado worms)) (wAssets worms)
 
-tamanhoBloco :: Float 
+tamanhoBloco :: Float
 tamanhoBloco = 50
 
 desenhaMapa :: Mapa -> Assets -> Picture
@@ -19,17 +19,21 @@ desenhaMapa mapa assets = Pictures [desenhaElemento dimensao l c terreno assets 
                             (l, linha) <- zip [0..] mapa, 
                             (c, terreno) <- zip [0..] linha
                             ]
-                where 
+                where
                     dimensao = dimensaoMatriz mapa
 
 desenhaElemento :: Dimensao -> Int -> Int -> Terreno -> Assets -> Picture
 desenhaElemento dimensao linha coluna terreno assets =
     Translate x y (imagemTerreno terreno)
     where
-        (lC, cC) = origemAoCentro dimensao (linha, coluna)
+        larguraTotal = fromIntegral nColunas * tamanhoBloco
+        alturaTotal = fromIntegral nLinhas  * tamanhoBloco
 
-        x = fromIntegral cC * tamanhoBloco
-        y = -(fromIntegral lC * tamanhoBloco)
+        startX = -(larguraTotal / 2)
+        startY = alturaTotal / 2
+
+        x = startX + (fromIntegral coluna * tamanhoBloco) + (tamanhoBloco / 2)
+        y = startY - (fromIntegral linha  * tamanhoBloco) - (tamanhoBloco / 2)
 
         imagemTerreno :: Terreno -> Picture
         imagemTerreno Ar = imagemAr assets
