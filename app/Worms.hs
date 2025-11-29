@@ -13,6 +13,8 @@ data Assets = Assets {
     , imagemTerra :: Picture
     , imagemPedra :: Picture 
     , imagemAgua :: Picture
+    , imagemBarril :: Picture 
+    , imagemMina :: Picture 
     }
 
 -- | Estado do jogo no Gloss.

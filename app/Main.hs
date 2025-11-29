@@ -32,8 +32,14 @@ estado = Estado {
                   ,[Terra,Terra,Terra,Terra,Terra,Terra,Ar,Ar,Ar,Ar]
                   ,[Pedra,Pedra,Pedra,Pedra,Pedra,Pedra,Agua,Agua,Agua,Agua]
         ], 
-    objetosEstado = [],
-    minhocasEstado = []           
+    objetosEstado = [
+      Barril (5, 4) False, 
+      Disparo (4, 7) Norte Mina Nothing 0 
+    ],
+    minhocasEstado = [
+      Minhoca (Just (5, 1)) (Viva 100) 0 0 0 0 0, 
+      Minhoca (Just (6, 7)) (Viva 67) 0 0 0 0 0
+    ]           
     }
 
 -- | Função principal que invoca o Gloss para correr o jogo.
@@ -45,12 +51,16 @@ main = do
   imgTerra <- loadBMP "assets/terra.bmp"
   imgPedra <- loadBMP "assets/pedra.bmp"
   imgAgua  <- loadBMP "assets/agua.bmp"
+  imgBarril <- loadBMP "assets/barril.bmp"
+  imgMina <- loadBMP "assets/mina-bmp"
 
   let meusAssets = Assets {
     imagemAr = imgAr, 
     imagemTerra = imgTerra, 
     imagemPedra = imgPedra, 
-    imagemAgua = imgAgua
+    imagemAgua = imgAgua,
+    imagemBarril = imgBarril,
+    imagemMina = imgMina 
   }
 
 
