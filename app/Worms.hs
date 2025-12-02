@@ -6,8 +6,6 @@ module Worms where
 import Labs2025
 import Graphics.Gloss
 
-
-
 data Assets = Assets {
       imagemAr :: Picture
     , imagemTerra :: Picture
