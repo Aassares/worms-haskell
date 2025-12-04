@@ -11,7 +11,7 @@ import Tarefa0_geral
 desenha :: Worms -> Picture
 desenha worms = Pictures [
     desenhaMapa (mapaEstado (wEstado worms)) (wAssets worms),
-    desenhaMinhocas (minhocasEstado (wEstado worms)) (wDirecoes worms) (mapaEstado (wEstado worms)) (wAssets worms), 
+    desenhaMinhocas (minhocasEstado (wEstado worms)) (wDirecoes worms) (wMinhocaAtiva worms) (wArmaASerUtilizada worms) (mapaEstado (wEstado worms)) (wAssets worms), 
     desenhaObjetos (objetosEstado (wEstado worms)) (mapaEstado (wEstado worms)) (wAssets worms)
     ]
 
@@ -39,15 +39,21 @@ desenhaElemento mapa linha coluna terreno assets =
         imagemTerreno Agua = imagemAgua assets 
 
 
-desenhaMinhocas :: [Minhoca] -> [Direcao] -> Mapa -> Assets -> Picture 
-desenhaMinhocas minhocas direcoes mapa assets = Pictures [desenhaMinhoca m d mapa assets | (m,d) <- zip minhocas direcoes]
+desenhaMinhocas :: [Minhoca] -> [Direcao] -> Int -> Maybe TipoArma -> Mapa -> Assets -> Picture 
+desenhaMinhocas minhocas direcoes indiceAtivo armaSelecionada mapa assets = Pictures [desenhaMinhoca m d (i == indiceAtivo) armaSelecionada mapa assets | ((m,d), i) <- zip (zip minhocas direcoes) [0..]]
 
-desenhaMinhoca :: Minhoca -> Direcao -> Mapa -> Assets -> Picture 
-desenhaMinhoca minhoca direcao mapa assets = case posicaoMinhoca minhoca of 
+desenhaMinhoca :: Minhoca -> Direcao -> Bool -> Maybe TipoArma -> Mapa -> Assets -> Picture 
+desenhaMinhoca minhoca direcao ativa armaSelecionada mapa assets = case posicaoMinhoca minhoca of 
     Nothing -> Blank 
     Just (l, c) -> 
         let (x, y) = coordenadasElemento mapa (l, c) 
-            img = if estaNoAr (l, c) mapa
+            img =    if ativa then case armaSelecionada of 
+                                  Just Jetpack -> imagemMinhocaComJetPack assets
+                                  Just Escavadora -> imagemMinhocaComEscavadora assets 
+                                  _ -> imagemNormal 
+                     else imagemNormal 
+                
+            imagemNormal = if estaNoAr (l, c) mapa
                   then imagemMinhocaSaltar assets 
                   else escolheDirecao direcao assets 
         in Translate x y img

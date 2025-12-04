@@ -55,6 +55,9 @@ main = do
   imgMinhocaSaltar <- loadBMP "app/assets/m_saltar.bmp"
   imgBarril <- loadBMP "app/assets/barril.bmp"
   imgMina <- loadBMP "app/assets/mina.bmp"
+  imgJetPack <- loadBMP "app/assets/m_jetpack.bmp"
+  imgEscavadora <- loadBMP "app/assets/m_escavadora.bmp"
+
 
 
 
@@ -67,10 +70,12 @@ main = do
       imagemMinhocaEsquerda = imgMinhocaEsquerda,
       imagemMinhocaSaltar = imgMinhocaSaltar,
       imagemBarril = imgBarril, 
-      imagemMina = imgMina 
+      imagemMina = imgMina, 
+      imagemMinhocaComJetPack = imgJetPack, 
+      imagemMinhocaComEscavadora = imgEscavadora
   }
 
   let direcoesIniciais = replicate (length(minhocasEstado estado)) Este 
 
-  play janela fundo fr (Worms estado meusAssets 0 direcoesIniciais) desenha reageEventos reageTempo
+  play janela fundo fr (Worms estado meusAssets 0 direcoesIniciais Nothing) desenha reageEventos reageTempo
 
