@@ -52,13 +52,32 @@ main = do
   imgTerra <- loadBMP "app/assets/terra.bmp"
   imgPedra <- loadBMP "app/assets/pedra.bmp"
   imgAgua <- loadBMP "app/assets/agua.bmp"
+  imgMinhocaDireita <- loadBMP "app/assets/m_direita.bmp"
+  imgMinhocaEsquerda <- loadBMP "app/assets/m_esquerda.bmp"
+  imgMinhocaSaltar <- loadBMP "app/assets/m_saltar.bmp"
+  imgBarril <- loadBMP "app/assets/barril.bmp"
+  imgMina <- loadBMP "app/assets/mina.bmp"
+  imgJetPack <- loadBMP "app/assets/m_jetpack.bmp"
+  imgEscavadora <- loadBMP "app/assets/m_escavadora.bmp"
+
+
+
 
   let meusAssets = Assets {
       imagemAr = Blank,      
       imagemTerra = imgTerra,   
       imagemPedra = imgPedra,      
-      imagemAgua = imgAgua
+      imagemAgua = imgAgua,
+      imagemMinhocaDireita = imgMinhocaDireita,
+      imagemMinhocaEsquerda = imgMinhocaEsquerda,
+      imagemMinhocaSaltar = imgMinhocaSaltar,
+      imagemBarril = imgBarril, 
+      imagemMina = imgMina, 
+      imagemMinhocaComJetPack = imgJetPack, 
+      imagemMinhocaComEscavadora = imgEscavadora
   }
 
-  play janela fundo fr (Worms estado meusAssets) desenha reageEventos reageTempo
+  let direcoesIniciais = replicate (length(minhocasEstado estado)) Este 
+
+  play janela fundo fr (Worms estado meusAssets 0 direcoesIniciais Nothing) desenha reageEventos reageTempo
 

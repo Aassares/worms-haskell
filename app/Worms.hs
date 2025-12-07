@@ -13,12 +13,20 @@ data Assets = Assets {
     , imagemAgua :: Picture
     , imagemBarril :: Picture 
     , imagemMina :: Picture 
+    , imagemMinhocaComJetPack :: Picture 
+    , imagemMinhocaComEscavadora :: Picture 
+    , imagemMinhocaDireita :: Picture 
+    , imagemMinhocaEsquerda :: Picture 
+    , imagemMinhocaSaltar :: Picture 
     }
 
 -- | Estado do jogo no Gloss.
 data Worms = Worms {
     wEstado :: Estado,
-    wAssets :: Assets
+    wAssets :: Assets, 
+    wMinhocaAtiva :: Int,
+    wDirecoes :: [Direcao], 
+    wArmaASerUtilizada :: Maybe TipoArma
     }
 
 
