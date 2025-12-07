@@ -47,11 +47,11 @@ desenhaMinhoca minhoca mapa = case posicaoMinhoca minhoca of
     Nothing -> Blank 
     Just (l, c) -> 
         let (x, y) = coordenadasElemento mapa (l, c) 
-        in Translate x y (color blue (Circle 20))
+        in Translate x y (color blue (Circle 50))
 
 
 desenhaObjetos :: [Objeto] -> Mapa -> Assets -> Picture
-desenhaObjetos objetos mapa assets = Pictures [ desenhaObjeto o mapa assets | o <- objetos]
+desenhaObjetos objetos mapa assets = Pictures [desenhaObjeto o mapa assets | o <- objetos]
 
 desenhaObjeto :: Objeto -> Mapa -> Assets -> Picture 
 desenhaObjeto (Barril (l, c) explode) mapa assets = 
