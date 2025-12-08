@@ -74,7 +74,7 @@ escolheDirecao d assets | d == Oeste || d == Noroeste || d == Sudoeste = imagemM
 
 
 desenhaObjetos :: [Objeto] -> Mapa -> Assets -> Picture
-desenhaObjetos objetos mapa assets = Pictures [ desenhaObjeto o mapa assets | o <- objetos]
+desenhaObjetos objetos mapa assets = Pictures [desenhaObjeto o mapa assets | o <- objetos]
 
 desenhaObjeto :: Objeto -> Mapa -> Assets -> Picture 
 desenhaObjeto (Barril (l, c) explode) mapa assets = 
