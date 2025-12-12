@@ -10,12 +10,40 @@ import Tarefa0_2025 (ePosicaoEstadoLivre)
 
 -- | Função que altera o estado do jogo no Gloss.
 reageEventos :: Event -> Worms -> Worms
-reageEventos _ it = it
+-- | Função que reage a teclas específicas
 
--- Movimento minhoca para a esquerda 
+-- 1. Movimento para a Esquerda
+-- Quando a tecla ESQUERDA é pressionada (Down), mudamos a direção para Oeste e tentamos mover para Oeste.
 reageEventos (EventKey (SpecialKey KeyLeft) Down _ _) worms = 
-    mudaDirecao Oeste (tentaMover Este worms )
+    let 
+        wormsVirado = mudaDirecao Oeste worms      -- Primeiro vira a minhoca
+    in 
+        tentaMover Oeste wormsVirado               -- Depois tenta mover nessa direção
 
+-- 2. Movimento para a Direita (Exemplo para adicionares depois)
+reageEventos (EventKey (SpecialKey KeyRight) Down _ _) worms = 
+    let 
+        wormsVirado = mudaDirecao Este worms
+    in 
+        tentaMover Este wormsVirado
+
+
+-- 3. Saltar (Tecla Cima)
+reageEventos (EventKey (SpecialKey KeyUp) Down _ _) worms = 
+    tentaMover Norte worms
+
+-- 4. Trocar de Minhoca (Tecla Tab)
+reageEventos (EventKey (SpecialKey KeyTab) Down _ _) worms = 
+    mudaMinhocaAtiva worms
+
+-- 5. Caso genérico (ignora outros eventos)
+
+reageEventos _ worms = worms
+
+
+-------------------------------------------------------------------------
+-- Funções Auxiliares
+-------------------------------------------------------------------------
 
 tentaMover :: Direcao -> Worms -> Worms 
 tentaMover direcao worms = 
@@ -25,7 +53,7 @@ tentaMover direcao worms =
         estado = wEstado worms
         minhocas = minhocasEstado estado
         
-        -- Acede à minhoca ativa (usamos 'encontraIndiceLista' para segurança, ou '!!' se garantires que existe)
+        -- Acede à minhoca ativa (garante que o índice é válido no teu código principal)
         minhocaAtual = minhocas !! indice
     in
         case posicaoMinhoca minhocaAtual of
@@ -35,7 +63,7 @@ tentaMover direcao worms =
                     -- 2. Calcular a nova posição
                     novaPos = movePosicao direcao posAtual
                 in
-                    -- 3. Verificar se a posição é válida (não tem parede, não sai do mapa, etc.)
+                    -- 3. Verificar se a posição é válida (não tem parede, não sai do mapa)
                     if ePosicaoEstadoLivre novaPos estado
                     then 
                         -- 4. Atualizar a posição da minhoca
@@ -46,10 +74,10 @@ tentaMover direcao worms =
                         in 
                             worms { wEstado = novoEstado }
                     else 
-                        -- Se a posição estiver ocupada ou for inválida, não mexe
+                        -- Se a posição estiver ocupada ou inválida, devolve o estado original
                         worms
 
--- | Função auxiliar que apenas atualiza a direção (para a imagem virar para a esq/dir).
+-- | Função auxiliar que apenas atualiza a direção visual
 mudaDirecao :: Direcao -> Worms -> Worms 
 mudaDirecao novaDirecao worms = 
     let 
@@ -58,3 +86,19 @@ mudaDirecao novaDirecao worms =
         novasDirecoes = atualizaIndiceLista indice novaDirecao listaDirecoes
     in 
         worms {wDirecoes = novasDirecoes}
+
+    
+
+-- | Função auxiliar que avança para a próxima minhoca ativa
+mudaMinhocaAtiva :: Worms -> Worms
+mudaMinhocaAtiva worms = 
+    let 
+        indiceAtual = wMinhocaAtiva worms
+        -- Vamos buscar o número total de minhocas ao estado
+        numMinhocas = length (minhocasEstado (wEstado worms))
+        
+        -- Calcula o próximo índice (se for o último, volta ao 0)
+        -- Usamos a função `mod` para criar este ciclo
+        novoIndice = (indiceAtual + 1) `mod` numMinhocas
+    in 
+        worms { wMinhocaAtiva = novoIndice }
