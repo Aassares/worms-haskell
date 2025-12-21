@@ -36,7 +36,15 @@ reageEventos (EventKey (SpecialKey KeyUp) Down _ _) worms =
 reageEventos (EventKey (SpecialKey KeyTab) Down _ _) worms = 
     mudaMinhocaAtiva worms
 
--- 5. Caso genérico (ignora outros eventos)
+-- 5. Teclas para trocar de arma
+
+reageEventos (EventKey (Char '1') Down _ _) worms = mudaArma (Just Escavadora) worms 
+reageEventos (EventKey (Char '2') Down _ _) worms = mudaArma (Just Bazuca) worms 
+reageEventos (EventKey (Char '3') Down _ _) worms = mudaArma (Just Jetpack) worms 
+reageEventos (EventKey (Char '4') Down _ _) worms = mudaArma (Just Dinamite) worms 
+reageEventos (EventKey (Char '5') Down _ _) worms = mudaArma (Just Mina) worms 
+
+-- 6. Caso genérico (ignora outros eventos)
 
 reageEventos _ worms = worms
 
@@ -102,3 +110,6 @@ mudaMinhocaAtiva worms =
         novoIndice = (indiceAtual + 1) `mod` numMinhocas
     in 
         worms { wMinhocaAtiva = novoIndice }
+
+mudaArma :: Maybe TipoArma -> Worms -> Worms 
+mudaArma arma worms = worms {wArmaASerUtilizada = arma}
