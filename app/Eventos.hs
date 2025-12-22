@@ -76,6 +76,9 @@ tentaMover direcao worms =
                                  else (l, c - 1)
                         Este -> if c == nColunas - 1 then (l, 0) 
                                 else (l, c + 1)
+                        Norte -> (l - 1, c)
+                        Sul -> (l + 1, c)
+                        _ -> movePosicao direcao (l, c)  
                         
                 in
                     -- 3. Verificar se a posição é válida (não tem parede, não sai do mapa)
