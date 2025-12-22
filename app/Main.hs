@@ -57,8 +57,12 @@ main = do
   imgMinhocaSaltar <- loadBMP "app/assets/m_saltar.bmp"
   imgBarril <- loadBMP "app/assets/barril.bmp"
   imgMina <- loadBMP "app/assets/mina.bmp"
+  imgDinamite <- loadBMP "app/assets/dinamite.bmp"
+  imgMissil <- loadBMP "app/assets/bazuca.bmp"
   imgJetPack <- loadBMP "app/assets/m_jetpack.bmp"
   imgEscavadora <- loadBMP "app/assets/m_escavadora.bmp"
+  imgBazuca <- loadBMP "app/assets/m_bazuca.bmp"
+
 
 
 
@@ -73,8 +77,11 @@ main = do
       imagemMinhocaSaltar = imgMinhocaSaltar,
       imagemBarril = imgBarril, 
       imagemMina = imgMina, 
+      imagemDinamite = imgDinamite,
+      imagemMissil = imgMissil,  
       imagemMinhocaComJetPack = imgJetPack, 
-      imagemMinhocaComEscavadora = imgEscavadora
+      imagemMinhocaComEscavadora = imgEscavadora, 
+      imagemMinhocaComBazuca = imgBazuca 
   }
 
   let direcoesIniciais = replicate (length(minhocasEstado estado)) Este 

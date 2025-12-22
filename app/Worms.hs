@@ -13,8 +13,11 @@ data Assets = Assets {
     , imagemAgua :: Picture
     , imagemBarril :: Picture 
     , imagemMina :: Picture 
+    , imagemDinamite :: Picture 
+    , imagemMissil :: Picture 
     , imagemMinhocaComJetPack :: Picture 
     , imagemMinhocaComEscavadora :: Picture 
+    , imagemMinhocaComBazuca :: Picture 
     , imagemMinhocaDireita :: Picture 
     , imagemMinhocaEsquerda :: Picture 
     , imagemMinhocaSaltar :: Picture 
