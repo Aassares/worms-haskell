@@ -52,6 +52,7 @@ main = do
   imgTerra <- loadBMP "app/assets/terra.bmp"
   imgPedra <- loadBMP "app/assets/pedra.bmp"
   imgAgua <- loadBMP "app/assets/agua.bmp"
+  imgAr <- loadBMP "app/assets/ar.bmp"
   imgMinhocaDireita <- loadBMP "app/assets/m_direita.bmp"
   imgMinhocaEsquerda <- loadBMP "app/assets/m_esquerda.bmp"
   imgMinhocaSaltar <- loadBMP "app/assets/m_saltar.bmp"
@@ -64,7 +65,7 @@ main = do
 
 
   let meusAssets = Assets {
-      imagemAr = Blank,      
+      imagemAr = imgAr,      
       imagemTerra = imgTerra,   
       imagemPedra = imgPedra,      
       imagemAgua = imgAgua,

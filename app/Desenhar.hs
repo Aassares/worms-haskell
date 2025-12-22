@@ -38,7 +38,7 @@ desenhaElemento mapa linha coluna terreno assets =
         imagemTerreno Pedra = imagemPedra assets 
         imagemTerreno Agua = imagemAgua assets 
 
----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
 desenhaMinhocas :: [Minhoca] -> [Direcao] -> Int -> Maybe TipoArma -> Mapa -> Assets -> Picture 
 desenhaMinhocas minhocas direcoes indiceAtivo armaSelecionada mapa assets = Pictures [desenhaMinhoca m d (i == indiceAtivo) armaSelecionada mapa assets | ((m,d), i) <- zip (zip minhocas direcoes) [0..]]
 
@@ -72,7 +72,6 @@ escolheDirecao :: Direcao -> Assets -> Picture
 escolheDirecao d assets | d == Oeste || d == Noroeste || d == Sudoeste = imagemMinhocaEsquerda assets
                         | otherwise = imagemMinhocaDireita assets 
 
--------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 desenhaObjetos :: [Objeto] -> Mapa -> Assets -> Picture
 desenhaObjetos objetos mapa assets = Pictures [desenhaObjeto o mapa assets | o <- objetos]
