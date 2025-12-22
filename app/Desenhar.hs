@@ -47,15 +47,8 @@ desenhaMinhoca minhoca direcao ativa armaSelecionada mapa assets = case posicaoM
     Nothing -> Blank 
     Just (l, c) -> 
         let (x, y) = coordenadasElemento mapa (l, c) 
-            img =    if ativa then case armaSelecionada of 
-                                  Just Jetpack -> imagemMinhocaComJetPack assets
-                                  Just Escavadora -> imagemMinhocaComEscavadora assets 
-                                  _ -> imagemNormal 
-                     else imagemNormal 
-                
-            imagemNormal = if estaNoAr (l, c) mapa
-                  then imagemMinhocaSaltar assets 
-                  else escolheDirecao direcao assets 
+      
+            img = Color (if ativa then red else blue) (ThickCircle 10 20)
         in Translate x y img
 
 
@@ -67,14 +60,15 @@ estaNoAr (l, c) mapa =
         Nothing -> True 
         _ -> False 
 
-
+{--
 escolheDirecao :: Direcao -> Assets -> Picture 
 escolheDirecao d assets | d == Oeste || d == Noroeste || d == Sudoeste = imagemMinhocaEsquerda assets
                         | otherwise = imagemMinhocaDireita assets 
-
+--}
 
 desenhaObjetos :: [Objeto] -> Mapa -> Assets -> Picture
 desenhaObjetos objetos mapa assets = Pictures [desenhaObjeto o mapa assets | o <- objetos]
+
 
 desenhaObjeto :: Objeto -> Mapa -> Assets -> Picture 
 desenhaObjeto (Barril (l, c) explode) mapa assets = 
@@ -82,13 +76,7 @@ desenhaObjeto (Barril (l, c) explode) mapa assets =
         img = if explode then color red (Circle 20) else imagemBarril assets
     in 
         Translate x y img 
-desenhaObjeto (Disparo (l, c) _ tp _ _) mapa assets = 
-    let (x, y) = coordenadasElemento mapa (l, c) 
-        img = case tp of 
-            Mina -> imagemMina assets 
-            _ -> undefined
-    in Translate x y img 
-
+desenhaObjeto _ _ _ = Blank
 
 coordenadasElemento :: Mapa -> (Int, Int) -> (Float, Float)
 coordenadasElemento mapa (linha, coluna) = (x, y) 

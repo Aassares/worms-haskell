@@ -35,50 +35,29 @@ estado = Estado {
         ,[Pedra,Pedra,Pedra,Pedra,Pedra,Pedra,Agua,Agua,Agua,Pedra,Pedra,Pedra,Pedra,Pedra]
         ],
     objetosEstado = [
-      Barril (5, 4) False, 
-      Disparo (4, 7) Norte Mina Nothing 0 
+      Barril (5, 4) False
     ],
     minhocasEstado = [
-      Minhoca (Just (5, 1)) (Viva 100) 0 0 0 0 0, 
-      Minhoca (Just (6, 7)) (Viva 67) 0 0 0 0 0
     ]           
     }
 
 -- | Função principal que invoca o Gloss para correr o jogo.
 main :: IO ()
 main = do
-  putStrLn "Welcome to Worms!"
 
   imgTerra <- loadBMP "app/assets/terra.bmp"
   imgPedra <- loadBMP "app/assets/pedra.bmp"
   imgAgua <- loadBMP "app/assets/agua.bmp"
   imgAr <- loadBMP "app/assets/ar.bmp"
-  imgMinhocaDireita <- loadBMP "app/assets/m_direita.bmp"
-  imgMinhocaEsquerda <- loadBMP "app/assets/m_esquerda.bmp"
-  imgMinhocaSaltar <- loadBMP "app/assets/m_saltar.bmp"
   imgBarril <- loadBMP "app/assets/barril.bmp"
-  imgMina <- loadBMP "app/assets/mina.bmp"
-  imgJetPack <- loadBMP "app/assets/m_jetpack.bmp"
-  imgEscavadora <- loadBMP "app/assets/m_escavadora.bmp"
-
-
-
 
   let meusAssets = Assets {
       imagemAr = imgAr,      
       imagemTerra = imgTerra,   
       imagemPedra = imgPedra,      
       imagemAgua = imgAgua,
-      imagemMinhocaDireita = imgMinhocaDireita,
-      imagemMinhocaEsquerda = imgMinhocaEsquerda,
-      imagemMinhocaSaltar = imgMinhocaSaltar,
-      imagemBarril = imgBarril, 
-      imagemMina = imgMina, 
-      imagemMinhocaComJetPack = imgJetPack, 
-      imagemMinhocaComEscavadora = imgEscavadora
+      imagemBarril = imgBarril 
   }
 
-  let direcoesIniciais = replicate (length(minhocasEstado estado)) Este 
-
+  let direcoesIniciais = replicate (length (minhocasEstado estado)) Este 
   play janela fundo fr (Worms estado meusAssets 0 direcoesIniciais Nothing) desenha reageEventos reageTempo
-
