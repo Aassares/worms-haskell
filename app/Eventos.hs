@@ -60,16 +60,26 @@ tentaMover direcao worms =
         indice = wMinhocaAtiva worms
         estado = wEstado worms
         minhocas = minhocasEstado estado
+        mapa = mapaEstado estado 
+        (nLinhas, nColunas) = dimensaoMatriz mapa 
         
         -- Acede à minhoca ativa (garante que o índice é válido no teu código principal)
         minhocaAtual = minhocas !! indice
     in
         case posicaoMinhoca minhocaAtual of
             Nothing -> worms -- Se a minhoca não estiver no mapa, não faz nada
-            Just posAtual -> 
+            Just (l, c) -> 
                 let 
                     -- 2. Calcular a nova posição
-                    novaPos = movePosicao direcao posAtual
+                    novaPos = case direcao of 
+                        Oeste -> if c == 0 then (l, nColunas -1) 
+                                 else (l, c - 1)
+                        Este -> if c == nColunas - 1 then (l, 0) 
+                                else (l, c + 1)
+                        Norte -> (l - 1, c)
+                        Sul -> (l + 1, c)
+                        _ -> movePosicao direcao (l, c)  
+                        
                 in
                     -- 3. Verificar se a posição é válida (não tem parede, não sai do mapa)
                     if ePosicaoEstadoLivre novaPos estado
