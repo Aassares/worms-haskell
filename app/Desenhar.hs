@@ -6,6 +6,7 @@ import Worms
 import Labs2025
 import Tarefa0_2025
 import Tarefa0_geral
+import Graphics.Gloss (makeColor, rectangleSolid)
 
 -- | Função que desenha o estado do jogo no Gloss.
 desenha :: Worms -> Picture
@@ -33,7 +34,7 @@ desenhaElemento mapa linha coluna terreno assets =
         (x, y) = coordenadasElemento mapa (linha, coluna)
 
         imagemTerreno :: Terreno -> Picture
-        imagemTerreno Ar = imagemAr assets
+        imagemTerreno Ar = Blank
         imagemTerreno Terra = imagemTerra assets
         imagemTerreno Pedra = imagemPedra assets 
         imagemTerreno Agua = imagemAgua assets 
