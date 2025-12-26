@@ -55,6 +55,10 @@ main = do
   imgJetPack <- loadBMP "app/assets/m_jetpack.bmp"
   imgEscavadora <- loadBMP "app/assets/m_escavadora.bmp"
   imgBazuca <- loadBMP "app/assets/m_bazuca.bmp"
+  imgMinhocaDireita <- loadBMP "app/assets/mover_direita.bmp"
+  imgMinhocaEsquerda <- loadBMP "app/assets/mover_esquerda.bmp"
+  imgMinhocaSaltar <- loadBMP "app/assets/minhoca_saltar"
+  
 
 
   let meusAssets = Assets {    
