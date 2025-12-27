@@ -8,6 +8,7 @@ import Labs2025
 import Tarefa0_geral (atualizaIndiceLista, movePosicao)
 import Tarefa0_2025 (ePosicaoEstadoLivre, encontraQuantidadeArmaMinhoca, atualizaQuantidadeArmaMinhoca, destroiPosicao)
 import Desenhar (estaNoAr)
+import Tarefa2 (efetuaJogada)
 
 -- | Função que altera o estado do jogo no Gloss.
 reageEventos :: Event -> Worms -> Worms
@@ -33,6 +34,9 @@ reageEventos (EventKey (SpecialKey KeyRight) Down _ _) worms =
 reageEventos (EventKey (SpecialKey KeyUp) Down _ _) worms = 
     tentaMover Norte worms
 
+reageEventos (EventKey (SpecialKey KeyDown) Down _ _) worms = 
+    tentaMover Sul worms
+
 -- 4. Trocar de Minhoca (Tecla Tab)
 reageEventos (EventKey (SpecialKey KeyTab) Down _ _) worms = 
     mudaMinhocaAtiva worms
@@ -46,9 +50,10 @@ reageEventos (EventKey (Char '4') Down _ _) worms = mudaArma (Just Dinamite) wor
 reageEventos (EventKey (Char '5') Down _ _) worms = mudaArma (Just Mina) worms 
 
 -- 6. Disparar arma 
-reageEventos (EventKey (SpecialKey keySpace) Down _ _) worms = usarArma worms 
+reageEventos (EventKey (SpecialKey KeySpace) Down _ _) worms = disparaArma worms 
 
 -- 6. Caso genérico (ignora outros eventos)
+
 
 reageEventos _ worms = worms
 
@@ -56,6 +61,35 @@ reageEventos _ worms = worms
 -------------------------------------------------------------------------
 -- Funções Auxiliares
 -------------------------------------------------------------------------
+
+disparaArma :: Worms -> Worms
+disparaArma worms = 
+    let 
+        estado = wEstado worms
+        indice = wMinhocaAtiva worms
+        armaSel = wArmaASerUtilizada worms
+        direcoes = wDirecoes worms
+        direcaoAtual = direcoes !! indice
+    in 
+        case armaSel of
+            Nothing -> worms -- Nenhuma arma selecionada
+            
+            -- O Jetpack no teu jogo é controlado pelas setas (tentaMover), 
+            -- por isso ignoramos o Espaço para não gastar munição sem querer.
+            Just Jetpack -> worms 
+            
+            Just arma -> 
+                -- A Tarefa 2 já trata de:
+                -- 1. Verificar munição
+                -- 2. Gastar munição
+                -- 3. Criar o objeto Disparo ou escavar o terreno
+                let 
+                    jogada = Dispara arma direcaoAtual
+                    novoEstado = efetuaJogada indice jogada estado
+                in 
+                    worms { wEstado = novoEstado }
+
+
 
 tentaMover :: Direcao -> Worms -> Worms 
 tentaMover direcao worms = 
@@ -142,68 +176,7 @@ mudaArma :: Maybe TipoArma -> Worms -> Worms
 mudaArma arma worms = worms {wArmaASerUtilizada = arma}
 
 
--- | Função principal que decide o que fazer quando se carrega no Espaço
-usarArma :: Worms -> Worms
-usarArma worms = 
-    let 
-        estado = wEstado worms
-        minhocaIndice = wMinhocaAtiva worms
-        minhocas = minhocasEstado estado
-        minhoca = minhocas !! minhocaIndice
-        armaSel = wArmaASerUtilizada worms
-    in 
-        case armaSel of
-            Nothing -> worms -- Nenhuma arma selecionada
-            Just Jetpack -> worms 
-            Just arma -> 
-                -- 1. Verificar se tem munições
-                let municoes = encontraQuantidadeArmaMinhoca arma minhoca
-                in 
-                if municoes > 0 then 
-                    -- 2. Se tiver munições, usa a arma e gasta 1 bala
-                    let 
-                        -- Atualiza a minhoca com menos 1 munição
-                        minhocaSemBala = atualizaQuantidadeArmaMinhoca arma minhoca (-1)
-                        novasMinhocas = atualizaIndiceLista minhocaIndice minhocaSemBala minhocas
-                        
-                        -- Estado intermédio apenas com a munição gasta
-                        estadoMunicaoGasta = estado { minhocasEstado = novasMinhocas }
-                        wormsMunicaoGasta = worms { wEstado = estadoMunicaoGasta }
-                    in 
-                        -- 3. Aplica o efeito da arma (criar objeto ou escavar)
-                        aplicaEfeitoArma arma wormsMunicaoGasta
-                else 
-                    worms -- Sem munições, não faz nada
 
-
-aplicaEfeitoArma :: TipoArma -> Worms -> Worms 
-aplicaEfeitoArma arma worms = case arma of 
-    Escavadora -> usarEscavadora worms 
-    Jetpack -> worms 
-    _ -> worms -- fazer criarDisparo para o disparo da Bazuca, Dinamite e Mina 
-
-
-usarEscavadora :: Worms -> Worms
-usarEscavadora worms = 
-    let 
-        estado = wEstado worms
-        indice = wMinhocaAtiva worms
-        minhocas = minhocasEstado estado
-        minhoca = minhocas !! indice
-        direcao = (wDirecoes worms) !! indice
-        mapa = mapaEstado estado
-        
-        -- Calcula a posição à frente da minhoca
-        posAlvo = case posicaoMinhoca minhoca of
-            Just p -> movePosicao direcao p
-            Nothing -> (0,0)
-            
-        -- Usa a função destroiPosicao (definida na Tarefa0_2025)
-        -- Nota: Tens de garantir que importaste 'destroiPosicao' no topo do ficheiro
-        novoMapa = destroiPosicao posAlvo mapa
-        novoEstado = estado { mapaEstado = novoMapa }
-    in 
-        worms { wEstado = novoEstado }
 
 
 

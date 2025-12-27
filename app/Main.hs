@@ -38,6 +38,8 @@ estado = Estado {
       Barril (5, 2) False
     ],
     minhocasEstado = [
+        Minhoca (Just (6, 0)) (Viva 100) 10 10 10 10 10, -- Jogador 1 (Esquerda)
+        Minhoca (Just (6, 13)) (Viva 100) 10 10 10 10 10
     ]           
     }
 
