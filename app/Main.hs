@@ -22,23 +22,25 @@ fr :: Int
 fr = 60
 
 estado :: Estado 
-estado = Estado {
-    mapaEstado =
-        [[Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar]
-        ,[Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar]
-        ,[Pedra,Pedra,Pedra,Pedra,Pedra,Ar,Ar,Ar,Ar,Ar,Ar,Terra,Terra,Terra]
-        ,[Ar,Ar,Pedra,Pedra,Pedra,Pedra,Ar,Ar,Ar,Ar,Ar,Pedra,Pedra,Pedra]
-        ,[Ar,Ar,Ar,Ar,Ar,Pedra,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Pedra]
-        ,[Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar]
-        ,[Terra,Terra,Terra,Terra,Terra,Terra,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar]
-        ,[Terra,Terra,Terra,Terra,Terra,Terra,Agua,Agua,Agua,Terra,Terra,Terra,Terra,Terra]
-        ,[Pedra,Pedra,Pedra,Pedra,Pedra,Pedra,Agua,Agua,Agua,Pedra,Pedra,Pedra,Pedra,Pedra]
-        ],
-    objetosEstado = [
-      Barril (5, 2) False
-    ],
-    minhocasEstado = [
-    ]           
+estado = Estado
+    { mapaEstado =
+        [[Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar]
+        ,[Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar]
+        ,[Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar]
+        ,[Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar]
+        ,[Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar]
+        ,[Terra,Terra,Terra,Terra,Terra,Terra,Terra,Terra,Terra,Agua,Agua]
+        ,[Pedra,Pedra,Pedra,Pedra,Pedra,Pedra,Pedra,Pedra,Pedra,Agua,Agua]
+        ]
+    , objetosEstado =
+        [Barril {posicaoBarril = (4,7), explodeBarril = False}
+        ,Disparo {posicaoDisparo = (4,5), direcaoDisparo = Norte, tipoDisparo = Mina, tempoDisparo = Nothing, donoDisparo = 0}
+        ,Disparo {posicaoDisparo = (4,6), direcaoDisparo = Norte, tipoDisparo = Dinamite, tempoDisparo = Nothing, donoDisparo = 0}
+        ,Disparo {posicaoDisparo = (4,4), direcaoDisparo = Norte, tipoDisparo = Bazuca, tempoDisparo = Nothing, donoDisparo = 0}
+        ]
+    , minhocasEstado =
+        [Minhoca {posicaoMinhoca = Just (4,2), vidaMinhoca = Viva 100, jetpackMinhoca = 1, escavadoraMinhoca = 1, bazucaMinhoca = 1, minaMinhoca = 1, dinamiteMinhoca = 1}
+        ]
     }
 
 -- | Função principal que invoca o Gloss para correr o jogo.
@@ -47,7 +49,9 @@ main = do
   
   imgTerra <- loadBMP "app/assets/terra.bmp"
   imgPedra <- loadBMP "app/assets/pedra.bmp"
-  imgAgua <- loadBMP "app/assets/agua.bmp"
+  imgMinhocaDireita <- loadBMP "app/assets/m_direita.bmp"  
+  imgMinhocaEsquerda <- loadBMP "app/assets/m_esquerda.bmp" 
+  imgMinhocaSaltar <- loadBMP "app/assets/m_saltar.bmp"
   imgBarril <- loadBMP "app/assets/barril.bmp"
   imgMina <- loadBMP "app/assets/mina.bmp"
   imgDinamite <- loadBMP "app/assets/dinamite.bmp"
@@ -60,7 +64,6 @@ main = do
   let meusAssets = Assets {    
       imagemTerra = imgTerra,   
       imagemPedra = imgPedra,      
-      imagemAgua = imgAgua,
       imagemMinhocaDireita = imgMinhocaDireita,
       imagemMinhocaEsquerda = imgMinhocaEsquerda,
       imagemMinhocaSaltar = imgMinhocaSaltar,

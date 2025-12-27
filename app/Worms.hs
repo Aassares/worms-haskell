@@ -1,13 +1,12 @@
 module Worms where
 
-import Labs2025
 import Graphics.Gloss
 
+import Labs2025
+
 data Assets = Assets {
-      imagemAr :: Picture
-    , imagemTerra :: Picture
+      imagemTerra :: Picture
     , imagemPedra :: Picture 
-    , imagemAgua :: Picture
     , imagemBarril :: Picture 
     , imagemMina :: Picture 
     , imagemDinamite :: Picture 
