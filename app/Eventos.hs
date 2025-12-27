@@ -1,187 +1,80 @@
 module Eventos where
 
 import Graphics.Gloss.Interface.Pure.Game
-
 import Worms
-import Labs2025 
-
-import Tarefa0_geral (atualizaIndiceLista, movePosicao)
-import Tarefa0_2025 (ePosicaoEstadoLivre, encontraQuantidadeArmaMinhoca, atualizaQuantidadeArmaMinhoca, destroiPosicao)
-import Desenhar (estaNoAr)
+import Labs2025
 import Tarefa2 (efetuaJogada)
+import Tarefa0_geral (atualizaIndiceLista)
+import Tarefa0_2025 (encontraQuantidadeArmaMinhoca)
 
--- | Função que altera o estado do jogo no Gloss.
 reageEventos :: Event -> Worms -> Worms
--- | Função que reage a teclas específicas
 
--- 1. Movimento para a Esquerda
--- Quando a tecla ESQUERDA é pressionada (Down), mudamos a direção para Oeste e tentamos mover para Oeste.
-reageEventos (EventKey (SpecialKey KeyLeft) Down _ _) worms = 
-    let 
-        wormsVirado = mudaDirecao Oeste worms      -- Primeiro vira a minhoca
-    in 
-        tentaMover Oeste wormsVirado               -- Depois tenta mover nessa direção
+reageEventos (EventKey (Char '1') Down _ _) worms = mudaMinhocaAtiva worms
 
--- 2. Movimento para a Direita (Exemplo para adicionares depois)
-reageEventos (EventKey (SpecialKey KeyRight) Down _ _) worms = 
-    let 
-        wormsVirado = mudaDirecao Este worms
-    in 
-        tentaMover Este wormsVirado
+reageEventos (EventKey (Char '2') Down _ _) worms = mudaArma (Just Escavadora) worms
+reageEventos (EventKey (Char '3') Down _ _) worms = mudaArma (Just Bazuca) worms
+reageEventos (EventKey (Char '4') Down _ _) worms = mudaArma (Just Jetpack) worms
+reageEventos (EventKey (Char '5') Down _ _) worms = mudaArma (Just Dinamite) worms
+reageEventos (EventKey (Char '6') Down _ _) worms = mudaArma (Just Mina) worms
 
+reageEventos (EventKey (Char 'w') Down _ _) worms = executaAcao (Move Norte) worms
+reageEventos (EventKey (Char 's') Down _ _) worms = executaAcao (Move Sul) worms
+reageEventos (EventKey (Char 'a') Down _ _) worms = executaAcao (Move Oeste) worms
+reageEventos (EventKey (Char 'd') Down _ _) worms = executaAcao (Move Este) worms
+reageEventos (EventKey (Char 'q') Down _ _) worms = executaAcao (Move Noroeste) worms
+reageEventos (EventKey (Char 'e') Down _ _) worms = executaAcao (Move Nordeste) worms
+reageEventos (EventKey (Char 'z') Down _ _) worms = executaAcao (Move Sudoeste) worms
+reageEventos (EventKey (Char 'c') Down _ _) worms = executaAcao (Move Sudeste) worms
 
--- 3. Saltar (Tecla Cima)
-reageEventos (EventKey (SpecialKey KeyUp) Down _ _) worms = 
-    tentaMover Norte worms
-
-reageEventos (EventKey (SpecialKey KeyDown) Down _ _) worms = 
-    tentaMover Sul worms
-
--- 4. Trocar de Minhoca (Tecla Tab)
-reageEventos (EventKey (SpecialKey KeyTab) Down _ _) worms = 
-    mudaMinhocaAtiva worms
-
--- 5. Teclas para trocar de arma
-
-reageEventos (EventKey (Char '1') Down _ _) worms = mudaArma (Just Escavadora) worms 
-reageEventos (EventKey (Char '2') Down _ _) worms = mudaArma (Just Bazuca) worms 
-reageEventos (EventKey (Char '3') Down _ _) worms = mudaArma (Just Jetpack) worms 
-reageEventos (EventKey (Char '4') Down _ _) worms = mudaArma (Just Dinamite) worms 
-reageEventos (EventKey (Char '5') Down _ _) worms = mudaArma (Just Mina) worms 
-
--- 6. Disparar arma 
-reageEventos (EventKey (SpecialKey KeySpace) Down _ _) worms = disparaArma worms 
-
--- 6. Caso genérico (ignora outros eventos)
-
+reageEventos (EventKey (SpecialKey KeySpace) Down _ _) worms =
+    case wArmaASerUtilizada worms of
+        Nothing -> worms
+        Just arma -> executaAcao (Dispara arma (obterDirecaoAtiva worms)) worms
 
 reageEventos _ worms = worms
 
+executaAcao :: Jogada -> Worms -> Worms
+executaAcao jogada worms =
+    let n = wMinhocaAtiva worms
+        estadoAtual = wEstado worms
+        minhocaAtiva = minhocasEstado estadoAtual !! n
 
--------------------------------------------------------------------------
--- Funções Auxiliares
--------------------------------------------------------------------------
+        podeAgir = wTicksMovimento worms <= 0
 
-disparaArma :: Worms -> Worms
-disparaArma worms = 
-    let 
-        estado = wEstado worms
-        indice = wMinhocaAtiva worms
-        armaSel = wArmaASerUtilizada worms
-        direcoes = wDirecoes worms
-        direcaoAtual = direcoes !! indice
-    in 
-        case armaSel of
-            Nothing -> worms -- Nenhuma arma selecionada
-            
-            -- O Jetpack no teu jogo é controlado pelas setas (tentaMover), 
-            -- por isso ignoramos o Espaço para não gastar munição sem querer.
-            Just Jetpack -> worms 
-            
-            Just arma -> 
-                -- A Tarefa 2 já trata de:
-                -- 1. Verificar munição
-                -- 2. Gastar munição
-                -- 3. Criar o objeto Disparo ou escavar o terreno
-                let 
-                    jogada = Dispara arma direcaoAtual
-                    novoEstado = efetuaJogada indice jogada estado
-                in 
-                    worms { wEstado = novoEstado }
+    in if not podeAgir then worms
+       else
+        let novoEstado = efetuaJogada n jogada estadoAtual
 
+            novoCooldown = case jogada of
+                Move _      -> 0.2 
+                Dispara _ _ -> 0.5
 
+            novoTicksAtaque = case jogada of
+                Dispara arma _ -> if encontraQuantidadeArmaMinhoca arma minhocaAtiva > 0 then 1.0 else 0
+                _ -> wTicksAtaque worms
 
-tentaMover :: Direcao -> Worms -> Worms 
-tentaMover direcao worms = 
-    let 
-        -- 1. Descobrir qual é a minhoca ativa e o estado atual
-        indice = wMinhocaAtiva worms
-        estado = wEstado worms
-        minhocas = minhocasEstado estado
-        mapa = mapaEstado estado 
-        (nLinhas, nColunas) = dimensaoMatriz mapa 
-        
-        -- Acede à minhoca ativa (garante que o índice é válido no teu código principal)
-        minhocaAtual = minhocas !! indice
+            wormsComDirecao = case jogada of
+                Move d | d `notElem` [Norte, Sul] -> mudaDirecaoVisual d worms
+                _      -> worms
 
-        -- Verifica se o jetpack está selecionado 
-        armaSelecionada = wArmaASerUtilizada worms 
-        jetpackSel = armaSelecionada == Just Jetpack 
-        municoesJetPack = encontraQuantidadeArmaMinhoca Jetpack minhocaAtual
-    in
-        case posicaoMinhoca minhocaAtual of
-            Nothing -> worms -- Se a minhoca não estiver no mapa, não faz nada
-            Just (l, c) -> 
-                let 
-                    -- 2. Calcular a nova posição
-                    novaPos = if jetpackSel && municoesJetPack > 0
-                              then movePosicao direcao (l, c) 
-                              else case direcao of 
-                                 Oeste -> if c == 0 then (l, nColunas - 1) else (l, c - 1)
-                                 Este  -> if c == nColunas - 1 then (l, 0) else (l, c + 1)
-                                 Norte -> (l - 1, c) -- Tenta saltar
-                                 Sul   -> (l + 1, c) -- (Geralmente a gravidade trata disto, mas deixamos estar)
-                                 _     -> movePosicao direcao (l, c)
-                    
+        in wormsComDirecao {
+            wEstado = novoEstado,
+            wTicksAtaque = novoTicksAtaque,
+            wTicksMovimento = novoCooldown
+        }
+obterDirecaoAtiva :: Worms -> Direcao
+obterDirecaoAtiva worms = wDirecoes worms !! wMinhocaAtiva worms
 
-                    movimentoSemJetpack = case direcao of 
-                        Norte -> not (estaNoAr (l, c) mapa)
-                        _ -> True 
-                    
-                    movimentoValido = ePosicaoEstadoLivre novaPos estado && (jetpackSel || movimentoSemJetpack)
+mudaDirecaoVisual :: Direcao -> Worms -> Worms
+mudaDirecaoVisual d worms =
+    let novasDir = atualizaIndiceLista (wMinhocaAtiva worms) d (wDirecoes worms)
+    in worms { wDirecoes = novasDir }
 
-                    
-                        
-                in
-                    if movimentoValido then 
-                        let 
-                            novaMinhocaBase = minhocaAtual {posicaoMinhoca = Just novaPos}
-                            novaMinhoca = if jetpackSel && municoesJetPack > 0 then atualizaQuantidadeArmaMinhoca Jetpack novaMinhocaBase (-1)
-                                          else novaMinhocaBase
-                            novasMinhocas = atualizaIndiceLista indice novaMinhoca minhocas
-                            novoEstado = estado { minhocasEstado = novasMinhocas }
-                        in 
-                            worms { wEstado = novoEstado }
-                    else 
-                        worms
-                 
-
--- | Função auxiliar que apenas atualiza a direção visual
-mudaDirecao :: Direcao -> Worms -> Worms 
-mudaDirecao novaDirecao worms = 
-    let 
-        indice = wMinhocaAtiva worms 
-        listaDirecoes = wDirecoes worms 
-        novasDirecoes = atualizaIndiceLista indice novaDirecao listaDirecoes
-    in 
-        worms {wDirecoes = novasDirecoes}
-
-    
-
--- | Função auxiliar que avança para a próxima minhoca ativa
 mudaMinhocaAtiva :: Worms -> Worms
-mudaMinhocaAtiva worms = 
-    let 
-        indiceAtual = wMinhocaAtiva worms
-        -- Vamos buscar o número total de minhocas ao estado
-        numMinhocas = length (minhocasEstado (wEstado worms))
-        
-        -- Calcula o próximo índice (se for o último, volta ao 0)
-        -- Usamos a função `mod` para criar este ciclo
-        novoIndice = (indiceAtual + 1) `mod` numMinhocas
-    in 
-        worms { wMinhocaAtiva = novoIndice }
+mudaMinhocaAtiva worms =
+    let n = length (minhocasEstado (wEstado worms))
+        novoIndice = (wMinhocaAtiva worms + 1) `mod` n
+    in worms { wMinhocaAtiva = novoIndice }
 
-mudaArma :: Maybe TipoArma -> Worms -> Worms 
-mudaArma arma worms = worms {wArmaASerUtilizada = arma}
-
-
-
-
-
-
-
-
-
-
-
+mudaArma :: Maybe TipoArma -> Worms -> Worms
+mudaArma arma worms = worms { wArmaASerUtilizada = arma }

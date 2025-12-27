@@ -7,6 +7,7 @@ import Labs2025
 data Assets = Assets {
       imagemTerra :: Picture
     , imagemPedra :: Picture 
+    , imagemAgua ::Picture
     , imagemBarril :: Picture 
     , imagemMina :: Picture 
     , imagemDinamite :: Picture 
@@ -16,7 +17,8 @@ data Assets = Assets {
     , imagemMinhocaComBazuca :: Picture 
     , imagemMinhocaDireita :: Picture 
     , imagemMinhocaEsquerda :: Picture 
-    , imagemMinhocaSaltar :: Picture 
+    , imagemMinhocaSaltarD :: Picture 
+    , imagemMinhocaSaltarE :: Picture 
     }
 
 data Worms = Worms {
@@ -24,5 +26,8 @@ data Worms = Worms {
     wAssets :: Assets, 
     wMinhocaAtiva :: Int,
     wDirecoes :: [Direcao], 
-    wArmaASerUtilizada :: Maybe TipoArma
+    wArmaASerUtilizada :: Maybe TipoArma,
+    wTempoAcumulado :: Float,
+    wTicksAtaque :: Float,
+    wTicksMovimento :: Float
   }
