@@ -6,7 +6,7 @@ import Worms
 import Labs2025
 import Tarefa0_2025
 import Tarefa0_geral
-import Graphics.Gloss (makeColor, rectangleSolid)
+import Graphics.Gloss (makeColor, rectangleSolid, makeColorI, Picture (Translate))
 
 -- | Função que desenha o estado do jogo no Gloss.
 desenha :: Worms -> Picture
@@ -37,7 +37,7 @@ desenhaElemento mapa linha coluna terreno assets =
         imagemTerreno Ar = Blank
         imagemTerreno Terra = imagemTerra assets
         imagemTerreno Pedra = imagemPedra assets 
-        imagemTerreno Agua = imagemAgua assets 
+        imagemTerreno Agua = Blank
 
 
 desenhaMinhocas :: [Minhoca] -> [Direcao] -> Int -> Maybe TipoArma -> Mapa -> Assets -> Picture 
@@ -69,17 +69,17 @@ desenhaMinhoca minhoca direcao ativa armaSelecionada mapa assets = case posicaoM
 
 estaNoAr :: Posicao -> Mapa -> Bool 
 estaNoAr (l, c) mapa = 
-    case encontraPosicaoMatriz (l + 1,c) mapa of 
+    case encontraPosicaoMatriz (l + 1, c) mapa of 
         Just Ar -> True 
         Just Agua -> True
         Nothing -> True 
         _ -> False 
 
-{--
+
 escolheDirecao :: Direcao -> Assets -> Picture 
 escolheDirecao d assets | d == Oeste || d == Noroeste || d == Sudoeste = imagemMinhocaEsquerda assets
                         | otherwise = imagemMinhocaDireita assets 
---}
+
 
 desenhaObjetos :: [Objeto] -> Mapa -> Assets -> Picture
 desenhaObjetos objetos mapa assets = Pictures [desenhaObjeto o mapa assets | o <- objetos]
@@ -88,18 +88,18 @@ desenhaObjetos objetos mapa assets = Pictures [desenhaObjeto o mapa assets | o <
 desenhaObjeto :: Objeto -> Mapa -> Assets -> Picture 
 desenhaObjeto (Barril (l, c) explode) mapa assets = 
     let (x, y) = coordenadasElemento mapa (l, c) 
-        img = if explode then color red (Circle 20) else imagemBarril assets
+        img = if explode then color red (Circle 20) 
+              else imagemBarril assets
     in 
         Translate x y img 
-
-desenhaObjeto (Disparo (l, c) dir tipo _ _) mapa assets = 
-    let (x, y) = coordenadasElemento mapa (l, c) 
-        img = case tipo of
-            Bazuca   -> imagemMissil assets -- Roda a imagem se necessário com 'Rotate'
-            Mina     -> imagemMina assets
-            Dinamite -> imagemDinamite assets
-            _        -> Circle 10 -- Fallback
-    in Translate x y img
+desenhaObjeto (Disparo (l, c) _ tipo _ _) mapa assets = 
+    let (x, y) = coordenadasElemento mapa (l, c)
+        img = case tipo of 
+            Mina -> imagemMina assets 
+            Dinamite -> imagemDinamite assets 
+            Bazuca -> imagemMissil assets 
+            _ -> Blank 
+    in Translate x y img 
 
 coordenadasElemento :: Mapa -> (Int, Int) -> (Float, Float)
 coordenadasElemento mapa (linha, coluna) = (x, y) 
