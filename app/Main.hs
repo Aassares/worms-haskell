@@ -19,7 +19,7 @@ fundo :: Color
 fundo = white
 
 fr :: Int
-fr = 60
+fr = 2
 
 estado :: Estado 
 estado = Estado
@@ -33,7 +33,7 @@ estado = Estado
         ]
     , objetosEstado = []
     , minhocasEstado =
-        [Minhoca {posicaoMinhoca = Just (3,1), vidaMinhoca = Viva 100, jetpackMinhoca = 1, escavadoraMinhoca = 1, bazucaMinhoca = 1, minaMinhoca = 1, dinamiteMinhoca = 1}
+        [Minhoca {posicaoMinhoca = Just (3,1), vidaMinhoca = Viva 100, jetpackMinhoca = 100, escavadoraMinhoca = 1, bazucaMinhoca = 10, minaMinhoca = 1, dinamiteMinhoca = 1}
         ]
     }
 
@@ -54,7 +54,10 @@ main = do
   imgMissil <- loadBMP "app/assets/bazuca.bmp"
   imgJetPack <- loadBMP "app/assets/m_jetpack.bmp"
   imgEscavadora <- loadBMP "app/assets/m_escavadora.bmp"
-  imgBazuca <- loadBMP "app/assets/m_bazuca.bmp"
+  imgBazucaD <- loadBMP "app/assets/m_bazucaD.bmp"
+  imgBazucaE <- loadBMP "app/assets/m_bazucaE.bmp"
+  imgLapide <- loadBMP "app/assets/lapide.bmp"
+  imgExplosao <- loadBMP "app/assets/explosao.bmp"
 
   let meusAssets = Assets {    
       imagemTerra = imgTerra,   
@@ -70,8 +73,11 @@ main = do
       imagemMissil = imgMissil,  
       imagemMinhocaComJetPack = imgJetPack, 
       imagemMinhocaComEscavadora = imgEscavadora, 
-      imagemMinhocaComBazuca = imgBazuca 
+      imagemMinhocaComBazucaD = imgBazucaD,
+      imagemMinhocaComBazucaE = imgBazucaE,
+      imagemLapide = imgLapide,
+      imagemExplosao = imgExplosao
   }
 
   let direcoesIniciais = replicate (length (minhocasEstado estado)) Este 
-  play janela fundo fr (Worms estado meusAssets 0 direcoesIniciais Nothing 0.0 0 0) desenha reageEventos reageTempo
+  play janela fundo fr (Worms estado meusAssets 0 direcoesIniciais Nothing) desenha reageEventos reageTempo

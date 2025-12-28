@@ -14,11 +14,14 @@ data Assets = Assets {
     , imagemMissil :: Picture 
     , imagemMinhocaComJetPack :: Picture 
     , imagemMinhocaComEscavadora :: Picture 
-    , imagemMinhocaComBazuca :: Picture 
+    , imagemMinhocaComBazucaD :: Picture 
+    , imagemMinhocaComBazucaE :: Picture 
     , imagemMinhocaDireita :: Picture 
     , imagemMinhocaEsquerda :: Picture 
     , imagemMinhocaSaltarD :: Picture 
     , imagemMinhocaSaltarE :: Picture 
+    , imagemLapide :: Picture
+    , imagemExplosao :: Picture
     }
 
 data Worms = Worms {
@@ -26,8 +29,5 @@ data Worms = Worms {
     wAssets :: Assets, 
     wMinhocaAtiva :: Int,
     wDirecoes :: [Direcao], 
-    wArmaASerUtilizada :: Maybe TipoArma,
-    wTempoAcumulado :: Float,
-    wTicksAtaque :: Float,
-    wTicksMovimento :: Float
+    wArmaASerUtilizada :: Maybe TipoArma
   }
