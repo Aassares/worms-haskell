@@ -10,7 +10,7 @@ import Labs2025
 import Tarefa1
 import Tarefa2
 import Tarefa3
-import Graphics.Gloss (loadBMP, Picture (Blank))
+import Graphics.Gloss
 
 janela :: Display
 janela = InWindow "Worms" (1920, 1080) (0, 0)
@@ -33,7 +33,7 @@ estado = Estado
         ]
     , objetosEstado = []
     , minhocasEstado =
-        [Minhoca {posicaoMinhoca = Just (3,1), vidaMinhoca = Viva 100, jetpackMinhoca = 100, escavadoraMinhoca = 1, bazucaMinhoca = 10, minaMinhoca = 1, dinamiteMinhoca = 1}
+        [Minhoca {posicaoMinhoca = Just (3,1), vidaMinhoca = Viva 100, jetpackMinhoca = 10, escavadoraMinhoca = 10, bazucaMinhoca = 10, minaMinhoca = 10, dinamiteMinhoca = 10}
         ]
     }
 
@@ -52,10 +52,14 @@ main = do
   imgMina <- loadBMP "app/assets/mina.bmp"
   imgDinamite <- loadBMP "app/assets/dinamite.bmp"
   imgMissil <- loadBMP "app/assets/bazuca.bmp"
-  imgJetPack <- loadBMP "app/assets/m_jetpack.bmp"
-  imgEscavadora <- loadBMP "app/assets/m_escavadora.bmp"
+  imgJetPackD <- loadBMP "app/assets/m_jetpackD.bmp"
+  imgJetPackE <- loadBMP "app/assets/m_jetpackE.bmp"  
+  imgEscavadoraD <- loadBMP "app/assets/m_escavadoraD.bmp"
+  imgEscavadoraE <- loadBMP "app/assets/m_escavadoraE.bmp"
   imgBazucaD <- loadBMP "app/assets/m_bazucaD.bmp"
   imgBazucaE <- loadBMP "app/assets/m_bazucaE.bmp"
+  imgMinhocaMina <- loadBMP "app/assets/m_mina.bmp"
+  imgMinhocaDinamite <- loadBMP "app/assets/m_dinamite.bmp"
   imgLapide <- loadBMP "app/assets/lapide.bmp"
   imgExplosao <- loadBMP "app/assets/explosao.bmp"
 
@@ -71,13 +75,17 @@ main = do
       imagemMina = imgMina, 
       imagemDinamite = imgDinamite,
       imagemMissil = imgMissil,  
-      imagemMinhocaComJetPack = imgJetPack, 
-      imagemMinhocaComEscavadora = imgEscavadora, 
+      imagemMinhocaComJetPackD = imgJetPackD, 
+      imagemMinhocaComJetPackE = imgJetPackE,
+      imagemMinhocaComEscavadoraD = imgEscavadoraD, 
+      imagemMinhocaComEscavadoraE = imgEscavadoraE, 
       imagemMinhocaComBazucaD = imgBazucaD,
       imagemMinhocaComBazucaE = imgBazucaE,
+      imagemMinhocaComMina = imgMinhocaMina,
+      imagemMinhocaComDinamite = imgMinhocaDinamite,
       imagemLapide = imgLapide,
       imagemExplosao = imgExplosao
   }
 
   let direcoesIniciais = replicate (length (minhocasEstado estado)) Este 
-  play janela fundo fr (Worms estado meusAssets 0 direcoesIniciais Nothing) desenha reageEventos reageTempo
+  play janela fundo fr (Worms estado meusAssets 0 Nothing direcoesIniciais 0 Nothing []) desenha reageEventos reageTempo
