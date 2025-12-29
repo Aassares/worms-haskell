@@ -33,7 +33,7 @@ estado = Estado
         ]
     , objetosEstado = []
     , minhocasEstado =
-        [Minhoca {posicaoMinhoca = Just (3,1), vidaMinhoca = Viva 100, jetpackMinhoca = 100, escavadoraMinhoca = 1, bazucaMinhoca = 10, minaMinhoca = 1, dinamiteMinhoca = 1}
+        [Minhoca {posicaoMinhoca = Just (3,1), vidaMinhoca = Viva 100, jetpackMinhoca = 100, escavadoraMinhoca = 100, bazucaMinhoca = 50, minaMinhoca = 1, dinamiteMinhoca = 1}
         ]
     }
 
