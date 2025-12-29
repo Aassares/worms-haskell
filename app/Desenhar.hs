@@ -147,36 +147,49 @@ desenhaExplosao pos t mapa assets =
     in Translate x y $ Color (makeColor 1.0 1.0 1.0 alpha) $ imagemExplosao assets
 
 
-{--
 desenhaInterface :: Worms -> Picture
 desenhaInterface worms = Translate (-200) 185 $ Pictures [fundo, informacao]
     where
         estadoAtual = wEstado worms
         minhoca = minhocasEstado estadoAtual !! wMinhocaAtiva worms
         assets = wAssets worms
+        armaAtual = wArmaASerUtilizada worms 
 
         textoVida = case vidaMinhoca minhoca of
-            Viva v -> "Vida: " ++ show v
-            Morta  -> "Morta"
+            Viva v -> "VIDA: " ++ show v
+            Morta  -> "MORTA"
 
-        imgArma = imagemDaArma (wArmaASerUtilizada worms) assets
+        textoMunicoes = obterMunicoes minhoca armaAtual
+
+        imgArma = imagemDaArma armaAtual assets
 
         fundo = Color (makeColorI 0 0 0 150) $ rectangleSolid 300 50
 
-        desenhoTexto = Translate (-130) (-10) $ Scale 0.2 0.2 $ Color white $ Text textoVida
+        desenhoTexto = Translate (-130) (-10) $ Scale 0.10 0.10 $ Color white $ Text textoVida
 
         desenhoIcone = Translate 80 0 $ Scale 0.7 0.7 imgArma
 
-        informacao = Pictures [desenhoTexto, desenhoIcone]
+        desenhoQtd = Translate 100 (-15) $ Scale 0.15 0.15 $ Color yellow $ Text textoMunicoes
+
+        informacao = Pictures [desenhoTexto, desenhoIcone, desenhoQtd]
 
 imagemDaArma :: Maybe TipoArma -> Assets -> Picture
 imagemDaArma Nothing _ = Blank  
-imagemDaArma (Just arma) assets = 
-    case arma of
-        Bazuca -> imagemMinhocaComBazucaD assets   
-        Mina -> imagemMinhocaComMina assets     
-        Dinamite -> imagemMinhocaComDinamite assets   
-        Jetpack -> imagemMinhocaComJetPackD assets 
-        Escavadora -> imagemMinhocaComEscavadoraD assets 
-        _ -> Blank
---}
+imagemDaArma (Just arma) assets = case arma of
+    Bazuca -> imagemMissil assets   
+    Mina -> imagemMina assets     
+    Dinamite -> imagemDinamite assets   
+    Jetpack -> imagemMinhocaComJetPack assets 
+    Escavadora -> imagemMinhocaComEscavadora assets 
+    _ -> Blank
+
+obterMunicoes :: Minhoca -> Maybe TipoArma -> String
+obterMunicoes _ Nothing = "" 
+obterMunicoes m (Just arma) = case arma of
+    Bazuca     -> show (bazucaMinhoca m)
+    Mina       -> show (minaMinhoca m)
+    Dinamite   -> show (dinamiteMinhoca m)
+    Jetpack    -> show (jetpackMinhoca m)
+    Escavadora -> show (escavadoraMinhoca m)
+
+
