@@ -27,6 +27,11 @@ data Assets = Assets {
     , imagemMinhocaSaltarE :: Picture 
     , imagemLapide :: Picture
     , imagemExplosao :: Picture
+    , barraVerde :: Picture 
+    , barraAmarela :: Picture 
+    , barraLaranja :: Picture 
+    , barraVermelha :: Picture 
+    , barraMorta :: Picture 
     }
 
 data Worms = Worms {

@@ -71,6 +71,11 @@ main = do
   imgMinhocaDinamite <- loadBMP "app/assets/m_dinamite.bmp"
   imgLapide <- loadBMP "app/assets/lapide.bmp"
   imgExplosao <- loadBMP "app/assets/explosao.bmp"
+  barraVerde <- loadBMP "app/assets/barraVerde.bmp"
+  barraAmarela <- loadBMP "app/assets/barraAmarela.bmp"
+  barraLaranja <- loadBMP "app/assets/barraLaranja.bmp"
+  barraVermelha <- loadBMP "app/assets/barraVermelha.bmp"
+  barraMorta <- loadBMP "app/assets/barraMorta.bmp"
 
   let meusAssets = Assets {    
       imagemTerra = imgTerra,   
@@ -94,7 +99,13 @@ main = do
       imagemMinhocaComMina = imgMinhocaMina,
       imagemMinhocaComDinamite = imgMinhocaDinamite,
       imagemLapide = imgLapide,
-      imagemExplosao = imgExplosao
+      imagemExplosao = imgExplosao, 
+      barraVerde = barraVerde, 
+      barraAmarela = barraAmarela, 
+      barraLaranja = barraLaranja, 
+      barraVermelha = barraVermelha, 
+      barraMorta = barraMorta
+
   }
 
   let direcoesIniciais = replicate (length (minhocasEstado estado)) Este 
