@@ -9,122 +9,110 @@ import Tarefa2
 import Data.Maybe 
 
 desenha :: Worms -> Picture
-desenha worms = Pictures [
-    desenhaMapa (mapaEstado (wEstado worms)) (wAssets worms),
-    desenhaObjetos (objetosEstado (wEstado worms)) (mapaEstado (wEstado worms)) (wAssets worms),
-    desenhaMinhocas 
-        (minhocasEstado (wEstado worms)) 
-        (wDirecoes worms) 
-        (wMinhocaAtiva worms) 
-        (wArmaASerUtilizada worms) 
-        (wTimerAcao worms) 
-        (wDirecaoAcao worms) 
-        (wEstado worms)      
-        (wAssets worms),
-    --desenhaInterface worms,
-    desenhaExplosoes (wExplosoes worms) (mapaEstado (wEstado worms)) (wAssets worms)
+desenha worms = 
+    let estado = wEstado worms
+        mapa = mapaEstado estado
+        assets = wAssets worms
+        dim = dimensaoMatriz mapa 
+    in Pictures [
+        desenhaMapa mapa dim assets,
+        desenhaObjetos (objetosEstado estado) dim assets,
+        desenhaMinhocas 
+            (minhocasEstado estado) 
+            (wDirecoes worms) 
+            (wMinhocaAtiva worms) 
+            (wArmaASerUtilizada worms) 
+            (wTimerAcao worms) 
+            (wDirecaoAcao worms) 
+            estado
+            dim      
+            assets,
+        desenhaExplosoes (wExplosoes worms) dim assets
     ]
 
 tamanhoBloco :: Float
 tamanhoBloco = 70
 
-coordenadasElemento :: Mapa -> (Int, Int) -> (Float, Float)
-coordenadasElemento mapa (linha, coluna) = (x, y)
+coordenadasElemento :: Dimensao -> (Int, Int) -> (Float, Float)
+coordenadasElemento (nLinhas, nColunas) (linha, coluna) = (x, y)
      where
-        (nLinhas, nColunas) = dimensaoMatriz mapa
-
         larguraTotal = fromIntegral nColunas * tamanhoBloco
         alturaTotal = fromIntegral nLinhas  * tamanhoBloco
-
         startX = -(larguraTotal / 2) + (tamanhoBloco / 2)
         startY = (alturaTotal / 2) - (tamanhoBloco / 2)
-
         x = startX + fromIntegral coluna * tamanhoBloco
         y = startY - fromIntegral linha  * tamanhoBloco
 
-desenhaMapa :: Mapa -> Assets -> Picture
-desenhaMapa mapa assets = Pictures [desenhaElemento mapa l c terreno assets |
+desenhaMapa :: Mapa -> Dimensao -> Assets -> Picture
+desenhaMapa mapa dim assets = Pictures [desenhaElemento dim l c terreno assets |
                             (l, linha) <- zip [0..] mapa,
-                            (c, terreno) <- zip [0..] linha
-                            ]
+                            (c, terreno) <- zip [0..] linha]
 
-desenhaElemento :: Mapa -> Int -> Int -> Terreno -> Assets -> Picture
-desenhaElemento mapa linha coluna terreno assets =
-    Translate x y (imagemTerreno terreno)
+desenhaElemento :: Dimensao -> Int -> Int -> Terreno -> Assets -> Picture
+desenhaElemento dim linha coluna terreno assets =
+    Translate x y (img terreno)
     where
-        (x, y) = coordenadasElemento mapa (linha, coluna)
-        imagemTerreno Ar = Color (makeColorI 0 150 244 180) (rectangleSolid tamanhoBloco tamanhoBloco)
-        imagemTerreno Terra = imagemTerra assets
-        imagemTerreno Pedra = imagemPedra assets
-        imagemTerreno Agua = imagemAgua assets
+        (x, y) = coordenadasElemento dim (linha, coluna)
+        img Ar = Color (makeColorI 0 150 244 180) (rectangleSolid tamanhoBloco tamanhoBloco)
+        img Terra = imagemTerra assets
+        img Pedra = imagemPedra assets
+        img Agua = imagemAgua assets
 
-desenhaMinhocas :: [Minhoca] -> [Direcao] -> Int -> Maybe TipoArma -> Int -> Maybe Direcao -> Estado -> Assets -> Picture
-desenhaMinhocas minhocas direcoes indiceAtivo armaSelecionada timer direcaoTiro estado assets =
-    Pictures [desenhaMinhoca m d (i == indiceAtivo) armaSelecionada timer direcaoTiro estado assets
+desenhaMinhocas :: [Minhoca] -> [Direcao] -> Int -> Maybe TipoArma -> Int -> Maybe Direcao -> Estado -> Dimensao -> Assets -> Picture
+desenhaMinhocas minhocas direcoes indiceAtivo arma timer dirAcao estado dim assets =
+    Pictures [desenhaMinhoca m d (i == indiceAtivo) arma timer dirAcao estado dim assets
              | ((m,d), i) <- zip (zip minhocas direcoes) [0..]]
 
-desenhaMinhoca :: Minhoca -> Direcao -> Bool -> Maybe TipoArma -> Int -> Maybe Direcao -> Estado -> Assets -> Picture
-desenhaMinhoca minhoca direcaoLado ativa armaSelecionada timer direcaoTiro estado assets = case posicaoMinhoca minhoca of
-    Nothing -> Blank
-    Just (l, c) ->
-        let (x, y) = coordenadasElemento (mapaEstado estado) (l, c)
-            esq = direcaoLado `elem` [Oeste, Noroeste, Sudoeste]
+desenhaMinhoca :: Minhoca -> Direcao -> Bool -> Maybe TipoArma -> Int -> Maybe Direcao -> Estado -> Dimensao -> Assets -> Picture
+desenhaMinhoca minhoca direcaoLado ativa armaSel timer dirTiro estado dim assets = 
+    case posicaoMinhoca minhoca of
+        Nothing -> Blank
+        Just pos -> 
+            let (x, y) = coordenadasElemento dim pos
+                -- Lado para onde a minhoca está virada
+                esq = direcaoLado `elem` [Oeste, Noroeste, Sudoeste]
+                imagemFinal = case vidaMinhoca minhoca of
+                    Morta -> imagemLapide assets
+                    Viva _ -> decideImagemMinhoca esq ativa armaSel timer dirTiro minhoca estado assets
+            in Translate x y imagemFinal
+
+decideImagemMinhoca :: Bool -> Bool -> Maybe TipoArma -> Int -> Maybe Direcao -> Minhoca -> Estado -> Assets -> Picture
+decideImagemMinhoca esq ativa armaSel timer dirTiro minhoca estado assets
+    | ativa && isJust armaSel && timer > 0 = 
+        let arma = fromJust armaSel
+            dir = fromMaybe (if esq then Oeste else Este) dirTiro
+
+            miraEsq = if dir `elem` [Norte, Sul] then esq 
+                      else dir `elem` [Oeste, Noroeste, Sudoeste]
             
-            imgBase = if esq then imagemMinhocaEsquerda assets 
-                      else imagemMinhocaDireita assets
-            imgSalto = if esq then imagemMinhocaSaltarE assets 
-                       else imagemMinhocaSaltarD assets
+            anguloBase = direcaoParaAngulo dir
+            angulo = if dir `elem` [Norte, Sul] 
+                     then (if miraEsq then -anguloBase else anguloBase) 
+                     else 0
+        in case arma of
+            Bazuca     -> Rotate angulo (if miraEsq then imagemMinhocaComBazucaE assets else imagemMinhocaComBazucaD assets)
+            Jetpack    -> if miraEsq then imagemMinhocaComJetPackE assets else imagemMinhocaComJetPackD assets
+            Escavadora -> if miraEsq then imagemMinhocaComEscavadoraE assets else imagemMinhocaComEscavadoraD assets
+            Mina       -> imagemMinhocaComMina assets
+            Dinamite   -> imagemMinhocaComDinamite assets
+    | minhocaNoAr minhoca estado = if esq then imagemMinhocaSaltarE assets else imagemMinhocaSaltarD assets
+    | otherwise = if esq then imagemMinhocaEsquerda assets else imagemMinhocaDireita assets
 
-            imagemAcao = case armaSelecionada of
-                Just Bazuca -> 
-                    let dirFinal = fromMaybe direcaoLado direcaoTiro 
-                        angulo = direcaoParaAngulo dirFinal
-                        imgBazuca = if esq then imagemMinhocaComBazucaE assets 
-                                    else imagemMinhocaComBazucaD assets
-                        anguloFinal = if esq then angulo + 180 else angulo
-                    in Rotate anguloFinal imgBazuca
+desenhaObjetos :: [Objeto] -> Dimensao -> Assets -> Picture
+desenhaObjetos objetos dim assets = Pictures [desenhaObjeto o dim assets | o <- objetos]
 
-                Just Escavadora -> if esq then imagemMinhocaComEscavadoraE assets 
-                                   else imagemMinhocaComEscavadoraD assets
-
-                Just Jetpack -> if esq then imagemMinhocaComJetPackE assets 
-                                else imagemMinhocaComJetPackD assets
-
-                Just Dinamite -> imagemMinhocaComDinamite assets 
-
-                Just Mina -> imagemMinhocaComMina assets 
-
-                _ -> imgBase
-
-            imagemFinal = case vidaMinhoca minhoca of
-                Morta -> imagemLapide assets
-                Viva _ ->
-                    if ativa && isJust armaSelecionada && timer > 0 then imagemAcao
-                    else if minhocaNoAr minhoca estado then imgSalto
-                    else imgBase
-
-        in Translate x y imagemFinal
-
-desenhaObjetos :: [Objeto] -> Mapa -> Assets -> Picture
-desenhaObjetos objetos mapa assets = Pictures [desenhaObjeto o mapa assets | o <- objetos]
-
-desenhaObjeto :: Objeto -> Mapa -> Assets -> Picture
-desenhaObjeto (Barril pos explode) mapa assets =
-    let (x, y) = coordenadasElemento mapa pos
+desenhaObjeto :: Objeto -> Dimensao -> Assets -> Picture
+desenhaObjeto (Barril pos explode) dim assets =
+    let (x, y) = coordenadasElemento dim pos
     in Translate x y $ if explode then imagemBarrilExplode assets else imagemBarril assets 
-desenhaObjeto (Disparo pos dir tipo tempo dono) mapa assets =
-    let (x, y) = coordenadasElemento mapa pos
-        anguloBase = direcaoParaAngulo dir
+desenhaObjeto (Disparo pos dir tipo _ _) dim assets =
+    let (x, y) = coordenadasElemento dim pos
+        angulo = direcaoParaAngulo dir
     in case tipo of
-        Bazuca ->
-            Translate x y $ Rotate anguloBase $ imagemMissil assets
-        Mina ->
-            let anguloMina = anguloBase + 90
-            in Translate x y $ Rotate anguloMina $ imagemMina assets   
-        Dinamite ->
-            let anguloDinamite = anguloBase + 90
-            in Translate x y $ Rotate anguloDinamite $ imagemDinamite assets 
-        _ -> Blank
+        Bazuca   -> Translate x y $ Rotate angulo $ imagemMissil assets
+        Mina     -> Translate x y $ Rotate (angulo + 90) $ imagemMina assets   
+        Dinamite -> Translate x y $ Rotate (angulo + 90) $ imagemDinamite assets 
+        _        -> Blank
 
 direcaoParaAngulo :: Direcao -> Float
 direcaoParaAngulo Este = 0
@@ -136,17 +124,17 @@ direcaoParaAngulo Sudoeste = 135
 direcaoParaAngulo Sul = 90
 direcaoParaAngulo Sudeste = 45
 
-desenhaExplosoes :: [(Posicao, Int)] -> Mapa -> Assets -> Picture
-desenhaExplosoes explosoes mapa assets = 
-    Pictures [desenhaExplosao pos t mapa assets | (pos, t) <- explosoes]
+desenhaExplosoes :: [(Posicao, Int)] -> Dimensao -> Assets -> Picture
+desenhaExplosoes explosoes dim assets = 
+    Pictures [desenhaExplosao pos t dim assets | (pos, t) <- explosoes]
 
-desenhaExplosao :: Posicao -> Int -> Mapa -> Assets -> Picture
-desenhaExplosao pos t mapa assets =
-    let (x, y) = coordenadasElemento mapa pos
+desenhaExplosao :: Posicao -> Int -> Dimensao -> Assets -> Picture
+desenhaExplosao pos t dim assets =
+    let (x, y) = coordenadasElemento dim pos
         alpha = fromIntegral t / 10.0 
     in Translate x y $ Color (makeColor 1.0 1.0 1.0 alpha) $ imagemExplosao assets
 
-
+{--
 desenhaInterface :: Worms -> Picture
 desenhaInterface worms = Translate (-200) 185 $ Pictures [fundo, informacao]
     where
@@ -176,20 +164,19 @@ desenhaInterface worms = Translate (-200) 185 $ Pictures [fundo, informacao]
 imagemDaArma :: Maybe TipoArma -> Assets -> Picture
 imagemDaArma Nothing _ = Blank  
 imagemDaArma (Just arma) assets = case arma of
-    Bazuca -> imagemMissil assets   
-    Mina -> imagemMina assets     
-    Dinamite -> imagemDinamite assets   
-    Jetpack -> imagemMinhocaComJetPack assets 
-    Escavadora -> imagemMinhocaComEscavadora assets 
+    Bazuca -> imagemMinhocaComBazucaD assets   
+    Mina -> imagemMinhocaComMina assets     
+    Dinamite -> imagemMinhocaComDinamite assets   
+    Jetpack -> imagemMinhocaComJetPackD assets 
+    Escavadora -> imagemMinhocaComEscavadoraD assets 
     _ -> Blank
 
 obterMunicoes :: Minhoca -> Maybe TipoArma -> String
 obterMunicoes _ Nothing = "" 
 obterMunicoes m (Just arma) = case arma of
-    Bazuca     -> show (bazucaMinhoca m)
-    Mina       -> show (minaMinhoca m)
-    Dinamite   -> show (dinamiteMinhoca m)
-    Jetpack    -> show (jetpackMinhoca m)
+    Bazuca -> show (bazucaMinhoca m)
+    Mina -> show (minaMinhoca m)
+    Dinamite -> show (dinamiteMinhoca m)
+    Jetpack -> show (jetpackMinhoca m)
     Escavadora -> show (escavadoraMinhoca m)
-
-
+--}

@@ -46,7 +46,7 @@ executaAcao jogada worms =
                 let novoEstado = efetuaJogada n jogada estadoAtual
 
                     (novoTimer, direcaoAcao) = case jogada of
-                        Dispara _ d -> (1, Just d)
+                        Dispara _ d -> (2, Just d)
                         _ -> (wTimerAcao worms, Nothing)
 
                     wormsComDirecao = case jogada of
@@ -66,11 +66,12 @@ mudaDirecaoVisual d worms =
     let novasDir = atualizaIndiceLista (wMinhocaAtiva worms) d (wDirecoes worms)
     in worms {wDirecoes = novasDir}
 
-mudaMinhocaAtiva :: Worms -> Worms
 mudaMinhocaAtiva worms =
-    let n = length (minhocasEstado (wEstado worms))
-        n' = (wMinhocaAtiva worms + 1) `mod` n
-    in worms {wMinhocaAtiva = n', wArmaASerUtilizada = Nothing}
+    let minhocas = minhocasEstado (wEstado worms)
+        n = length minhocas
+    in if n == 0 then worms 
+       else let n' = (wMinhocaAtiva worms + 1) `mod` n
+            in worms {wMinhocaAtiva = n', wArmaASerUtilizada = Nothing}
 
 mudaArma :: Maybe TipoArma -> Worms -> Worms
 mudaArma arma worms = worms {wArmaASerUtilizada = arma}
