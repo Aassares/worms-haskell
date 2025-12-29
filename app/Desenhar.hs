@@ -27,9 +27,8 @@ desenha worms =
             estado
             dim      
             assets,
-        desenhaExplosoes (wExplosoes worms) dim assets
+        desenhaExplosoes (wExplosoes worms) dim assets, 
         desenhaInterface worms 
-        desenhaBarra (wMinhocaAtiva worms) (wArmaASerUtilizada worms) (wAssets worms)
     ]
 
 tamanhoBloco :: Float
@@ -82,20 +81,18 @@ decideImagemMinhoca esq ativa armaSel timer dirTiro minhoca estado assets
     | ativa && isJust armaSel && timer > 0 = 
         let arma = fromJust armaSel
             dir = fromMaybe (if esq then Oeste else Este) dirTiro
-
             miraEsq = if dir `elem` [Norte, Sul] then esq 
                       else dir `elem` [Oeste, Noroeste, Sudoeste]
-            
             anguloBase = direcaoParaAngulo dir
             angulo = if dir `elem` [Norte, Sul] 
                      then (if miraEsq then -anguloBase else anguloBase) 
                      else 0
         in case arma of
-            Bazuca     -> Rotate angulo (if miraEsq then imagemMinhocaComBazucaE assets else imagemMinhocaComBazucaD assets)
-            Jetpack    -> if miraEsq then imagemMinhocaComJetPackE assets else imagemMinhocaComJetPackD assets
+            Bazuca -> Rotate angulo (if miraEsq then imagemMinhocaComBazucaE assets else imagemMinhocaComBazucaD assets)
+            Jetpack -> if miraEsq then imagemMinhocaComJetPackE assets else imagemMinhocaComJetPackD assets
             Escavadora -> if miraEsq then imagemMinhocaComEscavadoraE assets else imagemMinhocaComEscavadoraD assets
-            Mina       -> imagemMinhocaComMina assets
-            Dinamite   -> imagemMinhocaComDinamite assets
+            Mina -> imagemMinhocaComMina assets
+            Dinamite -> imagemMinhocaComDinamite assets
     | minhocaNoAr minhoca estado = if esq then imagemMinhocaSaltarE assets else imagemMinhocaSaltarD assets
     | otherwise = if esq then imagemMinhocaEsquerda assets else imagemMinhocaDireita assets
 
@@ -110,10 +107,10 @@ desenhaObjeto (Disparo pos dir tipo _ _) dim assets =
     let (x, y) = coordenadasElemento dim pos
         angulo = direcaoParaAngulo dir
     in case tipo of
-        Bazuca   -> Translate x y $ Rotate angulo $ imagemMissil assets
-        Mina     -> Translate x y $ Rotate (angulo + 90) $ imagemMina assets   
+        Bazuca -> Translate x y $ Rotate angulo $ imagemMissil assets
+        Mina -> Translate x y $ Rotate (angulo + 90) $ imagemMina assets   
         Dinamite -> Translate x y $ Rotate (angulo + 90) $ imagemDinamite assets 
-        _        -> Blank
+        _ -> Blank
 
 direcaoParaAngulo :: Direcao -> Float
 direcaoParaAngulo Este = 0
@@ -137,48 +134,43 @@ desenhaExplosao pos t dim assets =
 
 desenhaInterface :: Worms -> Picture
 desenhaInterface worms = Pictures [
-    Translate posX (posY - (fromIntegral i * 55)) (desenhaBarra m armaParaEstaMinhoca assets)
+    Translate posX (posY - (fromIntegral i * 65)) (desenhaBarra m armaParaEstaMinhoca assets)
     | (i, m) <- zip [0..] listaMinhocas,
       let armaParaEstaMinhoca = if i == indiceAtivo then armaAtual else Nothing
     ]
     where
-        listaMinhocas = minhocasEstado (wEstado worms)or
+        listaMinhocas = minhocasEstado (wEstado worms) 
         indiceAtivo = wMinhocaAtiva worms    
         armaAtual = wArmaASerUtilizada worms 
-        
         assets = wAssets worms
         mapa = mapaEstado (wEstado worms)
-        
-        (x, y) = coordenadasElemento mapa (0, 0)
-        
-        posX = x + 150 
-        posY = y - 70
-
+        dimensao = dimensaoMatriz mapa 
+        (x, y) = coordenadasElemento dimensao (0, 0) 
+        posX = x + 100 
+        posY = y - 50
 
 desenhaBarra :: Minhoca -> Maybe TipoArma -> Assets -> Picture
-desenhaBarra m arma assets = Pictures [ desenhoVida, desenhoIcone, desenhoQtd]
+desenhaBarra m arma assets = Pictures [desenhoVida, desenhoIcone, desenhoQtd]
     where
-        
         vidaAtual = case vidaMinhoca m of
-            Viva v -> v
-            Morta  -> 0
-
+            Viva v -> fromIntegral v
+            Morta -> 0
         
-        imgVida = case vidaAtual of
-            v | v > 75 -> barraVerde assets   
-            v | v > 50 -> barraAmarela assets  
-            v | v > 25 -> barraLaranja assets  
-            v | v > 0 ->  barraVermelha assets 
-            v | v == 0 -> barraMorta assets   
+        corVida | vidaAtual > 75 = green
+                | vidaAtual > 50 = yellow
+                | vidaAtual > 25 = orange
+                | vidaAtual > 0  = red
+                | otherwise = greyN 0.5
+        
+        desenhoVida = Pictures [
+                Color black (rectangleWire 104 14),
+                Translate ((vidaAtual - 100) / 2 ) 0 $ Color corVida (rectangleSolid vidaAtual 10)
+            ]
 
         textoMunicoes = obterMunicoes m arma
         imgArma = imagemDaArma arma assets
-        
-        desenhoVida = Translate 0 0 $ Scale 1.0 1.0 imgVida 
-       
-        desenhoIcone = Translate 170 48 $ Scale 0.6 0.6 imgArma
-
-        desenhoQtd = Translate 200 38 $ Scale 0.12 0.12 $ Color yellow $ Text textoMunicoes
+        desenhoIcone = Translate 80 0 $ Scale 0.4 0.4 imgArma
+        desenhoQtd = Translate 110 (-5) $ Scale 0.15 0.15 $ Color white $ Text textoMunicoes
 
 imagemDaArma :: Maybe TipoArma -> Assets -> Picture
 imagemDaArma Nothing _ = Blank  
@@ -188,7 +180,6 @@ imagemDaArma (Just arma) assets = case arma of
     Dinamite -> imagemMinhocaComDinamite assets   
     Jetpack -> imagemMinhocaComJetPackD assets 
     Escavadora -> imagemMinhocaComEscavadoraD assets 
-    _ -> Blank
 
 obterMunicoes :: Minhoca -> Maybe TipoArma -> String
 obterMunicoes _ Nothing = "" 
