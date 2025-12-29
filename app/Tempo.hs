@@ -16,7 +16,7 @@ reageTempo _ worms =
 
         novasExplosoes = concat [map fst danos | Right danos <- resultados]
         
-        explosoesVisuais = [(pos, 10) | pos <- novasExplosoes] 
+        explosoesVisuais = [(pos, 1) | pos <- novasExplosoes] 
                         ++ [(pos, t - 1) | (pos, t) <- wExplosoes worms, t > 0]
 
         novoEstado = avancaEstado estadoAtual

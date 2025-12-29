@@ -24,16 +24,24 @@ fr = 2
 estado :: Estado 
 estado = Estado
     { mapaEstado =
-        [[Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar]
-        ,[Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar]
-        ,[Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar]
-        ,[Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar]
-        ,[Terra,Terra,Terra,Terra,Terra,Terra,Ar,Ar,Ar,Ar]
-        ,[Pedra,Pedra,Pedra,Pedra,Pedra,Pedra,Agua,Agua,Agua,Agua]
+        [[Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar]
+        ,[Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar]
+        ,[Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar]
+        ,[Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar]
+        ,[Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar]
+        ,[Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar]
+        ,[Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar]
+        ,[Terra,Terra,Terra,Terra,Terra,Terra,Terra,Terra,Terra,Terra,Terra,Terra,Terra,Agua,Agua,Agua,Agua,Agua,Agua,Terra]
+        ,[Pedra,Pedra,Pedra,Pedra,Pedra,Pedra,Pedra,Pedra,Pedra,Pedra,Pedra,Pedra,Pedra,Pedra,Agua,Agua,Agua,Agua,Agua,Pedra]
+        ,[Pedra,Pedra,Pedra,Pedra,Pedra,Pedra,Pedra,Pedra,Pedra,Pedra,Pedra,Pedra,Pedra,Pedra,Pedra,Agua,Agua,Agua,Agua,Pedra]
         ]
-    , objetosEstado = []
+    , objetosEstado =
+        [Barril {posicaoBarril = (6,6), explodeBarril = False}
+        ,Barril {posicaoBarril = (6,19), explodeBarril = False}
+        ]
     , minhocasEstado =
-        [Minhoca {posicaoMinhoca = Just (3,1), vidaMinhoca = Viva 100, jetpackMinhoca = 10, escavadoraMinhoca = 10, bazucaMinhoca = 10, minaMinhoca = 10, dinamiteMinhoca = 10}
+        [Minhoca {posicaoMinhoca = Just (6,3), vidaMinhoca = Viva 100, jetpackMinhoca = 10, escavadoraMinhoca = 10, bazucaMinhoca = 10, minaMinhoca = 10, dinamiteMinhoca = 10}
+        ,Minhoca {posicaoMinhoca = Just (6,12), vidaMinhoca = Viva 100, jetpackMinhoca = 10, escavadoraMinhoca = 10, bazucaMinhoca = 10, minaMinhoca = 10, dinamiteMinhoca = 10}
         ]
     }
 
@@ -49,6 +57,7 @@ main = do
   imgMinhocaSaltarD <- loadBMP "app/assets/m_saltar_d.bmp"
   imgMinhocaSaltarE <- loadBMP "app/assets/m_saltar_e.bmp"
   imgBarril <- loadBMP "app/assets/barril.bmp"
+  imgBarrilExplode <- loadBMP "app/assets/barrilExplode.bmp"
   imgMina <- loadBMP "app/assets/mina.bmp"
   imgDinamite <- loadBMP "app/assets/dinamite.bmp"
   imgMissil <- loadBMP "app/assets/bazuca.bmp"
@@ -71,7 +80,8 @@ main = do
       imagemMinhocaEsquerda = imgMinhocaEsquerda,
       imagemMinhocaSaltarD = imgMinhocaSaltarD,
       imagemMinhocaSaltarE = imgMinhocaSaltarE,
-      imagemBarril = imgBarril, 
+      imagemBarril = imgBarril,
+      imagemBarrilExplode = imgBarrilExplode, 
       imagemMina = imgMina, 
       imagemDinamite = imgDinamite,
       imagemMissil = imgMissil,  

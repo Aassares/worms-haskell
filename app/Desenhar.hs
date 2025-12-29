@@ -21,7 +21,7 @@ desenha worms = Pictures [
         (wDirecaoAcao worms) 
         (wEstado worms)      
         (wAssets worms),
-    desenhaInterface worms,
+    --desenhaInterface worms,
     desenhaExplosoes (wExplosoes worms) (mapaEstado (wEstado worms)) (wAssets worms)
     ]
 
@@ -111,7 +111,7 @@ desenhaObjetos objetos mapa assets = Pictures [desenhaObjeto o mapa assets | o <
 desenhaObjeto :: Objeto -> Mapa -> Assets -> Picture
 desenhaObjeto (Barril pos explode) mapa assets =
     let (x, y) = coordenadasElemento mapa pos
-    in Translate x y $ imagemBarril assets
+    in Translate x y $ if explode then imagemBarrilExplode assets else imagemBarril assets 
 desenhaObjeto (Disparo pos dir tipo tempo dono) mapa assets =
     let (x, y) = coordenadasElemento mapa pos
         anguloBase = direcaoParaAngulo dir
@@ -146,6 +146,8 @@ desenhaExplosao pos t mapa assets =
         alpha = fromIntegral t / 10.0 
     in Translate x y $ Color (makeColor 1.0 1.0 1.0 alpha) $ imagemExplosao assets
 
+
+{--
 desenhaInterface :: Worms -> Picture
 desenhaInterface worms = Translate (-200) 185 $ Pictures [fundo, informacao]
     where
@@ -177,3 +179,4 @@ imagemDaArma (Just arma) assets =
         Jetpack -> imagemMinhocaComJetPackD assets 
         Escavadora -> imagemMinhocaComEscavadoraD assets 
         _ -> Blank
+--}
