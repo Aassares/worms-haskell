@@ -9,6 +9,7 @@ data Assets = Assets {
     , imagemPedra :: Picture 
     , imagemAgua ::Picture
     , imagemBarril :: Picture 
+    , imagemBarrilExplode :: Picture 
     , imagemMina :: Picture 
     , imagemDinamite :: Picture 
     , imagemMissil :: Picture 
@@ -26,6 +27,11 @@ data Assets = Assets {
     , imagemMinhocaSaltarE :: Picture 
     , imagemLapide :: Picture
     , imagemExplosao :: Picture
+    , barraVerde :: Picture 
+    , barraAmarela :: Picture 
+    , barraLaranja :: Picture 
+    , barraVermelha :: Picture 
+    , barraMorta :: Picture 
     }
 
 data Worms = Worms {

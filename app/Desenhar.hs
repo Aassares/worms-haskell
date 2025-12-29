@@ -111,7 +111,7 @@ desenhaObjetos objetos mapa assets = Pictures [desenhaObjeto o mapa assets | o <
 desenhaObjeto :: Objeto -> Mapa -> Assets -> Picture
 desenhaObjeto (Barril pos explode) mapa assets =
     let (x, y) = coordenadasElemento mapa pos
-    in Translate x y $ imagemBarril assets
+    in Translate x y $ if explode then imagemBarrilExplode assets else imagemBarril assets 
 desenhaObjeto (Disparo pos dir tipo tempo dono) mapa assets =
     let (x, y) = coordenadasElemento mapa pos
         anguloBase = direcaoParaAngulo dir
@@ -146,31 +146,55 @@ desenhaExplosao pos t mapa assets =
         alpha = fromIntegral t / 10.0 
     in Translate x y $ Color (makeColor 1.0 1.0 1.0 alpha) $ imagemExplosao assets
 
+
 desenhaInterface :: Worms -> Picture
-desenhaInterface worms = Translate (-200) 185 $ Pictures [fundo, informacao]
+desenhaInterface worms = Pictures [
+    Translate posX (posY - (fromIntegral i * 55)) (desenhaBarra m armaParaEstaMinhoca assets)
+    | (i, m) <- zip [0..] listaMinhocas,
+      let armaParaEstaMinhoca = if i == indiceAtivo then armaAtual else Nothing
+    ]
     where
-        estadoAtual = wEstado worms
-        minhoca = minhocasEstado estadoAtual !! wMinhocaAtiva worms
+        listaMinhocas = minhocasEstado (wEstado worms)
+        indiceAtivo = wMinhocaAtiva worms     -- <--- Índice da minhoca que está a jogar agora
+        armaAtual = wArmaASerUtilizada worms  -- <--- Arma que o jogador escolheu
+        
         assets = wAssets worms
-        armaAtual = wArmaASerUtilizada worms 
+        mapa = mapaEstado (wEstado worms)
+        
+        (x, y) = coordenadasElemento mapa (0, 0)
+        
+        posX = x + 150 
+        posY = y - 70
 
-        textoVida = case vidaMinhoca minhoca of
-            Viva v -> "VIDA: " ++ show v
-            Morta  -> "MORTA"
 
-        textoMunicoes = obterMunicoes minhoca armaAtual
+desenhaBarra :: Minhoca -> Maybe TipoArma -> Assets -> Picture
+desenhaBarra m arma assets = Pictures [ desenhoVida, desenhoIcone, desenhoQtd]
+    where
+        
+        vidaAtual = case vidaMinhoca m of
+            Viva v -> v
+            Morta  -> 0
 
-        imgArma = imagemDaArma armaAtual assets
+        
+        imgVida = case vidaAtual of
+            v | v > 75 -> barraVerde assets    -- Verde se > 75
+            v | v > 50 -> barraAmarela assets  -- Amarela se > 50
+            v | v > 25 -> barraLaranja assets  -- Laranja se > 25
+            v | v > 0 ->  barraVermelha assets -- Vermelha se < 25 
+            v | v == 0 -> barraMorta assets    -- Morta 
 
-        fundo = Color (makeColorI 0 0 0 150) $ rectangleSolid 300 50
+        textoMunicoes = obterMunicoes m arma
+        imgArma = imagemDaArma arma assets
 
-        desenhoTexto = Translate (-130) (-10) $ Scale 0.10 0.10 $ Color white $ Text textoVida
+        --fundo = Color (makeColorI 0 0 0 150) $ rectangleSolid 300 50
 
-        desenhoIcone = Translate 80 0 $ Scale 0.7 0.7 imgArma
+        
+        desenhoVida = Translate 0 0 $ Scale 1.0 1.0 imgVida 
 
-        desenhoQtd = Translate 100 (-15) $ Scale 0.15 0.15 $ Color yellow $ Text textoMunicoes
+       
+        desenhoIcone = Translate 170 48 $ Scale 0.6 0.6 imgArma
 
-        informacao = Pictures [desenhoTexto, desenhoIcone, desenhoQtd]
+        desenhoQtd = Translate 200 38 $ Scale 0.12 0.12 $ Color yellow $ Text textoMunicoes
 
 imagemDaArma :: Maybe TipoArma -> Assets -> Picture
 imagemDaArma Nothing _ = Blank  
@@ -178,10 +202,9 @@ imagemDaArma (Just arma) assets = case arma of
     Bazuca -> imagemMissil assets   
     Mina -> imagemMina assets     
     Dinamite -> imagemDinamite assets   
-    Jetpack -> imagemMinhocaComJetPack assets 
-    Escavadora -> imagemMinhocaComEscavadora assets 
+    Jetpack -> imagemMinhocaComJetPackD assets 
+    Escavadora -> imagemMinhocaComEscavadoraD assets 
     _ -> Blank
-
 
 obterMunicoes :: Minhoca -> Maybe TipoArma -> String
 obterMunicoes _ Nothing = "" 
@@ -191,12 +214,5 @@ obterMunicoes m (Just arma) = case arma of
     Dinamite   -> show (dinamiteMinhoca m)
     Jetpack    -> show (jetpackMinhoca m)
     Escavadora -> show (escavadoraMinhoca m)
-{-imagemDaArma (Just arma) assets = 
-    case arma of
-        Bazuca -> imagemMinhocaComBazucaD assets   
-        Mina -> imagemMinhocaComMina assets     
-        Dinamite -> imagemMinhocaComDinamite assets   
-        Jetpack -> imagemMinhocaComJetPackD assets 
-        Escavadora -> imagemMinhocaComEscavadoraD assets 
-        _ -> Blank
--}
+
+
