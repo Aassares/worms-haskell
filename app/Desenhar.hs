@@ -172,7 +172,7 @@ desenhaInterface worms = Translate (-200) 185 $ Pictures [fundo, informacao]
 
         informacao = Pictures [desenhoTexto, desenhoIcone, desenhoQtd]
 
-{-imagemDaArma :: Maybe TipoArma -> Assets -> Picture
+imagemDaArma :: Maybe TipoArma -> Assets -> Picture
 imagemDaArma Nothing _ = Blank  
 imagemDaArma (Just arma) assets = case arma of
     Bazuca -> imagemMissil assets   
@@ -181,7 +181,7 @@ imagemDaArma (Just arma) assets = case arma of
     Jetpack -> imagemMinhocaComJetPack assets 
     Escavadora -> imagemMinhocaComEscavadora assets 
     _ -> Blank
--}
+
 
 obterMunicoes :: Minhoca -> Maybe TipoArma -> String
 obterMunicoes _ Nothing = "" 
@@ -191,8 +191,7 @@ obterMunicoes m (Just arma) = case arma of
     Dinamite   -> show (dinamiteMinhoca m)
     Jetpack    -> show (jetpackMinhoca m)
     Escavadora -> show (escavadoraMinhoca m)
-
-imagemDaArma (Just arma) assets = 
+{-imagemDaArma (Just arma) assets = 
     case arma of
         Bazuca -> imagemMinhocaComBazucaD assets   
         Mina -> imagemMinhocaComMina assets     
@@ -200,3 +199,4 @@ imagemDaArma (Just arma) assets =
         Jetpack -> imagemMinhocaComJetPackD assets 
         Escavadora -> imagemMinhocaComEscavadoraD assets 
         _ -> Blank
+-}
