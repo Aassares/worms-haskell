@@ -21,7 +21,7 @@ desenha worms = Pictures [
         (wDirecaoAcao worms) 
         (wEstado worms)      
         (wAssets worms),
-    desenhaInterface worms
+    desenhaInterface worms,
     desenhaExplosoes (wExplosoes worms) (mapaEstado (wEstado worms)) (wAssets worms)
     ]
 
