@@ -11,6 +11,7 @@ import Tarefa1
 import Tarefa2
 import Tarefa3
 import Graphics.Gloss
+import Graphics.Gloss (loadBMP)
 
 janela :: Display
 janela = InWindow "Worms" (1920, 1080) (0, 0)
@@ -30,7 +31,7 @@ estado = Estado
         ,[Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar]
         ,[Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar]
         ,[Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar]
-        ,[Grama,Grama,Grama,Grama,Grama,Grama,Grama,Grama,Grama,Grama,Grama,Grama,Grama,Ar,Ar,Ar,Ar,Ar,Ar,Grama]
+        ,[Magma,Magma,Magma,Magma,Grama,Grama,Grama,Grama,Grama,Grama,Grama,Grama,Grama,Ar,Ar,Ar,Ar,Ar,Ar,Grama]
         ,[Terra,Terra,Terra,Terra,Terra,Terra,Terra,Terra,Terra,Terra,Terra,Terra,Terra,Agua,Agua,Agua,Agua,Agua,Agua,Terra]
         ,[Pedra,Pedra,Pedra,Pedra,Pedra,Pedra,Pedra,Pedra,Pedra,Pedra,Pedra,Pedra,Pedra,Pedra,Agua,Agua,Agua,Agua,Agua,Pedra]
         ,[Pedra,Pedra,Pedra,Pedra,Pedra,Pedra,Pedra,Pedra,Pedra,Pedra,Pedra,Pedra,Pedra,Pedra,Pedra,Agua,Agua,Agua,Agua,Pedra]
@@ -52,6 +53,7 @@ main = do
   imgTerra <- loadBMP "app/assets/terra.bmp"
   imgGrama <- loadBMP "app/assets/grama.bmp"
   imgPedra <- loadBMP "app/assets/pedra.bmp"
+  imgMagma <- loadBMP "app/assets/magma.bmp"
   imgAgua <- loadBMP "app/assets/agua.bmp"
   imgMinhocaDireita <- loadBMP "app/assets/m_direita.bmp"  
   imgMinhocaEsquerda <- loadBMP "app/assets/m_esquerda.bmp" 
@@ -81,7 +83,8 @@ main = do
   let meusAssets = Assets {    
       imagemTerra = imgTerra, 
       imagemGrama = imgGrama,  
-      imagemPedra = imgPedra, 
+      imagemPedra = imgPedra,
+      imagemMagma = imgMagma, 
       imagemAgua = imgAgua,     
       imagemMinhocaDireita = imgMinhocaDireita,
       imagemMinhocaEsquerda = imgMinhocaEsquerda,

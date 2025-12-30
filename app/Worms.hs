@@ -8,6 +8,7 @@ data Assets = Assets {
       imagemTerra :: Picture
     , imagemGrama :: Picture 
     , imagemPedra :: Picture 
+    , imagemMagma :: Picture 
     , imagemAgua ::Picture
     , imagemBarril :: Picture 
     , imagemBarrilExplode :: Picture 

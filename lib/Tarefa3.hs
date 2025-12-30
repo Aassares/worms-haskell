@@ -62,6 +62,8 @@ avancaMinhoca estado _ m@(Minhoca {posicaoMinhoca = Just pos, vidaMinhoca = _}) 
                 Just Agua -> aplicaGravidade estado m pos
                 Just Terra -> m
                 Just Pedra -> m
+                Just Grama -> m 
+                Just Magma -> m
     in case vidaMinhoca minhocaDepois of
         Viva v | v <= 0 -> minhocaDepois {vidaMinhoca = Morta}
         _ -> minhocaDepois
@@ -72,6 +74,7 @@ avancaMinhoca estado _ m@(Minhoca {posicaoMinhoca = Just pos, vidaMinhoca = _}) 
 -- * Se a @posInferior@ for @Agua@: minhoca move-se e morre (@vidaMinhoca = Morta@).
 -- * Se a @posInferior@ for @Ar@: minhoca move-se para lá.
 -- * Se a @posInferior@ for @Terra@ ou @Pedra@: minhoca para de cair (não se move).
+-- | Aplica o efeito da gravidade e o dano do Magma.
 aplicaGravidade :: Estado -> Minhoca -> Posicao -> Minhoca
 aplicaGravidade estado minhoca posicao =
     let mapa = mapaEstado estado
@@ -87,7 +90,13 @@ aplicaGravidade estado minhoca posicao =
                    minhoca {posicaoMinhoca = Just posInferior, vidaMinhoca = Morta}
                else
                    minhoca {posicaoMinhoca = Just posInferior}
-        else minhoca
+        else 
+            let Just terrenoInf = encontraPosicaoMatriz posInferior mapa
+            in case (terrenoInf, vidaMinhoca minhoca) of 
+                (Magma, Viva v) -> 
+                    let vFinal = if v <= 5 then Morta else Viva (v - 5)
+                    in minhoca {vidaMinhoca = vFinal}
+                _ -> minhoca
 
 -- | Função principal de atualização de um @Objeto@.
 -- Retorna @Left Objeto@ se o objeto continuar a existir,
@@ -159,6 +168,8 @@ avancaObjeto estado numObj o@(Disparo pos dir arma tempo dono)
             noChao = case terrenoInferior of
                 Just Terra -> True
                 Just Pedra -> True
+                Just Grama -> True 
+                Just Magma -> True 
                 _ -> False
             
             cimaMinhoca = case [m | m <- minhocasEstado estado, posicaoMinhoca m == Just posInferior] of
@@ -200,6 +211,8 @@ avancaObjeto estado numObj o@(Disparo pos dir arma tempo dono)
                                chaoFinal = case terrenoFinal of
                                                 Just Terra -> True
                                                 Just Pedra -> True
+                                                Just Grama -> True 
+                                                Just Magma -> True 
                                                 _ -> False
                                minhocaFinal = not (ePosicaoMinhocaLivre posFinal (minhocasEstado estado))
                                finalSuportado = chaoFinal || minhocaFinal
@@ -248,7 +261,7 @@ ePosicaoBarrilExplodeLivre pos (_:xs) = ePosicaoBarrilExplodeLivre pos xs
 
 -- | Verifica se a posição está livre para um projétil passar.
 -- Considera livre se:
--- 1. Não é terreno sólido (Pedra/Terra).
+-- 1. Não é terreno sólido (Pedra/Terra/Grama/Magma).
 -- 2. Não tem Barril.
 -- 3. Não tem Minhoca OU tem uma Minhoca que vai cair (terreno abaixo é Ar/Agua).
 ePosicaoLivreParaProjetil :: Posicao -> Estado -> Bool
@@ -322,7 +335,7 @@ minhocaNaArea ((i, m):ims) dono area =
 
 -- | Aplica os @Danos@ de uma /única/ explosão ao @Estado@.
 --
--- 1. Destrói o terreno: Converte @Terra@ em @Ar@ nas posições afetadas
+-- 1. Destrói o terreno: Converte @Terra@ e @Grama@ em @Ar@ nas posições afetadas
 --    (usando @'destroiPosicao'@).
 -- 2. Aplica dano: Subtrai vida às minhocas nas posições afetadas
 --    (usando @'aplicaDanoMinhocas'@).import GHC.IO.Handle.Types (Handle__(Handle__))

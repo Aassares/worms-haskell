@@ -27,8 +27,8 @@ desenha worms =
             estado
             dim      
             assets,
-        desenhaExplosoes (wExplosoes worms) dim assets
-        --desenhaInterface worms 
+        desenhaExplosoes (wExplosoes worms) dim assets,
+        desenhaInterface worms 
     ]
 
 tamanhoBloco :: Float
@@ -60,6 +60,7 @@ desenhaElemento dim linha coluna terreno assets =
         img Terra = imagemTerra assets
         img Grama = imagemGrama assets 
         img Pedra = imagemPedra assets
+        img Magma = imagemMagma assets
         img Agua = imagemAgua assets
 
 desenhaMinhocas :: [Minhoca] -> [Direcao] -> Int -> Maybe TipoArma -> Int -> Maybe Direcao -> Estado -> Dimensao -> Assets -> Picture
@@ -135,7 +136,6 @@ desenhaExplosao pos t dim assets =
         alpha = fromIntegral t / 10.0 
     in Translate x y $ Color (makeColor 1.0 1.0 1.0 alpha) $ imagemExplosao assets
 
-{--
 desenhaInterface :: Worms -> Picture
 desenhaInterface worms = Pictures [
     Translate posX (posY - (fromIntegral i * 30)) (desenhaBarra m armaParaEstaMinhoca assets)
@@ -193,4 +193,3 @@ obterMunicoes m (Just arma) = case arma of
     Dinamite -> show (dinamiteMinhoca m)
     Jetpack -> show (jetpackMinhoca m)
     Escavadora -> show (escavadoraMinhoca m)
---}

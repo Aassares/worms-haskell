@@ -51,7 +51,7 @@ minhocaNoAr minhoca estado = case posicaoMinhoca minhoca of
 -- | Verifica se uma @Minhoca@ está "no chão".
 --
 -- Uma minhoca está no chão se a @Posicao@ imediatamente abaixo (@Sul@)
--- __não__ estiver livre (i.e., é @Terra@, @Pedra@, ou outro objeto/minhoca).
+-- __não__ estiver livre (i.e., é @Terra@, @Pedra@, @Magma@, ou outro objeto/minhoca).
 minhocaNoChao :: Posicao -> Estado -> Bool
 minhocaNoChao posicao estado =
     let posInf = movePosicao Sul posicao
@@ -88,7 +88,7 @@ minhocaTemPosicao minhoca = case posicaoMinhoca minhoca of
 --   * Se o destino estiver bloqueado: a minhoca fica na mesma posição.
 movimentarMinhoca :: Minhoca -> Direcao -> Estado -> Minhoca
 movimentarMinhoca minhoca direcao estado =
-    if not (minhocaViva minhoca ) then minhoca 
+    if not (minhocaViva minhoca) then minhoca 
     else 
         case posicaoMinhoca minhoca of 
             Nothing -> minhoca 
@@ -172,15 +172,15 @@ aplicaJetpack n minhoca destino estado =
 -- | Aplica o efeito /imediato/ da @Escavadora@.
 --
 -- Move a @Minhoca@ para a posição de destino, __destruindo__ o terreno (@'destroiPosicao'@)
--- se este for @Terra@.
+-- se este for @Terra@ ou @Grama@.
 --
--- A @Escavadora@ pode atravessar @Agua@ e @Ar@, mas não @Pedra@.
+-- A @Escavadora@ pode atravessar @Agua@ e @Ar@, mas não @Pedra@ e @Magma@.
 -- Também verifica se a posição está livre de outras minhocas ou barris.
 aplicaEscavadora :: NumMinhoca -> Minhoca -> Posicao -> Estado -> Estado
 aplicaEscavadora n minhoca destino estado =
     let mapa = mapaEstado estado 
         terrenoDestino = encontraPosicaoMatriz destino mapa 
-        movValido = (terrenoDestino /= Just Pedra) &&
+        movValido = terrenoDestino `notElem` [Just Pedra, Just Magma] &&
                     ePosicaoMatrizValida destino mapa && 
                     ePosicaoMinhocaLivre destino (minhocasEstado estado) && 
                     ePosicaoBarrilLivre destino (objetosEstado estado)
@@ -188,8 +188,8 @@ aplicaEscavadora n minhoca destino estado =
         if not movValido then 
             atualizaMinhocaEstado n minhoca estado
         else 
-            let mapaNovo = if terrenoDestino == Just Terra then
-                               destroiPosicao destino mapa 
+            let mapaNovo = if terrenoDestino == Just Terra || terrenoDestino == Just Grama then
+                               destroiPosicao destino mapa
                            else mapa 
                 novaMinhoca = if terrenoDestino == Just Agua then
                                 minhoca {posicaoMinhoca = Just destino, vidaMinhoca = Morta}

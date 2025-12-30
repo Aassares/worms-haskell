@@ -23,8 +23,10 @@ data Terreno
     | Terra
     -- | Terreno opaco e indestrutivel.
     | Pedra
-
-    | Grama 
+    -- | Terreno opaco e destrutivel.
+    | Grama
+    -- | Terreno opaco e indestrutivel. Causa 5 de dano por tick a quem estiver por cima.
+    | Magma   
     deriving (Eq,Ord,Show,Read,Enum)
 
 -- | O mapa do jogo é uma matriz de terrenos.

@@ -52,7 +52,7 @@ eObjetosValidos (x:xs) estado = (objetoValido x (mapaEstado estado) && posObjeto
 -- Regras:
 --
 -- * @Barril@: Tem de estar numa posição válida e livre (@Ar@ ou @Agua@).
--- * @Disparo@ (@Bazuca@): Pode estar numa posição opaca (@Terra@/@Pedra@) __SE__
+-- * @Disparo@ (@Bazuca@): Pode estar numa posição opaca (@Terra@/@Grama@/@Pedra@/@Magma@) __SE__
 --   a posição anterior (de onde veio, ver @'opostaDirecao'@) for livre.
 -- * Outros @Disparo@s: Têm de estar numa posição válida e livre.
 objetoValido :: Objeto -> Mapa -> Bool

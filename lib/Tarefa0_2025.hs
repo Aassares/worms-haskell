@@ -35,17 +35,19 @@ eTerrenoDestrutivel Ar = False
 eTerrenoDestrutivel Agua = False
 eTerrenoDestrutivel Terra = True
 eTerrenoDestrutivel Pedra = False
-eTerrenoDestrutivel Grama = True 
+eTerrenoDestrutivel Grama = True
+eTerrenoDestrutivel Magma = False  
 
 -- | Verifica se um tipo de terreno é opaco, i.e., não permite que objetos ou minhocas se encontrem por cima dele.
 --
--- __NB:__ Apenas @Terra@, @Grama@ ou @Pedra@ são opacos.
+-- __NB:__ Apenas @Terra@, @Grama@, @Pedra@ e @Magma@ são opacos.
 eTerrenoOpaco :: Terreno -> Bool
 eTerrenoOpaco Ar = False
 eTerrenoOpaco Agua = False
 eTerrenoOpaco Terra = True
 eTerrenoOpaco Pedra = True
 eTerrenoOpaco Grama = True  
+eTerrenoOpaco Magma = True  
 
 -- | Verifica se uma posição do mapa está livre, i.e., pode ser ocupada por um objeto ou minhoca.
 --
