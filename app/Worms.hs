@@ -41,6 +41,9 @@ data Assets = Assets {
     , barraVermelha :: Picture 
     , barraMorta :: Picture 
     }
+    
+data Cena = MenuPrincipal | SelecaoMapa | EmJogo 
+            deriving (Eq)
 
 data Worms = Worms {
     wEstado :: Estado,
@@ -51,5 +54,7 @@ data Worms = Worms {
     wTimerAcao :: Int,
     wDirecaoAcao :: Maybe Direcao,
     wExplosoes :: [(Posicao, Int)],
-    wNoMenu :: Bool
+    wCena :: Cena, 
+    wListaMapas :: [Estado],
+    wIndiceMapa :: Int 
   }

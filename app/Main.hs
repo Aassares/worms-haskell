@@ -46,6 +46,33 @@ estado = Estado
         ]
     }
 
+estado2 :: Estado 
+estado2 = Estado
+    { mapaEstado =
+        [[Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar]
+        ,[Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar]
+        ,[Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar]
+        ,[Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar]
+        ,[Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar]
+        ,[Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar]
+        ,[Grama,Grama,Grama,Grama,Grama,Grama,Grama,Grama,Nuvem,Nuvem,Nuvem,Nuvem,Nuvem,Ar,Ar,Ar,Ar,Ar,Ar,Nuvem]
+        ,[Terra,Terra,Terra,Terra,Terra,Terra,Terra,Terra,Terra,Terra,Terra,Terra,Terra,Agua,Agua,Agua,Agua,Agua,Agua,Terra]
+        ,[Pedra,Pedra,Pedra,Pedra,Pedra,Pedra,Pedra,Pedra,Pedra,Pedra,Pedra,Pedra,Pedra,Pedra,Agua,Agua,Agua,Agua,Agua,Pedra]
+        ,[Pedra,Pedra,Pedra,Pedra,Pedra,Pedra,Pedra,Pedra,Pedra,Pedra,Pedra,Pedra,Pedra,Pedra,Pedra,Agua,Agua,Agua,Agua,Pedra]
+        ]
+    , objetosEstado =
+        [Barril {posicaoBarril = (5,6), explodeBarril = False}
+        ,Barril {posicaoBarril = (5,19), explodeBarril = False}
+        ]
+    , minhocasEstado =
+        [Minhoca {posicaoMinhoca = Just (5,3), vidaMinhoca = Viva 100, jetpackMinhoca = 10, escavadoraMinhoca = 10, bazucaMinhoca = 10, minaMinhoca = 10, dinamiteMinhoca = 10, excaliburMinhoca = 0}
+        ,Minhoca {posicaoMinhoca = Just (5,12), vidaMinhoca = Viva 100, jetpackMinhoca = 10, escavadoraMinhoca = 10, bazucaMinhoca = 10, minaMinhoca = 10, dinamiteMinhoca = 10, excaliburMinhoca = 0}
+        ]
+    }
+
+listaMapas :: [Estado]
+listaMapas = [estado, estado2]
+
 -- | Função principal que invoca o Gloss para correr o jogo.
 main :: IO ()
 main = do
@@ -126,4 +153,6 @@ main = do
   }
 
   let direcoesIniciais = replicate (length (minhocasEstado estado)) Este 
-  play janela fundo fr (Worms estado meusAssets 0 Nothing direcoesIniciais 0 Nothing [] True) desenha reageEventos reageTempo
+  play janela fundo fr 
+       (Worms (head listaMapas) meusAssets 0 Nothing direcoesIniciais 0 Nothing [] MenuPrincipal listaMapas 0) 
+       desenha reageEventos reageTempo

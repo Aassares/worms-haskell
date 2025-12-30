@@ -8,16 +8,38 @@ import Tarefa0_geral
 import Tarefa0_2025
 
 reageEventos :: Event -> Worms -> Worms
+reageEventos ev worms = case wCena worms of
+    MenuPrincipal -> reageMenu ev worms
+    SelecaoMapa -> reageSelecao ev worms
+    EmJogo -> reageEventosJogo ev worms
 
-reageEventos (EventKey (SpecialKey KeyEnter) Down _ _) worms = 
-    worms { wNoMenu = False }
+reageMenu :: Event -> Worms -> Worms
+reageMenu (EventKey (SpecialKey KeyEnter) Down _ _) worms = 
+    worms { wCena = SelecaoMapa }
+reageMenu _ worms = worms
 
-reageEventos ev worms 
-    | wNoMenu worms = worms 
-    | otherwise = reageEventosJogo ev worms
+reageSelecao :: Event -> Worms -> Worms
+reageSelecao (EventKey (SpecialKey KeyUp) Down _ _) worms =
+    let novoIdx = (wIndiceMapa worms - 1) `mod` length (wListaMapas worms)
+    in worms { wIndiceMapa = novoIdx }
+
+reageSelecao (EventKey (SpecialKey KeyDown) Down _ _) worms =
+    let novoIdx = (wIndiceMapa worms + 1) `mod` length (wListaMapas worms)
+    in worms { wIndiceMapa = novoIdx }
+
+reageSelecao (EventKey (SpecialKey KeyEnter) Down _ _) worms =
+    let mapaEscolhido = (wListaMapas worms) !! (wIndiceMapa worms)
+        novasDir = replicate (length (minhocasEstado mapaEscolhido)) Este 
+    in worms { 
+        wCena = EmJogo, 
+        wEstado = mapaEscolhido, 
+        wDirecoes = novasDir,
+        wMinhocaAtiva = 0 
+    }
+
+reageSelecao _ worms = worms
 
 reageEventosJogo :: Event -> Worms -> Worms
-
 reageEventosJogo (EventKey (Char '1') Down _ _) worms = mudaMinhocaAtiva worms
 reageEventosJogo (EventKey (Char '2') Down _ _) worms = mudaArma (Just Bazuca) worms
 reageEventosJogo (EventKey (Char '3') Down _ _) worms = mudaArma (Just Escavadora) worms
@@ -35,9 +57,9 @@ reageEventosJogo (EventKey (Char 'q') Down _ _) worms = decideAcao Noroeste worm
 reageEventosJogo (EventKey (Char 'e') Down _ _) worms = decideAcao Nordeste worms
 reageEventosJogo (EventKey (Char 'z') Down _ _) worms = decideAcao Sudoeste worms
 reageEventosJogo (EventKey (Char 'c') Down _ _) worms = decideAcao Sudeste worms
-
 reageEventosJogo _ worms = worms
 
+-- | Funções auxiliares (Sem alterações)
 decideAcao :: Direcao -> Worms -> Worms
 decideAcao dir worms =
     case wArmaASerUtilizada worms of
@@ -49,33 +71,29 @@ executaAcao jogada worms =
     let n = wMinhocaAtiva worms
         estadoAtual = wEstado worms
         minhocaAtiva = minhocasEstado estadoAtual !! n
-    in
-        case jogada of
-            Dispara arma _ | not (disparoValido n arma minhocaAtiva estadoAtual) -> worms
-            _ ->
-                let novoEstado = efetuaJogada n jogada estadoAtual
-
-                    (novoTimer, direcaoAcao) = case jogada of
-                        Dispara _ d -> (2, Just d)
-                        _ -> (wTimerAcao worms, Nothing)
-
-                    wormsComDirecao = case jogada of
-
-                        Move d | d `notElem` [Norte, Sul] -> mudaDirecaoVisual d worms
-                        Dispara _ d | d `notElem` [Norte, Sul] -> mudaDirecaoVisual d worms
-                        _ -> worms
-
-                in wormsComDirecao {
-                    wEstado = novoEstado,
-                    wTimerAcao = novoTimer,
-                    wDirecaoAcao = direcaoAcao
-                }
+    in case jogada of
+        Dispara arma _ | not (disparoValido n arma minhocaAtiva estadoAtual) -> worms
+        _ ->
+            let novoEstado = efetuaJogada n jogada estadoAtual
+                (novoTimer, direcaoAcao) = case jogada of
+                    Dispara _ d -> (2, Just d)
+                    _ -> (wTimerAcao worms, Nothing)
+                wormsComDirecao = case jogada of
+                    Move d | d `notElem` [Norte, Sul] -> mudaDirecaoVisual d worms
+                    Dispara _ d | d `notElem` [Norte, Sul] -> mudaDirecaoVisual d worms
+                    _ -> worms
+            in wormsComDirecao {
+                wEstado = novoEstado,
+                wTimerAcao = novoTimer,
+                wDirecaoAcao = direcaoAcao
+            }
 
 mudaDirecaoVisual :: Direcao -> Worms -> Worms
 mudaDirecaoVisual d worms =
     let novasDir = atualizaIndiceLista (wMinhocaAtiva worms) d (wDirecoes worms)
     in worms {wDirecoes = novasDir}
 
+mudaMinhocaAtiva :: Worms -> Worms
 mudaMinhocaAtiva worms =
     let minhocas = minhocasEstado (wEstado worms)
         n = length minhocas

@@ -10,10 +10,12 @@ import Data.Maybe
 import Tarefa0_geral (encontraPosicaoMatriz, movePosicao)
 
 desenha :: Worms -> Picture
-desenha worms = 
-    if wNoMenu worms 
-    then desenhaMenu (wAssets worms)
-    else 
+desenha worms = case wCena worms of
+    MenuPrincipal -> desenhaMenu (wAssets worms)
+    
+    SelecaoMapa   -> desenhaSelecao worms
+    
+    EmJogo        -> 
         let estado = wEstado worms
             mapa = mapaEstado estado
             assets = wAssets worms
@@ -239,4 +241,17 @@ desenhaMenu assets = Pictures [
     Translate (-350) 100 $ Scale 0.6 0.6 $ Color white $ Text "Wormy",
     Translate (-300) (-50) $ Scale 0.3 0.3 $ Color white $ Text "Press Enter...",
     Translate 0 (-200) $ Scale 3 3 $ desenhaGema 0 True
+    ]
+
+desenhaSelecao :: Worms -> Picture
+desenhaSelecao worms = Pictures [
+    Color (makeColorI 20 20 30 255) $ rectangleSolid 2000 2000,
+    Translate (-200) 200 $ Scale 0.4 0.4 $ Color white $ Text "Choose the map:",
+    Pictures [ 
+        Translate (-150) (100 - fromIntegral i * 60) $ 
+        Scale 0.2 0.2 $ Color (if i == wIndiceMapa worms then yellow else white) $ 
+        Text ("Mapa " ++ show (i + 1))
+        | i <- [0..length (wListaMapas worms) - 1]
+    ],
+    Translate 0 (-250) $ Scale 0.15 0.15 $ Color white $ Text "Arrows and Enter"
     ]
