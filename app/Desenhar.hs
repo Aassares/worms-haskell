@@ -67,20 +67,25 @@ desenhaElemento dim linha coluna terreno assets =
 
 desenhaMinhocas :: [Minhoca] -> [Direcao] -> Int -> Maybe TipoArma -> Int -> Maybe Direcao -> Estado -> Dimensao -> Assets -> Picture
 desenhaMinhocas minhocas direcoes indiceAtivo arma timer dirAcao estado dim assets =
-    Pictures [desenhaMinhoca m d (i == indiceAtivo) arma timer dirAcao estado dim assets
+    Pictures [desenhaMinhoca m d i (i == indiceAtivo) arma timer dirAcao estado dim assets
              | ((m,d), i) <- zip (zip minhocas direcoes) [0..]]
 
-desenhaMinhoca :: Minhoca -> Direcao -> Bool -> Maybe TipoArma -> Int -> Maybe Direcao -> Estado -> Dimensao -> Assets -> Picture
-desenhaMinhoca minhoca direcaoLado ativa armaSel timer dirTiro estado dim assets = 
+desenhaMinhoca :: Minhoca -> Direcao -> Int -> Bool -> Maybe TipoArma -> Int -> Maybe Direcao -> Estado -> Dimensao -> Assets -> Picture
+desenhaMinhoca minhoca direcaoLado indice ativa armaSel timer dirTiro estado dim assets = 
     case posicaoMinhoca minhoca of
         Nothing -> Blank
         Just pos -> 
             let (x, y) = coordenadasElemento dim pos
                 esq = direcaoLado `elem` [Oeste, Noroeste, Sudoeste]
-                imagemFinal = case vidaMinhoca minhoca of
+                imagemBase = case vidaMinhoca minhoca of
                     Morta -> imagemLapide assets
                     Viva _ -> decideImagemMinhoca esq ativa armaSel timer dirTiro minhoca estado assets
-            in Translate x y imagemFinal
+                
+                marcador = if minhocaViva minhoca 
+                           then Translate 0 50 $ desenhaGema indice ativa 
+                           else Blank
+                           
+            in Translate x y $ Pictures [imagemBase, marcador]
 
 decideImagemMinhoca :: Bool -> Bool -> Maybe TipoArma -> Int -> Maybe Direcao -> Minhoca -> Estado -> Assets -> Picture
 decideImagemMinhoca esq ativa armaSel timer dirTiro minhoca estado assets
@@ -152,9 +157,24 @@ desenhaExplosao pos t dim assets =
         alpha = fromIntegral t / 10.0 
     in Translate x y $ Color (makeColor 1.0 1.0 1.0 alpha) $ imagemExplosao assets
 
+corDaMinhoca :: Int -> Color
+corDaMinhoca 0 = red
+corDaMinhoca 1 = azure
+corDaMinhoca 2 = orange
+corDaMinhoca 3 = green
+corDaMinhoca _ = white
+
+desenhaGema :: Int -> Bool -> Picture
+desenhaGema indice ativa = Pictures [
+    if ativa then Color (withAlpha 0.3 white) $ thickCircle 0 15 else Blank,
+    Color (if ativa then white else (corDaMinhoca indice)) $ Rotate 45 $ rectangleWire 14 14,
+    Color (corDaMinhoca indice) $ Rotate 45 $ rectangleSolid 10 10,
+    Translate 2 2 $ Color (withAlpha 0.6 white) $ rectangleSolid 3 3
+    ]
+
 desenhaInterface :: Worms -> Picture
 desenhaInterface worms = Pictures [
-    Translate posX (posY - (fromIntegral i * 30)) (desenhaBarra m armaParaEstaMinhoca assets)
+    Translate posX (posY - (fromIntegral i * 35)) (desenhaBarra i m (i == indiceAtivo) armaParaEstaMinhoca assets)
     | (i, m) <- zip [0..] listaMinhocas,
       let armaParaEstaMinhoca = if i == indiceAtivo then armaAtual else Nothing
     ]
@@ -169,8 +189,13 @@ desenhaInterface worms = Pictures [
         posX = x + 100 
         posY = y - 50
 
-desenhaBarra :: Minhoca -> Maybe TipoArma -> Assets -> Picture
-desenhaBarra m arma assets = Pictures [desenhoVida, desenhoIcone, desenhoQtd]
+desenhaBarra :: Int -> Minhoca -> Bool -> Maybe TipoArma -> Assets -> Picture
+desenhaBarra indice m ativa arma assets = Pictures [
+    Translate (-70) 0 $ desenhaGema indice ativa, 
+    desenhoVida, 
+    desenhoIcone, 
+    desenhoQtd
+    ]
     where
         vidaAtual = case vidaMinhoca m of
             Viva v -> fromIntegral v
