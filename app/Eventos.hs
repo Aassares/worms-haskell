@@ -9,25 +9,34 @@ import Tarefa0_2025
 
 reageEventos :: Event -> Worms -> Worms
 
-reageEventos (EventKey (Char '1') Down _ _) worms = mudaMinhocaAtiva worms
-reageEventos (EventKey (Char '2') Down _ _) worms = mudaArma (Just Bazuca) worms
-reageEventos (EventKey (Char '3') Down _ _) worms = mudaArma (Just Escavadora) worms
-reageEventos (EventKey (Char '4') Down _ _) worms = mudaArma (Just Jetpack) worms
-reageEventos (EventKey (Char '5') Down _ _) worms = mudaArma (Just Dinamite) worms
-reageEventos (EventKey (Char '6') Down _ _) worms = mudaArma (Just Mina) worms
-reageEventos (EventKey (Char '7') Down _ _) worms = mudaArma (Just Excalibur) worms
-reageEventos (EventKey (Char '0') Down _ _) worms = mudaArma Nothing worms
+reageEventos (EventKey (SpecialKey KeyEnter) Down _ _) worms = 
+    worms { wNoMenu = False }
 
-reageEventos (EventKey (Char 'w') Down _ _) worms = decideAcao Norte worms
-reageEventos (EventKey (Char 's') Down _ _) worms = decideAcao Sul worms
-reageEventos (EventKey (Char 'a') Down _ _) worms = decideAcao Oeste worms
-reageEventos (EventKey (Char 'd') Down _ _) worms = decideAcao Este worms
-reageEventos (EventKey (Char 'q') Down _ _) worms = decideAcao Noroeste worms
-reageEventos (EventKey (Char 'e') Down _ _) worms = decideAcao Nordeste worms
-reageEventos (EventKey (Char 'z') Down _ _) worms = decideAcao Sudoeste worms
-reageEventos (EventKey (Char 'c') Down _ _) worms = decideAcao Sudeste worms
+reageEventos ev worms 
+    | wNoMenu worms = worms 
+    | otherwise = reageEventosJogo ev worms
 
-reageEventos _ worms = worms
+reageEventosJogo :: Event -> Worms -> Worms
+
+reageEventosJogo (EventKey (Char '1') Down _ _) worms = mudaMinhocaAtiva worms
+reageEventosJogo (EventKey (Char '2') Down _ _) worms = mudaArma (Just Bazuca) worms
+reageEventosJogo (EventKey (Char '3') Down _ _) worms = mudaArma (Just Escavadora) worms
+reageEventosJogo (EventKey (Char '4') Down _ _) worms = mudaArma (Just Jetpack) worms
+reageEventosJogo (EventKey (Char '5') Down _ _) worms = mudaArma (Just Dinamite) worms
+reageEventosJogo (EventKey (Char '6') Down _ _) worms = mudaArma (Just Mina) worms
+reageEventosJogo (EventKey (Char '7') Down _ _) worms = mudaArma (Just Excalibur) worms
+reageEventosJogo (EventKey (Char '0') Down _ _) worms = mudaArma Nothing worms
+
+reageEventosJogo (EventKey (Char 'w') Down _ _) worms = decideAcao Norte worms
+reageEventosJogo (EventKey (Char 's') Down _ _) worms = decideAcao Sul worms
+reageEventosJogo (EventKey (Char 'a') Down _ _) worms = decideAcao Oeste worms
+reageEventosJogo (EventKey (Char 'd') Down _ _) worms = decideAcao Este worms
+reageEventosJogo (EventKey (Char 'q') Down _ _) worms = decideAcao Noroeste worms
+reageEventosJogo (EventKey (Char 'e') Down _ _) worms = decideAcao Nordeste worms
+reageEventosJogo (EventKey (Char 'z') Down _ _) worms = decideAcao Sudoeste worms
+reageEventosJogo (EventKey (Char 'c') Down _ _) worms = decideAcao Sudeste worms
+
+reageEventosJogo _ worms = worms
 
 decideAcao :: Direcao -> Worms -> Worms
 decideAcao dir worms =

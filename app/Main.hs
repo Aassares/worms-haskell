@@ -31,7 +31,7 @@ estado = Estado
         ,[Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar]
         ,[Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar]
         ,[Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar]
-        ,[Magma,Magma,Magma,Magma,Grama,Grama,Grama,Grama,Nuvem,Nuvem,Nuvem,Nuvem,Nuvem,Ar,Ar,Ar,Ar,Ar,Ar,Nuvem]
+        ,[Magma,Magma,Grama,Grama,Grama,Grama,Grama,Grama,Nuvem,Nuvem,Nuvem,Nuvem,Nuvem,Ar,Ar,Ar,Ar,Ar,Ar,Nuvem]
         ,[Terra,Terra,Terra,Terra,Terra,Terra,Terra,Terra,Terra,Terra,Terra,Terra,Terra,Agua,Agua,Agua,Agua,Agua,Agua,Terra]
         ,[Pedra,Pedra,Pedra,Pedra,Pedra,Pedra,Pedra,Pedra,Pedra,Pedra,Pedra,Pedra,Pedra,Pedra,Agua,Agua,Agua,Agua,Agua,Pedra]
         ,[Pedra,Pedra,Pedra,Pedra,Pedra,Pedra,Pedra,Pedra,Pedra,Pedra,Pedra,Pedra,Pedra,Pedra,Pedra,Agua,Agua,Agua,Agua,Pedra]
@@ -126,4 +126,4 @@ main = do
   }
 
   let direcoesIniciais = replicate (length (minhocasEstado estado)) Este 
-  play janela fundo fr (Worms estado meusAssets 0 Nothing direcoesIniciais 0 Nothing []) desenha reageEventos reageTempo
+  play janela fundo fr (Worms estado meusAssets 0 Nothing direcoesIniciais 0 Nothing [] True) desenha reageEventos reageTempo

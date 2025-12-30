@@ -11,26 +11,22 @@ import Tarefa0_geral (encontraPosicaoMatriz, movePosicao)
 
 desenha :: Worms -> Picture
 desenha worms = 
-    let estado = wEstado worms
-        mapa = mapaEstado estado
-        assets = wAssets worms
-        dim = dimensaoMatriz mapa 
-    in Pictures [
-        desenhaMapa mapa dim assets,
-        desenhaObjetos (objetosEstado estado) dim assets,
-        desenhaMinhocas 
-            (minhocasEstado estado) 
-            (wDirecoes worms) 
-            (wMinhocaAtiva worms) 
-            (wArmaASerUtilizada worms) 
-            (wTimerAcao worms) 
-            (wDirecaoAcao worms) 
-            estado
-            dim      
-            assets,
-        desenhaExplosoes (wExplosoes worms) dim assets,
-        desenhaInterface worms 
-    ]
+    if wNoMenu worms 
+    then desenhaMenu (wAssets worms)
+    else 
+        let estado = wEstado worms
+            mapa = mapaEstado estado
+            assets = wAssets worms
+            dim = dimensaoMatriz mapa 
+        in Pictures [
+            desenhaMapa mapa dim assets,
+            desenhaObjetos (objetosEstado estado) dim assets,
+            desenhaMinhocas (minhocasEstado estado) (wDirecoes worms) (wMinhocaAtiva worms) 
+                            (wArmaASerUtilizada worms) (wTimerAcao worms) 
+                            (wDirecaoAcao worms) estado dim assets,
+            desenhaExplosoes (wExplosoes worms) dim assets,
+            desenhaInterface worms 
+        ]
 
 tamanhoBloco :: Float
 tamanhoBloco = 70
@@ -236,3 +232,11 @@ obterMunicoes m (Just arma) = case arma of
     Jetpack -> show (jetpackMinhoca m)
     Escavadora -> show (escavadoraMinhoca m)
     Excalibur -> show (excaliburMinhoca m)
+
+desenhaMenu :: Assets -> Picture
+desenhaMenu assets = Pictures [
+    Color (makeColorI 20 20 30 255) $ rectangleSolid 2000 2000,
+    Translate (-350) 100 $ Scale 0.6 0.6 $ Color white $ Text "Wormy",
+    Translate (-300) (-50) $ Scale 0.3 0.3 $ Color white $ Text "Press Enter...",
+    Translate 0 (-200) $ Scale 3 3 $ desenhaGema 0 True
+    ]

@@ -50,5 +50,6 @@ data Worms = Worms {
     wDirecoes :: [Direcao],
     wTimerAcao :: Int,
     wDirecaoAcao :: Maybe Direcao,
-    wExplosoes :: [(Posicao, Int)]
+    wExplosoes :: [(Posicao, Int)],
+    wNoMenu :: Bool
   }
