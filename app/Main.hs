@@ -30,18 +30,18 @@ estado = Estado
         ,[Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar]
         ,[Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar]
         ,[Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar]
-        ,[Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar]
+        ,[Grama,Grama,Grama,Grama,Grama,Grama,Grama,Grama,Grama,Grama,Grama,Grama,Grama,Ar,Ar,Ar,Ar,Ar,Ar,Grama]
         ,[Terra,Terra,Terra,Terra,Terra,Terra,Terra,Terra,Terra,Terra,Terra,Terra,Terra,Agua,Agua,Agua,Agua,Agua,Agua,Terra]
         ,[Pedra,Pedra,Pedra,Pedra,Pedra,Pedra,Pedra,Pedra,Pedra,Pedra,Pedra,Pedra,Pedra,Pedra,Agua,Agua,Agua,Agua,Agua,Pedra]
         ,[Pedra,Pedra,Pedra,Pedra,Pedra,Pedra,Pedra,Pedra,Pedra,Pedra,Pedra,Pedra,Pedra,Pedra,Pedra,Agua,Agua,Agua,Agua,Pedra]
         ]
     , objetosEstado =
-        [Barril {posicaoBarril = (6,6), explodeBarril = False}
-        ,Barril {posicaoBarril = (6,19), explodeBarril = False}
+        [Barril {posicaoBarril = (5,6), explodeBarril = False}
+        ,Barril {posicaoBarril = (5,19), explodeBarril = False}
         ]
     , minhocasEstado =
-        [Minhoca {posicaoMinhoca = Just (6,3), vidaMinhoca = Viva 100, jetpackMinhoca = 10, escavadoraMinhoca = 10, bazucaMinhoca = 10, minaMinhoca = 10, dinamiteMinhoca = 10}
-        ,Minhoca {posicaoMinhoca = Just (6,12), vidaMinhoca = Viva 100, jetpackMinhoca = 10, escavadoraMinhoca = 10, bazucaMinhoca = 10, minaMinhoca = 10, dinamiteMinhoca = 10}
+        [Minhoca {posicaoMinhoca = Just (5,3), vidaMinhoca = Viva 100, jetpackMinhoca = 10, escavadoraMinhoca = 10, bazucaMinhoca = 10, minaMinhoca = 10, dinamiteMinhoca = 10}
+        ,Minhoca {posicaoMinhoca = Just (5,12), vidaMinhoca = Viva 100, jetpackMinhoca = 10, escavadoraMinhoca = 10, bazucaMinhoca = 10, minaMinhoca = 10, dinamiteMinhoca = 10}
         ]
     }
 
@@ -50,6 +50,7 @@ main :: IO ()
 main = do
   
   imgTerra <- loadBMP "app/assets/terra.bmp"
+  imgGrama <- loadBMP "app/assets/grama.bmp"
   imgPedra <- loadBMP "app/assets/pedra.bmp"
   imgAgua <- loadBMP "app/assets/agua.bmp"
   imgMinhocaDireita <- loadBMP "app/assets/m_direita.bmp"  
@@ -78,7 +79,8 @@ main = do
   barraMorta <- loadBMP "app/assets/barraMorta.bmp"
 
   let meusAssets = Assets {    
-      imagemTerra = imgTerra,   
+      imagemTerra = imgTerra, 
+      imagemGrama = imgGrama,  
       imagemPedra = imgPedra, 
       imagemAgua = imgAgua,     
       imagemMinhocaDireita = imgMinhocaDireita,

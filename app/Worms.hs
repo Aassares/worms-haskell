@@ -6,6 +6,7 @@ import Labs2025
 
 data Assets = Assets {
       imagemTerra :: Picture
+    , imagemGrama :: Picture 
     , imagemPedra :: Picture 
     , imagemAgua ::Picture
     , imagemBarril :: Picture 

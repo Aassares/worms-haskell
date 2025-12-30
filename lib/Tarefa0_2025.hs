@@ -9,6 +9,7 @@ Módulo que define funções auxiliares que serão úteis na resolução do trab
 module Tarefa0_2025 where
     
 import Labs2025
+import Tarefa0_geral 
 
 -- | Retorna a quantidade de munições disponíveis de uma minhoca para uma dada arma.
 encontraQuantidadeArmaMinhoca :: TipoArma -> Minhoca -> Int
@@ -28,21 +29,23 @@ atualizaQuantidadeArmaMinhoca Dinamite m n = m { dinamiteMinhoca = dinamiteMinho
 
 -- | Verifica se um tipo de terreno é destrutível, i.e., pode ser destruído por explosões.
 --
--- __NB:__ Apenas @Terra@ é destrutível.
+-- __NB:__ Apenas @Terra@ e @Grama@ são destrutíveis.
 eTerrenoDestrutivel :: Terreno -> Bool
 eTerrenoDestrutivel Ar = False
 eTerrenoDestrutivel Agua = False
 eTerrenoDestrutivel Terra = True
 eTerrenoDestrutivel Pedra = False
+eTerrenoDestrutivel Grama = True 
 
 -- | Verifica se um tipo de terreno é opaco, i.e., não permite que objetos ou minhocas se encontrem por cima dele.
 --
--- __NB:__ Apenas @Terra@ ou @Pedra@ são opacos.
+-- __NB:__ Apenas @Terra@, @Grama@ ou @Pedra@ são opacos.
 eTerrenoOpaco :: Terreno -> Bool
 eTerrenoOpaco Ar = False
 eTerrenoOpaco Agua = False
 eTerrenoOpaco Terra = True
 eTerrenoOpaco Pedra = True
+eTerrenoOpaco Grama = True  
 
 -- | Verifica se uma posição do mapa está livre, i.e., pode ser ocupada por um objeto ou minhoca.
 --
@@ -97,11 +100,12 @@ minhocaTemDisparo arma n (x:xs) = minhocaTemDisparo arma n xs
                                                 
 -- | Destrói uma dada posição no mapa (tipicamente como consequência de uma explosão).
 --
--- __NB__: Só terrenos @Terra@ podem ser destruídos.
+-- __NB__: Só terrenos @Terra@ e @Grama@ podem ser destruídos.
 destroiPosicao :: Posicao -> Mapa -> Mapa
 destroiPosicao pos mapa =
     case encontraPosicaoMatriz pos mapa of 
         Just Terra -> atualizaPosicaoMatriz pos Ar mapa
+        Just Grama -> atualizaPosicaoMatriz pos Ar mapa 
         _ -> mapa
 
 -- | Adiciona um novo objeto a um estado.
