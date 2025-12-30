@@ -134,7 +134,7 @@ desenhaExplosao pos t dim assets =
 
 desenhaInterface :: Worms -> Picture
 desenhaInterface worms = Pictures [
-    Translate posX (posY - (fromIntegral i * 65)) (desenhaBarra m armaParaEstaMinhoca assets)
+    Translate posX (posY - (fromIntegral i * 30)) (desenhaBarra m armaParaEstaMinhoca assets)
     | (i, m) <- zip [0..] listaMinhocas,
       let armaParaEstaMinhoca = if i == indiceAtivo then armaAtual else Nothing
     ]
