@@ -10,11 +10,14 @@ reageTempo :: Segundos -> Worms -> Worms
 reageTempo _ worms =
     let
         estadoAtual = wEstado worms
+        listaObjetos = objetosEstado estadoAtual
         
         resultados = [avancaObjeto estadoAtual i obj 
-                     | (i, obj) <- zip [0..] (objetosEstado estadoAtual)]
+                     | (i, obj) <- zip [0..] listaObjetos]
 
-        novasExplosoes = concat [map fst danos | Right danos <- resultados]
+        novasExplosoes = concat [map fst danos 
+                                | (obj, Right danos) <- zip listaObjetos resultados,
+                                  not (eExcalibur obj)]
         
         explosoesVisuais = [(pos, 1) | pos <- novasExplosoes] 
                         ++ [(pos, t - 1) | (pos, t) <- wExplosoes worms, t > 0]
@@ -29,3 +32,7 @@ reageTempo _ worms =
             wTimerAcao = novoTimer, 
             wExplosoes = explosoesVisuais
         }
+
+eExcalibur :: Objeto -> Bool
+eExcalibur (Disparo _ _ Excalibur _ _) = True
+eExcalibur _ = False
