@@ -15,6 +15,7 @@ reageEventos (EventKey (Char '3') Down _ _) worms = mudaArma (Just Escavadora) w
 reageEventos (EventKey (Char '4') Down _ _) worms = mudaArma (Just Jetpack) worms
 reageEventos (EventKey (Char '5') Down _ _) worms = mudaArma (Just Dinamite) worms
 reageEventos (EventKey (Char '6') Down _ _) worms = mudaArma (Just Mina) worms
+reageEventos (EventKey (Char '7') Down _ _) worms = mudaArma (Just Excalibur) worms
 reageEventos (EventKey (Char '0') Down _ _) worms = mudaArma Nothing worms
 
 reageEventos (EventKey (Char 'w') Down _ _) worms = decideAcao Norte worms

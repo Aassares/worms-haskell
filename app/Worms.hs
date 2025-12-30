@@ -9,7 +9,8 @@ data Assets = Assets {
     , imagemGrama :: Picture 
     , imagemPedra :: Picture 
     , imagemMagma :: Picture 
-    , imagemAgua ::Picture
+    , imagemAgua :: Picture
+    , imagemNuvem :: Picture
     , imagemBarril :: Picture 
     , imagemBarrilExplode :: Picture 
     , imagemMina :: Picture 
@@ -29,6 +30,11 @@ data Assets = Assets {
     , imagemMinhocaSaltarE :: Picture 
     , imagemLapide :: Picture
     , imagemExplosao :: Picture
+    , imagemMinhocaQueimarD :: Picture
+    , imagemMinhocaQueimarE :: Picture
+    , imagemEspadaItem :: Picture      
+    , imagemCorte :: Picture        
+    , imagemMinhocaExcalibur :: Picture 
     , barraVerde :: Picture 
     , barraAmarela :: Picture 
     , barraLaranja :: Picture 

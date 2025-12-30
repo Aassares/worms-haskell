@@ -39,12 +39,36 @@ type Danos = [(Posicao,Dano)]
 -- 4. __Aplicação__: Os @danoss@ são aplicados ao estado (destruindo terreno e
 --    dando dano às minhocas) através de @'aplicaDanos'@.
 avancaEstado :: Estado -> Estado
-avancaEstado e@(Estado mapa objetos minhocas) = foldr aplicaDanos e' danoss
+avancaEstado e@(Estado mapa objetos minhocas) = foldr aplicaDanos finalE danoss
     where
     minhocas' = map (uncurry $ avancaMinhoca e) (zip [0..] minhocas)
-    (objetos',danoss) = partitionEithers $ map (uncurry $ avancaObjeto e) (zip [0..] objetos)
-    e' = Estado mapa objetos' minhocas'
+    (objetos', danoss) = partitionEithers $ map (uncurry $ avancaObjeto e) (zip [0..] objetos)
+    (objetosPosRecolha, minhocasPosRecolha) = recolheItens objetos' minhocas'
+    finalE = Estado mapa objetosPosRecolha minhocasPosRecolha
 
+recolheItens :: [Objeto] -> [Minhoca] -> ([Objeto], [Minhoca])
+recolheItens [] ms = ([], ms)
+recolheItens (ItemEspada p : os) ms =
+    case procuraMinhocaNaPos p ms 0 of
+        Just idx -> 
+            let ms' = atualizaIndiceLista idx (ganhaExcalibur (ms !! idx)) ms
+                (os', ms'') = recolheItens os ms'
+            in (os', ms'')
+        Nothing -> 
+            let (os', ms') = recolheItens os ms
+            in (ItemEspada p : os', ms')
+recolheItens (o:os) ms = 
+    let (os', ms') = recolheItens os ms
+    in (o:os', ms')
+
+procuraMinhocaNaPos :: Posicao -> [Minhoca] -> Int -> Maybe Int
+procuraMinhocaNaPos _ [] _ = Nothing
+procuraMinhocaNaPos p (m:ms) i 
+    | posicaoMinhoca m == Just p = Just i
+    | otherwise = procuraMinhocaNaPos p ms (i+1)
+
+ganhaExcalibur :: Minhoca -> Minhoca
+ganhaExcalibur m = m { excaliburMinhoca = excaliburMinhoca m + 1 }
 -- | Avança o estado de uma /única/ @Minhoca@.
 --
 -- * Se a minhoca não tiver posição (@Nothing@), não faz nada.
@@ -64,6 +88,7 @@ avancaMinhoca estado _ m@(Minhoca {posicaoMinhoca = Just pos, vidaMinhoca = _}) 
                 Just Pedra -> m
                 Just Grama -> m 
                 Just Magma -> m
+                Just Nuvem -> m 
     in case vidaMinhoca minhocaDepois of
         Viva v | v <= 0 -> minhocaDepois {vidaMinhoca = Morta}
         _ -> minhocaDepois
@@ -73,7 +98,7 @@ avancaMinhoca estado _ m@(Minhoca {posicaoMinhoca = Just pos, vidaMinhoca = _}) 
 -- * Se a @posInferior@ for fora do mapa (@Nothing@): minhoca morre e @posicaoMinhoca = Nothing@.
 -- * Se a @posInferior@ for @Agua@: minhoca move-se e morre (@vidaMinhoca = Morta@).
 -- * Se a @posInferior@ for @Ar@: minhoca move-se para lá.
--- * Se a @posInferior@ for @Terra@ ou @Pedra@: minhoca para de cair (não se move).
+-- * Se a @posInferior@ for @Terra@, @Pedra@, @Magma@ e @Nuvem@: minhoca para de cair (não se move).
 -- | Aplica o efeito da gravidade e o dano do Magma.
 aplicaGravidade :: Estado -> Minhoca -> Posicao -> Minhoca
 aplicaGravidade estado minhoca posicao =
@@ -169,7 +194,8 @@ avancaObjeto estado numObj o@(Disparo pos dir arma tempo dono)
                 Just Terra -> True
                 Just Pedra -> True
                 Just Grama -> True 
-                Just Magma -> True 
+                Just Magma -> True
+                Just Nuvem -> True  
                 _ -> False
             
             cimaMinhoca = case [m | m <- minhocasEstado estado, posicaoMinhoca m == Just posInferior] of
@@ -212,7 +238,8 @@ avancaObjeto estado numObj o@(Disparo pos dir arma tempo dono)
                                                 Just Terra -> True
                                                 Just Pedra -> True
                                                 Just Grama -> True 
-                                                Just Magma -> True 
+                                                Just Magma -> True
+                                                Just Nuvem -> True  
                                                 _ -> False
                                minhocaFinal = not (ePosicaoMinhocaLivre posFinal (minhocasEstado estado))
                                finalSuportado = chaoFinal || minhocaFinal
@@ -247,8 +274,30 @@ avancaObjeto estado numObj o@(Disparo pos dir arma tempo dono)
                         in Left (Disparo posInferior Norte arma novoTempo dono)
                     else Right []
 
-    | otherwise = Left (Disparo pos dir arma (decTempo tempo) dono)
+        | arma == Excalibur =
+            let novaPos = movePosicao dir pos
+                minhocaAtingida = not (ePosicaoMinhocaLivre pos (minhocasEstado estado))
+                barrilAtingido = not (ePosicaoBarrilLivre pos (objetosEstado estado))
+            in if minhocaAtingida || barrilAtingido
+            then Right [(pos, 50)] 
+            else if not (ePosicaoMatrizValida novaPos (mapaEstado estado)) || 
+                    not (ePosicaoMapaLivre novaPos (mapaEstado estado))
+            then Right [] 
+            else Left (o {posicaoDisparo = novaPos})
 
+        | otherwise = Left (Disparo pos dir arma (decTempo tempo) dono)
+
+avancaObjeto estado numObj (ItemEspada pos) =
+    let mapa = mapaEstado estado
+        posInf = movePosicao Sul pos 
+    in case encontraPosicaoMatriz posInf mapa of
+        Just Agua -> Right [] 
+        _ -> 
+            if ePosicaoMapaLivre posInf mapa && 
+               ePosicaoMinhocaLivre posInf (minhocasEstado estado) && 
+               ePosicaoBarrilLivre posInf (objetosEstado estado)
+            then Left (ItemEspada posInf) 
+            else Left (ItemEspada pos)    
 
 -- | Verifica se a posição está livre de BARRIS INTACTOS.
 -- Retorna True se a posição estiver livre OU se o barril lá presente já estiver a explodir.
@@ -261,7 +310,7 @@ ePosicaoBarrilExplodeLivre pos (_:xs) = ePosicaoBarrilExplodeLivre pos xs
 
 -- | Verifica se a posição está livre para um projétil passar.
 -- Considera livre se:
--- 1. Não é terreno sólido (Pedra/Terra/Grama/Magma).
+-- 1. Não é terreno sólido (Pedra/Terra/Grama/Magma/Nuvem).
 -- 2. Não tem Barril.
 -- 3. Não tem Minhoca OU tem uma Minhoca que vai cair (terreno abaixo é Ar/Agua).
 ePosicaoLivreParaProjetil :: Posicao -> Estado -> Bool
@@ -335,7 +384,7 @@ minhocaNaArea ((i, m):ims) dono area =
 
 -- | Aplica os @Danos@ de uma /única/ explosão ao @Estado@.
 --
--- 1. Destrói o terreno: Converte @Terra@ e @Grama@ em @Ar@ nas posições afetadas
+-- 1. Destrói o terreno: Converte @Terra@, @Grama@ e @Nuvem@ em @Ar@ nas posições afetadas
 --    (usando @'destroiPosicao'@).
 -- 2. Aplica dano: Subtrai vida às minhocas nas posições afetadas
 --    (usando @'aplicaDanoMinhocas'@).import GHC.IO.Handle.Types (Handle__(Handle__))
@@ -345,7 +394,8 @@ aplicaDanos danos e@(Estado mapa objetos minhocas) =
         mapa' = foldr destroiPosicao mapa posicoesAfetadas
         minhocas' = map (aplicaDanoMinhocas danos) minhocas
         objetos' = map (aplicaDanoObjeto danos) objetos
-    in Estado mapa' objetos' minhocas'
+        novosItens = geraDrops mapa mapa' posicoesAfetadas
+    in Estado mapa' (objetos' ++ novosItens) minhocas'
 
 -- | Aplica uma lista de @Danos@ a uma /única/ @Minhoca@.
 --
@@ -377,4 +427,10 @@ aplicaDanoObjeto danos obj@(Barril pos _) =
         obj {explodeBarril = True}
        else obj
 aplicaDanoObjeto _ obj = obj
+
+geraDrops :: Mapa -> Mapa -> [Posicao] -> [Objeto]
+geraDrops mapaAntigo mapaNovo posicoes = 
+    [ItemEspada p | p <- posicoes, 
+                    encontraPosicaoMatriz p mapaAntigo == Just Nuvem,
+                    encontraPosicaoMatriz p mapaNovo == Just Ar]
 

@@ -13,6 +13,7 @@ module Tarefa2 where
 
 import Labs2025
 import Tarefa0_2025
+import Tarefa0_geral (Direcao(Sudoeste, Sudeste))
 
 -- | Função principal da Tarefa 2. Recebe o índice de uma minhoca (@NumMinhoca@),
 -- uma @Jogada@ e o @Estado@ atual.
@@ -129,13 +130,15 @@ efetuaDisparo n arma dir estado = case encontraIndiceLista n (minhocasEstado est
             let menosMunicao = atualizaQuantidadeArmaMinhoca arma minhoca (-1)
                 Just posAtual = posicaoMinhoca menosMunicao
                 destino = movePosicao dir posAtual 
+                estadoBase = atualizaMinhocaEstado n menosMunicao estado
             in 
                 case arma of 
                     Jetpack -> aplicaJetpack n menosMunicao destino estado
                     Escavadora -> aplicaEscavadora n menosMunicao destino estado    
                     Bazuca -> aplicaBazuca n menosMunicao destino dir estado    
                     Mina -> aplicaMina n menosMunicao posAtual destino dir estado    
-                    Dinamite -> aplicaDinamite n menosMunicao posAtual destino dir estado              
+                    Dinamite -> aplicaDinamite n menosMunicao posAtual destino dir estado   
+                    Excalibur -> aplicaExcalibur n estadoBase      
 
 -- | Verifica se um disparo é válido, de acordo com as regras.
 --
@@ -155,6 +158,15 @@ disparoValido n arma minhoca estado =
 atualizaMinhocaEstado :: NumMinhoca -> Minhoca -> Estado -> Estado
 atualizaMinhocaEstado n minhoca estado = estado {minhocasEstado = atualizaIndiceLista n minhoca (minhocasEstado estado)}
 
+aplicaExcalibur :: NumMinhoca -> Estado -> Estado 
+aplicaExcalibur n estado =
+    case posicaoMinhoca (minhocasEstado estado !! n) of 
+        Nothing -> estado 
+        Just pos -> 
+            let dirs = [Norte, Sul, Sudoeste, Sudeste, Nordeste, Este, Oeste, Noroeste]
+                novosCortes = [Disparo (movePosicao d pos) d Excalibur Nothing n | d <- dirs]
+            in estado {objetosEstado = novosCortes ++ objetosEstado estado}
+            
 -- | Aplica o efeito /imediato/ do @Jetpack@.
 --
 -- Move a @Minhoca@ para a @Posicao@ de destino, se esta estiver livre (@'ePosicaoEstadoLivre'@).
@@ -174,13 +186,13 @@ aplicaJetpack n minhoca destino estado =
 -- Move a @Minhoca@ para a posição de destino, __destruindo__ o terreno (@'destroiPosicao'@)
 -- se este for @Terra@ ou @Grama@.
 --
--- A @Escavadora@ pode atravessar @Agua@ e @Ar@, mas não @Pedra@ e @Magma@.
+-- A @Escavadora@ pode atravessar @Agua@ e @Ar@, mas não @Pedra@, @Magma@ e @Nuvem@.
 -- Também verifica se a posição está livre de outras minhocas ou barris.
 aplicaEscavadora :: NumMinhoca -> Minhoca -> Posicao -> Estado -> Estado
 aplicaEscavadora n minhoca destino estado =
     let mapa = mapaEstado estado 
         terrenoDestino = encontraPosicaoMatriz destino mapa 
-        movValido = terrenoDestino `notElem` [Just Pedra, Just Magma] &&
+        movValido = terrenoDestino `notElem` [Just Pedra, Just Magma, Just Nuvem] &&
                     ePosicaoMatrizValida destino mapa && 
                     ePosicaoMinhocaLivre destino (minhocasEstado estado) && 
                     ePosicaoBarrilLivre destino (objetosEstado estado)

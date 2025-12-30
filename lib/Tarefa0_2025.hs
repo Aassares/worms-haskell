@@ -10,6 +10,7 @@ module Tarefa0_2025 where
     
 import Labs2025
 import Tarefa0_geral 
+import Tarefa0_geral 
 
 -- | Retorna a quantidade de munições disponíveis de uma minhoca para uma dada arma.
 encontraQuantidadeArmaMinhoca :: TipoArma -> Minhoca -> Int
@@ -18,6 +19,7 @@ encontraQuantidadeArmaMinhoca Escavadora m = escavadoraMinhoca m
 encontraQuantidadeArmaMinhoca Bazuca m = bazucaMinhoca m
 encontraQuantidadeArmaMinhoca Mina m = minaMinhoca m
 encontraQuantidadeArmaMinhoca Dinamite m = dinamiteMinhoca m
+encontraQuantidadeArmaMinhoca Excalibur m = excaliburMinhoca m
 
 -- | Atualiza a quantidade de munições disponíveis de uma minhoca para uma dada arma.
 atualizaQuantidadeArmaMinhoca :: TipoArma -> Minhoca -> Int -> Minhoca
@@ -26,21 +28,23 @@ atualizaQuantidadeArmaMinhoca Escavadora m n = m { escavadoraMinhoca = escavador
 atualizaQuantidadeArmaMinhoca Bazuca m n = m { bazucaMinhoca = bazucaMinhoca m + n }
 atualizaQuantidadeArmaMinhoca Mina m n = m { minaMinhoca = minaMinhoca m + n }
 atualizaQuantidadeArmaMinhoca Dinamite m n = m { dinamiteMinhoca = dinamiteMinhoca m + n }
+atualizaQuantidadeArmaMinhoca Excalibur m n = m { excaliburMinhoca = excaliburMinhoca m + n }
 
 -- | Verifica se um tipo de terreno é destrutível, i.e., pode ser destruído por explosões.
 --
--- __NB:__ Apenas @Terra@ e @Grama@ são destrutíveis.
+-- __NB:__ Apenas @Terra@, @Grama@ e @Nuvem@ são destrutíveis.
 eTerrenoDestrutivel :: Terreno -> Bool
 eTerrenoDestrutivel Ar = False
 eTerrenoDestrutivel Agua = False
 eTerrenoDestrutivel Terra = True
 eTerrenoDestrutivel Pedra = False
 eTerrenoDestrutivel Grama = True
-eTerrenoDestrutivel Magma = False  
+eTerrenoDestrutivel Magma = False
+eTerrenoDestrutivel Nuvem = True   
 
 -- | Verifica se um tipo de terreno é opaco, i.e., não permite que objetos ou minhocas se encontrem por cima dele.
 --
--- __NB:__ Apenas @Terra@, @Grama@, @Pedra@ e @Magma@ são opacos.
+-- __NB:__ Apenas @Terra@, @Grama@, @Pedra@, @Magma@ e @Nuvem@ são opacos.
 eTerrenoOpaco :: Terreno -> Bool
 eTerrenoOpaco Ar = False
 eTerrenoOpaco Agua = False
@@ -48,6 +52,7 @@ eTerrenoOpaco Terra = True
 eTerrenoOpaco Pedra = True
 eTerrenoOpaco Grama = True  
 eTerrenoOpaco Magma = True  
+eTerrenoOpaco Nuvem = True 
 
 -- | Verifica se uma posição do mapa está livre, i.e., pode ser ocupada por um objeto ou minhoca.
 --
@@ -102,12 +107,13 @@ minhocaTemDisparo arma n (x:xs) = minhocaTemDisparo arma n xs
                                                 
 -- | Destrói uma dada posição no mapa (tipicamente como consequência de uma explosão).
 --
--- __NB__: Só terrenos @Terra@ e @Grama@ podem ser destruídos.
+-- __NB__: Só terrenos @Terra@, @Grama@ e @Nuvem@ podem ser destruídos.
 destroiPosicao :: Posicao -> Mapa -> Mapa
 destroiPosicao pos mapa =
     case encontraPosicaoMatriz pos mapa of 
         Just Terra -> atualizaPosicaoMatriz pos Ar mapa
         Just Grama -> atualizaPosicaoMatriz pos Ar mapa 
+        Just Nuvem -> atualizaPosicaoMatriz pos Ar mapa 
         _ -> mapa
 
 -- | Adiciona um novo objeto a um estado.

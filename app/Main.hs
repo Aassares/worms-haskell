@@ -31,7 +31,7 @@ estado = Estado
         ,[Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar]
         ,[Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar]
         ,[Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar]
-        ,[Magma,Magma,Magma,Magma,Grama,Grama,Grama,Grama,Grama,Grama,Grama,Grama,Grama,Ar,Ar,Ar,Ar,Ar,Ar,Grama]
+        ,[Magma,Magma,Magma,Magma,Grama,Grama,Grama,Grama,Nuvem,Nuvem,Nuvem,Nuvem,Nuvem,Ar,Ar,Ar,Ar,Ar,Ar,Nuvem]
         ,[Terra,Terra,Terra,Terra,Terra,Terra,Terra,Terra,Terra,Terra,Terra,Terra,Terra,Agua,Agua,Agua,Agua,Agua,Agua,Terra]
         ,[Pedra,Pedra,Pedra,Pedra,Pedra,Pedra,Pedra,Pedra,Pedra,Pedra,Pedra,Pedra,Pedra,Pedra,Agua,Agua,Agua,Agua,Agua,Pedra]
         ,[Pedra,Pedra,Pedra,Pedra,Pedra,Pedra,Pedra,Pedra,Pedra,Pedra,Pedra,Pedra,Pedra,Pedra,Pedra,Agua,Agua,Agua,Agua,Pedra]
@@ -41,8 +41,8 @@ estado = Estado
         ,Barril {posicaoBarril = (5,19), explodeBarril = False}
         ]
     , minhocasEstado =
-        [Minhoca {posicaoMinhoca = Just (5,3), vidaMinhoca = Viva 100, jetpackMinhoca = 10, escavadoraMinhoca = 10, bazucaMinhoca = 10, minaMinhoca = 10, dinamiteMinhoca = 10}
-        ,Minhoca {posicaoMinhoca = Just (5,12), vidaMinhoca = Viva 100, jetpackMinhoca = 10, escavadoraMinhoca = 10, bazucaMinhoca = 10, minaMinhoca = 10, dinamiteMinhoca = 10}
+        [Minhoca {posicaoMinhoca = Just (5,3), vidaMinhoca = Viva 100, jetpackMinhoca = 10, escavadoraMinhoca = 10, bazucaMinhoca = 10, minaMinhoca = 10, dinamiteMinhoca = 10, excaliburMinhoca = 0}
+        ,Minhoca {posicaoMinhoca = Just (5,12), vidaMinhoca = Viva 100, jetpackMinhoca = 10, escavadoraMinhoca = 10, bazucaMinhoca = 10, minaMinhoca = 10, dinamiteMinhoca = 10, excaliburMinhoca = 0}
         ]
     }
 
@@ -55,6 +55,7 @@ main = do
   imgPedra <- loadBMP "app/assets/pedra.bmp"
   imgMagma <- loadBMP "app/assets/magma.bmp"
   imgAgua <- loadBMP "app/assets/agua.bmp"
+  imgNuvem <- loadBMP "app/assets/nuvem.bmp"
   imgMinhocaDireita <- loadBMP "app/assets/m_direita.bmp"  
   imgMinhocaEsquerda <- loadBMP "app/assets/m_esquerda.bmp" 
   imgMinhocaSaltarD <- loadBMP "app/assets/m_saltar_d.bmp"
@@ -74,6 +75,11 @@ main = do
   imgMinhocaDinamite <- loadBMP "app/assets/m_dinamite.bmp"
   imgLapide <- loadBMP "app/assets/lapide.bmp"
   imgExplosao <- loadBMP "app/assets/explosao.bmp"
+  imgMinhocaQueimarD <- loadBMP "app/assets/m_queimarD.bmp"
+  imgMinhocaQueimarE <- loadBMP "app/assets/m_queimarE.bmp"
+  imgEspada <- loadBMP "app/assets/espada.bmp"
+  imgCorte <- loadBMP "app/assets/corte.bmp"
+  imgMinhocaExcalibur <- loadBMP "app/assets/m_excalibur.bmp"
   barraVerde <- loadBMP "app/assets/barraVerde.bmp"
   barraAmarela <- loadBMP "app/assets/barraAmarela.bmp"
   barraLaranja <- loadBMP "app/assets/barraLaranja.bmp"
@@ -85,7 +91,8 @@ main = do
       imagemGrama = imgGrama,  
       imagemPedra = imgPedra,
       imagemMagma = imgMagma, 
-      imagemAgua = imgAgua,     
+      imagemAgua = imgAgua,
+      imagemNuvem = imgNuvem,     
       imagemMinhocaDireita = imgMinhocaDireita,
       imagemMinhocaEsquerda = imgMinhocaEsquerda,
       imagemMinhocaSaltarD = imgMinhocaSaltarD,
@@ -104,7 +111,12 @@ main = do
       imagemMinhocaComMina = imgMinhocaMina,
       imagemMinhocaComDinamite = imgMinhocaDinamite,
       imagemLapide = imgLapide,
-      imagemExplosao = imgExplosao, 
+      imagemExplosao = imgExplosao,
+      imagemMinhocaQueimarD = imgMinhocaQueimarD,
+      imagemMinhocaQueimarE = imgMinhocaQueimarE,
+      imagemEspadaItem = imgEspada,      
+      imagemCorte = imgCorte,       
+      imagemMinhocaExcalibur = imgMinhocaExcalibur, 
       barraVerde = barraVerde, 
       barraAmarela = barraAmarela, 
       barraLaranja = barraLaranja, 

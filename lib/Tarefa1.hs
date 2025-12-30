@@ -52,11 +52,12 @@ eObjetosValidos (x:xs) estado = (objetoValido x (mapaEstado estado) && posObjeto
 -- Regras:
 --
 -- * @Barril@: Tem de estar numa posição válida e livre (@Ar@ ou @Agua@).
--- * @Disparo@ (@Bazuca@): Pode estar numa posição opaca (@Terra@/@Grama@/@Pedra@/@Magma@) __SE__
+-- * @Disparo@ (@Bazuca@): Pode estar numa posição opaca (@Terra@/@Grama@/@Pedra@/@Magma@/@Nuvem@) __SE__
 --   a posição anterior (de onde veio, ver @'opostaDirecao'@) for livre.
 -- * Outros @Disparo@s: Têm de estar numa posição válida e livre.
 objetoValido :: Objeto -> Mapa -> Bool
 objetoValido (Barril pos _) mapa = ePosicaoMatrizValida pos mapa && ePosicaoMapaLivre pos mapa 
+objetoValido (ItemEspada pos) mapa = ePosicaoMatrizValida pos mapa && ePosicaoMapaLivre pos mapa
 objetoValido (Disparo pos dir tipo _ _) mapa =
     let posAnterior = movePosicao (opostaDirecao dir) pos
     in case tipo of
@@ -91,7 +92,8 @@ removeElemento e (x:xs)
 posObjetoValido :: Objeto -> Estado -> Bool
 posObjetoValido barril@(Barril pos _) estado = 
     let outrosObjetos = removeElemento barril (objetosEstado estado)
-    in ePosicaoBarrilLivre pos outrosObjetos && ePosicaoMinhocaLivre pos (minhocasEstado estado) 
+    in ePosicaoBarrilLivre pos outrosObjetos && ePosicaoMinhocaLivre pos (minhocasEstado estado)
+posObjetoValido (ItemEspada pos) estado = ePosicaoBarrilLivre pos (objetosEstado estado) 
 posObjetoValido (Disparo pos _ tipo _ _) estado =
     case tipo of 
         Mina -> ePosicaoBarrilLivre pos (objetosEstado estado)
@@ -143,6 +145,8 @@ tempDisparo Mina Nothing = True
 tempDisparo Mina (Just t) = t >= 0 && t <= 2
 tempDisparo Dinamite (Just t) = t >= 0 && t <= 4
 tempDisparo Dinamite Nothing = False 
+tempDisparo Excalibur Nothing = True
+tempDisparo Excalibur (Just _) = False
 tempDisparo _ _ = False
 
 -- | Verifica se o @donoDisparo@ (@NumMinhoca@) é um índice válido na lista de minhocas.
@@ -232,7 +236,8 @@ minhocaValida minhoca estado = posicaoValidaMinhoca && vidaValidaMinhoca && muni
         escavadoraMinhoca minhoca >= 0 && 
         bazucaMinhoca minhoca >= 0 && 
         minaMinhoca minhoca >= 0 && 
-        dinamiteMinhoca minhoca >= 0
+        dinamiteMinhoca minhoca >= 0 && 
+        excaliburMinhoca minhoca >= 0
 
 
 

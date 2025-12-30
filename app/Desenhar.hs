@@ -7,6 +7,7 @@ import Tarefa0_2025
 import Tarefa0_geral
 import Tarefa2
 import Data.Maybe 
+import Tarefa0_geral (encontraPosicaoMatriz, movePosicao)
 
 desenha :: Worms -> Picture
 desenha worms = 
@@ -62,6 +63,7 @@ desenhaElemento dim linha coluna terreno assets =
         img Pedra = imagemPedra assets
         img Magma = imagemMagma assets
         img Agua = imagemAgua assets
+        img Nuvem = imagemNuvem assets
 
 desenhaMinhocas :: [Minhoca] -> [Direcao] -> Int -> Maybe TipoArma -> Int -> Maybe Direcao -> Estado -> Dimensao -> Assets -> Picture
 desenhaMinhocas minhocas direcoes indiceAtivo arma timer dirAcao estado dim assets =
@@ -82,6 +84,8 @@ desenhaMinhoca minhoca direcaoLado ativa armaSel timer dirTiro estado dim assets
 
 decideImagemMinhoca :: Bool -> Bool -> Maybe TipoArma -> Int -> Maybe Direcao -> Minhoca -> Estado -> Assets -> Picture
 decideImagemMinhoca esq ativa armaSel timer dirTiro minhoca estado assets
+    | magmaInf = if esq then imagemMinhocaQueimarE assets else imagemMinhocaQueimarD assets 
+
     | ativa && isJust armaSel && timer > 0 = 
         let arma = fromJust armaSel
             dir = fromMaybe (if esq then Oeste else Este) dirTiro
@@ -91,14 +95,22 @@ decideImagemMinhoca esq ativa armaSel timer dirTiro minhoca estado assets
             angulo = if dir `elem` [Norte, Sul] 
                      then (if miraEsq then -anguloBase else anguloBase) 
                      else 0
+
         in case arma of
             Bazuca -> Rotate angulo (if miraEsq then imagemMinhocaComBazucaE assets else imagemMinhocaComBazucaD assets)
             Jetpack -> if miraEsq then imagemMinhocaComJetPackE assets else imagemMinhocaComJetPackD assets
             Escavadora -> if miraEsq then imagemMinhocaComEscavadoraE assets else imagemMinhocaComEscavadoraD assets
             Mina -> imagemMinhocaComMina assets
             Dinamite -> imagemMinhocaComDinamite assets
+            Excalibur -> imagemMinhocaExcalibur assets 
+
     | minhocaNoAr minhoca estado = if esq then imagemMinhocaSaltarE assets else imagemMinhocaSaltarD assets
+
     | otherwise = if esq then imagemMinhocaEsquerda assets else imagemMinhocaDireita assets
+
+    where magmaInf = case posicaoMinhoca minhoca of 
+                        Nothing -> False 
+                        Just pos -> encontraPosicaoMatriz (movePosicao Sul pos) (mapaEstado estado) == Just Magma 
 
 desenhaObjetos :: [Objeto] -> Dimensao -> Assets -> Picture
 desenhaObjetos objetos dim assets = Pictures [desenhaObjeto o dim assets | o <- objetos]
@@ -114,7 +126,11 @@ desenhaObjeto (Disparo pos dir tipo _ _) dim assets =
         Bazuca -> Translate x y $ Rotate angulo $ imagemMissil assets
         Mina -> Translate x y $ Rotate (angulo + 90) $ imagemMina assets   
         Dinamite -> Translate x y $ Rotate (angulo + 90) $ imagemDinamite assets 
+        Excalibur -> Translate x y $ Rotate angulo $ imagemCorte assets
         _ -> Blank
+desenhaObjeto (ItemEspada pos) dim assets =
+    let (x, y) = coordenadasElemento dim pos
+    in Translate x y (imagemEspadaItem assets)
 
 direcaoParaAngulo :: Direcao -> Float
 direcaoParaAngulo Este = 0
@@ -183,7 +199,8 @@ imagemDaArma (Just arma) assets = case arma of
     Mina -> imagemMinhocaComMina assets     
     Dinamite -> imagemMinhocaComDinamite assets   
     Jetpack -> imagemMinhocaComJetPackD assets 
-    Escavadora -> imagemMinhocaComEscavadoraD assets 
+    Escavadora -> imagemMinhocaComEscavadoraD assets
+    Excalibur -> imagemMinhocaExcalibur assets 
 
 obterMunicoes :: Minhoca -> Maybe TipoArma -> String
 obterMunicoes _ Nothing = "" 
@@ -193,3 +210,4 @@ obterMunicoes m (Just arma) = case arma of
     Dinamite -> show (dinamiteMinhoca m)
     Jetpack -> show (jetpackMinhoca m)
     Escavadora -> show (escavadoraMinhoca m)
+    Excalibur -> show (excaliburMinhoca m)

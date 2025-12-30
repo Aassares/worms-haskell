@@ -26,14 +26,17 @@ data Terreno
     -- | Terreno opaco e destrutivel.
     | Grama
     -- | Terreno opaco e indestrutivel. Causa 5 de dano por tick a quem estiver por cima.
-    | Magma   
+    | Magma
+    -- | Terreno opaco e destrutivel. Após ser destruído tem a chance de dropar um item poderoso.
+    | Nuvem 
+
     deriving (Eq,Ord,Show,Read,Enum)
 
 -- | O mapa do jogo é uma matriz de terrenos.
 type Mapa = Matriz Terreno
 
 -- | Os diversos tipos de arma disponíveis para uma minhoca.
-data TipoArma = Jetpack | Escavadora | Bazuca | Mina | Dinamite
+data TipoArma = Jetpack | Escavadora | Bazuca | Mina | Dinamite | Excalibur 
     deriving (Eq,Ord,Show,Read,Enum)
 
 -- | O estado de saúde de uma minhoca.
@@ -60,6 +63,8 @@ data Minhoca = Minhoca
     , minaMinhoca :: Int
     -- | Munições de @Dinamite@.
     , dinamiteMinhoca :: Int
+    -- | Munições de @Excalibur@.
+    , excaliburMinhoca :: Int 
     }
     deriving (Eq,Ord,Show,Read)
 
@@ -93,6 +98,10 @@ data Objeto
         { posicaoBarril :: Posicao
         -- | Se o barril está prestes a explodir ou não.
         , explodeBarril :: Bool
+        }
+    -- | Item da excalibur  
+    | ItemEspada 
+        { posicaoItem :: Posicao 
         }
     deriving (Eq,Ord,Show,Read)
 
