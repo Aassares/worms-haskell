@@ -57,6 +57,9 @@ reageEventosJogo (EventKey (Char 'q') Down _ _) worms = decideAcao Noroeste worm
 reageEventosJogo (EventKey (Char 'e') Down _ _) worms = decideAcao Nordeste worms
 reageEventosJogo (EventKey (Char 'z') Down _ _) worms = decideAcao Sudoeste worms
 reageEventosJogo (EventKey (Char 'c') Down _ _) worms = decideAcao Sudeste worms
+
+reageEventosJogo (EventKey (SpecialKey KeyTab) Down _ _) worms = worms {wCena = SelecaoMapa}
+
 reageEventosJogo _ worms = worms
 
 -- | Funções auxiliares (Sem alterações)

@@ -40,6 +40,7 @@ data Assets = Assets {
     , barraLaranja :: Picture 
     , barraVermelha :: Picture 
     , barraMorta :: Picture 
+    , imagensMapas :: [Picture]
     }
     
 data Cena = MenuPrincipal | SelecaoMapa | EmJogo 

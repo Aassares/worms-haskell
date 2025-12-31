@@ -246,12 +246,38 @@ desenhaMenu assets = Pictures [
 desenhaSelecao :: Worms -> Picture
 desenhaSelecao worms = Pictures [
     Color (makeColorI 20 20 30 255) $ rectangleSolid 2000 2000,
-    Translate (-200) 200 $ Scale 0.4 0.4 $ Color white $ Text "Choose the map:",
-    Pictures [ 
-        Translate (-150) (100 - fromIntegral i * 60) $ 
-        Scale 0.2 0.2 $ Color (if i == wIndiceMapa worms then yellow else white) $ 
-        Text ("Mapa " ++ show (i + 1))
-        | i <- [0..length (wListaMapas worms) - 1]
-    ],
-    Translate 0 (-250) $ Scale 0.15 0.15 $ Color white $ Text "Arrows and Enter"
+    
+    Translate 0 350 $ Scale 0.5 0.5 $ Color white $ Text "SELECT MAP",
+
+    Pictures [ desenhaThumbnail (listaImagens !! i) i (wIndiceMapa worms) 
+             | i <- [0 .. 6] ] -- Faz isto para os 7 mapas (índices 0 a 6)
+    ,
+    Translate 0 (-350) $ Scale 0.2 0.2 $ Color white $ Text "Use Arrows to Navigate / Enter to Select"
     ]
+    where
+        listaImagens = imagensMapas (wAssets worms)
+
+-- Função auxiliar que calcula a posição de cada mapa
+desenhaThumbnail :: Picture -> Int -> Int -> Picture
+desenhaThumbnail img indice indiceSelecionado = 
+    Translate posX posY $ Pictures [moldura, imagem]
+    where
+        -- Lógica de Posicionamento (Grelha 3 em cima, 4 em baixo)
+        (posX, posY) 
+            | indice < 3 =  -- LINHA DE CIMA (3 Mapas)
+                let largura = 400 
+                    inicioX = -400 
+                in (inicioX + (fromIntegral indice * largura), 100)
+            
+            | otherwise =   -- LINHA DE BAIXO (4 Mapas)
+                let iBaixo = indice - 3 
+                    largura = 350
+                    inicioX = -525 
+                in (inicioX + (fromIntegral iBaixo * largura), -150)
+
+        -- Se este for o mapa selecionado, desenha moldura Amarela, senão Branca transparente
+        moldura = if indice == indiceSelecionado
+                  then Color yellow $ rectangleSolid 320 180 -- Moldura de destaque
+                  else Color (withAlpha 0.2 white) $ rectangleSolid 310 170
+
+        imagem = Scale 0.27 0.27 img
