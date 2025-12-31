@@ -1,3 +1,33 @@
+{-|
+Module      : Main
+Description : Ponto de entrada e inicialização do jogo Worms.
+
+Este módulo contém a função 'main', que coordena o arranque da interface gráfica desenvolvida 
+nas **Tarefas 5 e 6**. É aqui que todos os recursos visuais são carregados e o estado inicial 
+é definido.
+
+== Racional da Tática do Bot (Tarefa 4)
+Embora o 'Main' foque na inicialização, o motor que ele executa utiliza a IA da **Tarefa 4**. 
+O racional da tática foca-se na eficiência de decisão:
+
+1.  **Análise de Visão**: O bot utiliza /raycasting/ para evitar disparos contra obstáculos, 
+    verificando a trajetória antes de cada @Dispara@.
+2.  **Otimização de Turnos**: Através da função 'mataMinhocas', o sistema permite que unidades 
+    bloqueadas sejam removidas estrategicamente para dar lugar a minhocas com melhor ângulo 
+    de ataque.
+
+== Interface Gráfica (Tarefas 5 e 6)
+A interface implementada em @Gloss@ introduz várias melhorias visuais e de usabilidade:
+
+* **Carregamento de Assets**: Uso extensivo de @loadBMP@ para texturas de terrenos, sprites de 
+  minhocas (incluindo estados como "queimar" ou "saltar") e itens.
+* **Variedade de Ambientes**: Definição de 7 estados iniciais (@estado@ a @estado7@) que 
+  apresentam diferentes desafios de mapa.
+
+=== Desafios de Inicialização
+O principal desafio foi gerir a resolução e o posicionamento da janela em relação ao tamanho 
+variável das matrizes do @Mapa@, garantindo que o HUD de interface se mantém legível.
+-}
 module Main where
 
 import Graphics.Gloss
@@ -13,15 +43,21 @@ import Tarefa3
 import Graphics.Gloss
 import Graphics.Gloss (loadBMP)
 
+-- | Configuração da janela do jogo (Resolução e Título).
 janela :: Display
 janela = InWindow "Worms" (1920, 1080) (0, 0)
 
+-- | Cor de fundo padrão da aplicação.
 fundo :: Color
 fundo = white
 
+-- | Frame rate (Ticks por segundo).
 fr :: Int
 fr = 2
 
+-- | Exemplo de um estado inicial de jogo (Mapa 1).
+--
+-- Contém a definição da matriz de terrenos, objetos iniciais e minhocas equipadas.
 estado :: Estado 
 estado = Estado
     { mapaEstado =
@@ -197,10 +233,16 @@ estado7 = Estado
         ]
     }
 
+-- | Lista que agrega todos os mapas disponíveis para a cena de seleção.
 listaMapas :: [Estado]
 listaMapas = [estado, estado2, estado3, estado4, estado5, estado6, estado7]
 
--- | Função principal que invoca o Gloss para correr o jogo.
+-- | Função principal. Carrega os ficheiros @.bmp@ e inicia o ciclo @play@ do Gloss.
+--
+-- === Recursos Carregados:
+-- 1.  Terrenos: @Terra@, @Grama@, @Pedra@, @Magma@, @Agua@ e @Nuvem@.
+-- 2.  Minhocas: Sprites direcionais e estados de dano.
+-- 3.  Armas: @Mina@, @Dinamite@, @Bazuca@ e @Excalibur@.
 main :: IO ()
 main = do
   

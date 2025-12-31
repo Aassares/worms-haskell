@@ -1,7 +1,6 @@
 {-|
 Module      : Desenhar
 Description : Renderização gráfica do jogo utilizando a biblioteca Gloss.
-Copyright   : (c) António Assares & César Barbosa, 2025
 
 Este módulo é responsável por converter o estado interno do jogo (@Worms@) numa representação 
 visual (@Picture@). Implementa as **Tarefas 5 e 6**, focando-se na experiência do utilizador.
