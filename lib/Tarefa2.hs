@@ -121,6 +121,7 @@ movimentarMinhoca minhoca direcao estado =
 -- * @Bazuca@ -> @'aplicaBazuca'@
 -- * @Mina@ -> @'aplicaMina'@
 -- * @Dinamite@ -> @'aplicaDinamite'@
+-- * @Excalibur@ -> @'aplicaExcalibur'@
 efetuaDisparo :: NumMinhoca -> TipoArma -> Direcao -> Estado -> Estado
 efetuaDisparo n arma dir estado = case encontraIndiceLista n (minhocasEstado estado) of 
     Nothing -> estado 
@@ -158,6 +159,14 @@ disparoValido n arma minhoca estado =
 atualizaMinhocaEstado :: NumMinhoca -> Minhoca -> Estado -> Estado
 atualizaMinhocaEstado n minhoca estado = estado {minhocasEstado = atualizaIndiceLista n minhoca (minhocasEstado estado)}
 
+-- | Aplica o efeito da habilidade especial Excalibur para uma minhoca.
+--
+-- Esta funcionalidade cria um ataque em área (radial) a partir da posição da minhoca:
+--
+-- 1. Obtém a posição atual da minhoca através do seu índice @n@.
+-- 2. Define as 8 direções da rosa dos ventos para o ataque.
+-- 3. Cria uma lista de novos objetos 'Disparo', cada um posicionado adjacente à minhoca numa dessas direções, usando a arma 'Excalibur'.
+-- 4. Retorna o novo 'Estado' com estes projéteis adicionados à lista de objetos ativos.
 aplicaExcalibur :: NumMinhoca -> Estado -> Estado 
 aplicaExcalibur n estado =
     case posicaoMinhoca (minhocasEstado estado !! n) of 
@@ -186,7 +195,7 @@ aplicaJetpack n minhoca destino estado =
 -- Move a @Minhoca@ para a posição de destino, __destruindo__ o terreno (@'destroiPosicao'@)
 -- se este for @Terra@ ou @Grama@.
 --
--- A @Escavadora@ pode atravessar @Agua@ e @Ar@, mas não @Pedra@, @Magma@ e @Nuvem@.
+-- A @Escavadora@ pode atravessar @Agua@ e @Ar@, mas não @Pedra@, @Magma@ e @Nuvem@. 
 -- Também verifica se a posição está livre de outras minhocas ou barris.
 aplicaEscavadora :: NumMinhoca -> Minhoca -> Posicao -> Estado -> Estado
 aplicaEscavadora n minhoca destino estado =

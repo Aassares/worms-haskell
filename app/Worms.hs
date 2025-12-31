@@ -43,7 +43,7 @@ data Assets = Assets {
     , imagensMapas :: [Picture]
     }
     
-data Cena = MenuPrincipal | SelecaoMapa | EmJogo 
+data Cena = MenuPrincipal | SelecaoMapa | EmJogo | Controles | Creditos
             deriving (Eq)
 
 data Worms = Worms {

@@ -12,6 +12,7 @@ module Tarefa1 where
 import Labs2025
 import Tarefa0_2025
 import Tarefa0_geral 
+import GHC.Exts 
 
 -- | Função principal da Tarefa 1. Recebe um estado e retorna se este é válido ou não.
 --
@@ -118,6 +119,7 @@ eDisparosValidos objetos minhocas = disparosUnicos objetos && all (validaDisparo
 -- * O dono do disparo é um @NumMinhoca@ válido (@'donoDisparoValido'@).
 validaDisparoIndividual :: [Minhoca] -> Objeto -> Bool
 validaDisparoIndividual _ (Barril _ _ ) = True 
+validaDisparoIndividual _ (ItemEspada _) = True 
 validaDisparoIndividual minhocas d@(Disparo _ _ tipo tempo dono) = 
     configDisparo d && 
     tempDisparo tipo tempo && 
@@ -129,13 +131,14 @@ validaDisparoIndividual minhocas d@(Disparo _ _ tipo tempo dono) =
 -- como @Objeto@ do tipo @Disparo@ no mapa.
 configDisparo :: Objeto -> Bool
 configDisparo (Barril _ _) = True
+configDisparo (ItemEspada _) = True 
 configDisparo (Disparo _ _ tipo _ _) = not (tipo `elem` [Jetpack, Escavadora])
 
 -- | Verifica se o @tempoDisparo@ (@Maybe Ticks@) é coerente com o @TipoArma@.
 --
 -- Regras:
 --
--- * @Bazuca@: Tem de ser @Nothing@.
+-- * @Bazuca@ e @Excalibur@: Tem de ser @Nothing@.
 -- * @Mina@: @Nothing@ (por armar) ou @Just t@ (0 <= t <= 2).
 -- * @Dinamite@: @Just t@ (0 <= t <= 4).
 tempDisparo :: TipoArma -> Maybe Ticks -> Bool

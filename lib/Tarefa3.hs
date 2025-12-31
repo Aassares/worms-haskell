@@ -43,37 +43,49 @@ avancaEstado e@(Estado mapa objetos minhocas) = foldr aplicaDanos finalE danoss
     where
     minhocas' = map (uncurry $ avancaMinhoca e) (zip [0..] minhocas)
     (objetos', danoss) = partitionEithers $ map (uncurry $ avancaObjeto e) (zip [0..] objetos)
-    (objetosPosRecolha, minhocasPosRecolha) = recolheItens objetos' minhocas'
+    (objetosPosRecolha, minhocasPosRecolha) = pegaItens objetos' minhocas'
     finalE = Estado mapa objetosPosRecolha minhocasPosRecolha
 
-recolheItens :: [Objeto] -> [Minhoca] -> ([Objeto], [Minhoca])
-recolheItens [] ms = ([], ms)
-recolheItens (ItemEspada p : os) ms =
+-- | Gere a recolha de itens por parte das minhocas no mapa.
+--
+-- Percorre recursivamente a lista de objetos:
+--
+-- * Se encontrar um 'ItemEspada' na mesma posição que uma 'Minhoca' (via 'procuraMinhocaNaPos'), o item é removido.
+-- * A minhoca correspondente é atualizada para ganhar munição através de 'ganhaExcalibur'.
+-- * Caso contrário, o item permanece no mapa para o próximo tick.
+pegaItens :: [Objeto] -> [Minhoca] -> ([Objeto], [Minhoca])
+pegaItens [] ms = ([], ms)
+pegaItens (ItemEspada p : os) ms =
     case procuraMinhocaNaPos p ms 0 of
         Just idx -> 
             let ms' = atualizaIndiceLista idx (ganhaExcalibur (ms !! idx)) ms
-                (os', ms'') = recolheItens os ms'
+                (os', ms'') = pegaItens os ms'
             in (os', ms'')
         Nothing -> 
-            let (os', ms') = recolheItens os ms
+            let (os', ms') = pegaItens os ms
             in (ItemEspada p : os', ms')
-recolheItens (o:os) ms = 
-    let (os', ms') = recolheItens os ms
+pegaItens (o:os) ms = 
+    let (os', ms') = pegaItens os ms
     in (o:os', ms')
 
+-- | Localiza o índice de uma minhoca numa posição específica.
+--
+-- Auxilia a função 'recolheItens' a identificar qual o 'NumMinhoca' que deve receber o benefício do item.
 procuraMinhocaNaPos :: Posicao -> [Minhoca] -> Int -> Maybe Int
 procuraMinhocaNaPos _ [] _ = Nothing
 procuraMinhocaNaPos p (m:ms) i 
     | posicaoMinhoca m == Just p = Just i
     | otherwise = procuraMinhocaNaPos p ms (i+1)
 
+-- | Incrementa o contador de munições da arma Excalibur de uma minhoca.
 ganhaExcalibur :: Minhoca -> Minhoca
 ganhaExcalibur m = m { excaliburMinhoca = excaliburMinhoca m + 1 }
+
 -- | Avança o estado de uma /única/ @Minhoca@.
 --
 -- * Se a minhoca não tiver posição (@Nothing@), não faz nada.
 -- * Se a minhoca estiver em @Ar@ ou @Agua@, aplica @'aplicaGravidade'@.
--- * Se a minhoca estiver em @Terra@ ou @Pedra@, fica imóvel.
+-- * Se a minhoca estiver em @Terra@, @Pedra@, @Magma@ e @Nuvem@, fica imóvel.
 -- * No final, verifica se a vida da minhoca (@Viva v@) ficou @v <= 0@,
 --   e se sim, muda o estado para @Morta@.
 avancaMinhoca :: Estado -> NumMinhoca -> Minhoca -> Minhoca
@@ -154,6 +166,10 @@ aplicaGravidade estado minhoca posicao =
 --   * Se @tempo == Just n@ (armada): tempo decresce (@'decTempo'@).
 -- * Se estiver "no ar" (@not suportado@): cai na vertical (move @Sul@, direção @Norte@).
 --
+-- === Excalibur
+-- * Se colidir com uma 'Minhoca' ou 'Barril', gera danos imediatos (50 unidades) na posição atual.
+-- * Se sair dos limites do mapa ou atingir terreno indestrutível, o projétil é removido (retorna 'Right []').
+-- * Caso o caminho esteja livre, continua o seu movimento para a próxima posição.
 avancaObjeto :: Estado -> NumObjeto -> Objeto -> Either Objeto Danos
 avancaObjeto estado numObj o@(Barril pos explode)
     | explode = Right (calculaAreaDano pos 5)
@@ -428,6 +444,10 @@ aplicaDanoObjeto danos obj@(Barril pos _) =
        else obj
 aplicaDanoObjeto _ obj = obj
 
+-- | Identifica posições onde o terreno foi destruído e gera recompensas.
+--
+-- Compara o mapa antigo com o novo: se numa posição afetada existia uma 'Nuvem' 
+-- e agora existe 'Ar', cria-se um 'ItemEspada' nessa coordenada.
 geraDrops :: Mapa -> Mapa -> [Posicao] -> [Objeto]
 geraDrops mapaAntigo mapaNovo posicoes = 
     [ItemEspada p | p <- posicoes, 
