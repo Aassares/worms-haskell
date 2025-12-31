@@ -1,3 +1,37 @@
+{-|
+Module      : Desenhar
+Description : Renderização gráfica do jogo utilizando a biblioteca Gloss.
+Copyright   : (c) António Assares & César Barbosa, 2025
+
+Este módulo é responsável por converter o estado interno do jogo (@Worms@) numa representação 
+visual (@Picture@). Implementa as **Tarefas 5 e 6**, focando-se na experiência do utilizador.
+
+== Racional da Tática do Bot (Tarefa 4)
+A inteligência artificial (implementada em 'Tarefa4') utiliza uma __hierarquia de prioridades__ para decidir 
+a melhor jogada em cada tick:
+
+1. **Ataque a Barris**: Procura barris próximos de inimigos usando /raycasting/. Se um barril puder ser 
+   detonado com a @Bazuca@ para causar dano em área, esta é a prioridade máxima.
+2. **Combate Direto**: Dispara contra inimigos visíveis (até 30 unidades de distância).
+3. **Escavação**: Usa a @Escavadora@ ou @Bazuca@ para destruir terreno e abrir caminho.
+4. **Suicídio Tático**: Se uma minhoca estiver presa, o bot tenta movê-la para a @Agua@ ou para fora 
+   do mapa, libertando o turno para unidades mais úteis.
+
+== Funcionalidades da Interface (Tarefas 5 e 6)
+A interface foi expandida com funcionalidades além do enunciado base para melhorar a imersão:
+
+* **Sistema de Cenas**: Navegação entre @MenuPrincipal@, @SelecaoMapa@, @Controles@ e @Creditos@.
+* **Feedback Dinâmico**: 
+    * Barras de vida que mudam de cor (Verde -> Amarelo -> Laranja -> Vermelho).
+    * Gemas coloridas sobre as minhocas para identificação rápida por índice.
+* **Sprites de Estado**: Animações para saltar, queimar em @Magma@ e miras de armas.
+
+=== Desafios Associados
+* **Mapeamento de Coordenadas**: O cálculo em 'coordenadasElemento' foi essencial para transpor a matriz 
+  do jogo para o referencial cartesiano do @Gloss@, onde (0,0) é o centro.
+* **Persistência de Explosões**: Como a física remove objetos instantaneamente, o campo @wExplosoes@ 
+  no record @Worms@ permite que o efeito visual dure vários frames.
+-}
 module Desenhar where
 
 import Graphics.Gloss
@@ -10,6 +44,7 @@ import Data.Maybe
 import Tarefa0_geral
 import Graphics.Gloss (yellow, Picture (Translate))
 
+-- | Função principal que seleciona o que desenhar com base na cena atual.
 desenha :: Worms -> Picture
 desenha worms = case wCena worms of
     MenuPrincipal -> desenhaMenu (wAssets worms)
@@ -31,9 +66,17 @@ desenha worms = case wCena worms of
             desenhaInterface worms
         ]
 
+-- | Tamanho em pixéis de cada bloco do mapa.
 tamanhoBloco :: Float
 tamanhoBloco = 70
 
+-- | Converte uma posição (linha, coluna) da matriz em coordenadas (x, y) do Gloss.
+--
+-- === Exemplo de Cálculo:
+-- @
+-- x = startX + coluna * tamanhoBloco
+-- y = startY - linha  * tamanhoBloco
+-- @
 coordenadasElemento :: Dimensao -> (Int, Int) -> (Float, Float)
 coordenadasElemento (nLinhas, nColunas) (linha, coluna) = (x, y)
      where
@@ -46,11 +89,13 @@ coordenadasElemento (nLinhas, nColunas) (linha, coluna) = (x, y)
         x = startX + fromIntegral coluna * tamanhoBloco
         y = startY - fromIntegral linha  * tamanhoBloco
 
+-- | Itera sobre a matriz do mapa e desenha cada célula de terreno.
 desenhaMapa :: Mapa -> Dimensao -> Assets -> Picture
 desenhaMapa mapa dim assets = Pictures [desenhaElemento dim l c terreno assets |
                             (l, linha) <- zip [0..] mapa,
                             (c, terreno) <- zip [0..] linha]
 
+-- | Desenha um bloco de terreno específico na sua posição calculada.
 desenhaElemento :: Dimensao -> Int -> Int -> Terreno -> Assets -> Picture
 desenhaElemento dim linha coluna terreno assets =
     Translate x y (img terreno)
@@ -64,11 +109,13 @@ desenhaElemento dim linha coluna terreno assets =
         img Agua = imagemAgua assets
         img Nuvem = imagemNuvem assets
 
+-- | Desenha todas as minhocas presentes no estado.
 desenhaMinhocas :: [Minhoca] -> [Direcao] -> Int -> Maybe TipoArma -> Int -> Maybe Direcao -> Estado -> Dimensao -> Assets -> Picture
 desenhaMinhocas minhocas direcoes indiceAtivo arma timer dirAcao estado dim assets =
     Pictures [desenhaMinhoca m d i (i == indiceAtivo) arma timer dirAcao estado dim assets
              | ((m,d), i) <- zip (zip minhocas direcoes) [0..]]
 
+-- | Desenha uma única minhoca, incluindo o sprite correto e a gema identificadora.
 desenhaMinhoca :: Minhoca -> Direcao -> Int -> Bool -> Maybe TipoArma -> Int -> Maybe Direcao -> Estado -> Dimensao -> Assets -> Picture
 desenhaMinhoca minhoca direcaoLado indice ativa armaSel timer dirTiro estado dim assets =
     case posicaoMinhoca minhoca of
@@ -86,6 +133,7 @@ desenhaMinhoca minhoca direcaoLado indice ativa armaSel timer dirTiro estado dim
 
             in Translate x y $ Pictures [imagemBase, marcador]
 
+-- | Lógica heurística para decidir qual sprite a minhoca deve usar (queimar, saltar, mirar, etc).
 decideImagemMinhoca :: Bool -> Bool -> Maybe TipoArma -> Int -> Maybe Direcao -> Minhoca -> Estado -> Assets -> Picture
 decideImagemMinhoca esq ativa armaSel timer dirTiro minhoca estado assets
 
@@ -117,14 +165,15 @@ decideImagemMinhoca esq ativa armaSel timer dirTiro minhoca estado assets
                         Nothing -> False
                         Just pos -> encontraPosicaoMatriz (movePosicao Sul pos) (mapaEstado estado) == Just Magma
 
+-- | Renderiza a lista de objetos (Barris, Disparos e Itens).
 desenhaObjetos :: [Objeto] -> Dimensao -> Assets -> Picture
 desenhaObjetos objetos dim assets = Pictures [desenhaObjeto o dim assets | o <- objetos]
 
+-- | Desenha um objeto individual, aplicando rotações se for um projétil.
 desenhaObjeto :: Objeto -> Dimensao -> Assets -> Picture
 desenhaObjeto (Barril pos explode) dim assets =
     let (x, y) = coordenadasElemento dim pos
     in Translate x y $ if explode then imagemBarrilExplode assets else imagemBarril assets
-
 desenhaObjeto (Disparo pos dir tipo tempo _) dim assets =
     let (x, y) = coordenadasElemento dim pos
         angulo = direcaoParaAngulo dir
@@ -141,11 +190,11 @@ desenhaObjeto (Disparo pos dir tipo tempo _) dim assets =
             Nothing -> Blank 
 
     in Translate x y $ Pictures [imagemBase, desenhoTimer]
-
 desenhaObjeto (ItemEspada pos) dim assets =
     let (x, y) = coordenadasElemento dim pos
     in Translate x y (imagemEspadaItem assets)
 
+-- | Converte o tipo @Direcao@ para um valor em graus para a função @Rotate@ do Gloss.
 direcaoParaAngulo :: Direcao -> Float
 direcaoParaAngulo Este = 0
 direcaoParaAngulo Nordeste = -45
@@ -156,16 +205,19 @@ direcaoParaAngulo Sudoeste = 135
 direcaoParaAngulo Sul = 90
 direcaoParaAngulo Sudeste = 45
 
+-- | Desenha o rasto visual das explosões persistentes.
 desenhaExplosoes :: [(Posicao, Int)] -> Dimensao -> Assets -> Picture
 desenhaExplosoes explosoes dim assets =
     Pictures [desenhaExplosao pos t dim assets | (pos, t) <- explosoes]
 
+-- | Desenha uma explosão individual com transparência baseada no tempo restante.
 desenhaExplosao :: Posicao -> Int -> Dimensao -> Assets -> Picture
 desenhaExplosao pos t dim assets =
     let (x, y) = coordenadasElemento dim pos
         alpha = fromIntegral t / 10.0
     in Translate x y $ Color (makeColor 1.0 1.0 1.0 alpha) $ imagemExplosao assets
 
+-- | Mapeia o índice de uma minhoca para uma cor específica na UI.
 corDaMinhoca :: Int -> Color
 corDaMinhoca 0 = red
 corDaMinhoca 1 = blue
@@ -173,6 +225,7 @@ corDaMinhoca 2 = green
 corDaMinhoca 3 = orange
 corDaMinhoca _ = white
 
+-- | Desenha a gema de identificação (paralelogramo) que flutua sobre a minhoca.
 desenhaGema :: Int -> Bool -> Picture
 desenhaGema indice ativa = Pictures [
     if ativa then Color (withAlpha 0.3 white) $ thickCircle 0 15 else Blank,
@@ -181,6 +234,7 @@ desenhaGema indice ativa = Pictures [
     Translate 2 2 $ Color (withAlpha 0.6 white) $ rectangleSolid 3 3
     ]
 
+-- | Desenha o HUD (Heads-Up Display) com as barras de vida e munições de todas as minhocas.
 desenhaInterface :: Worms -> Picture
 desenhaInterface worms = Pictures (
     [ Translate posX (posY - (fromIntegral i * 35)) (desenhaBarra i m (i == indiceAtivo) armaParaEstaMinhoca assets)
@@ -200,6 +254,7 @@ desenhaInterface worms = Pictures (
         posX = x + 100
         posY = y - 50
 
+-- | Desenha a barra de vida individual e o ícone da arma selecionada para o HUD.
 desenhaBarra :: Int -> Minhoca -> Bool -> Maybe TipoArma -> Assets -> Picture
 desenhaBarra indice m ativa arma assets = Pictures [
     Translate (-70) 0 $ desenhaGema indice ativa,
@@ -228,6 +283,7 @@ desenhaBarra indice m ativa arma assets = Pictures [
         desenhoIcone = Translate 80 0 $ Scale 0.4 0.4 imgArma
         desenhoQtd = Translate 110 (-5) $ Scale 0.15 0.15 $ Color white $ Text textoMunicoes
 
+-- | Retorna o sprite da arma selecionada para visualização na interface.
 imagemDaArma :: Maybe TipoArma -> Assets -> Picture
 imagemDaArma Nothing _ = Blank
 imagemDaArma (Just arma) assets = case arma of
@@ -238,6 +294,7 @@ imagemDaArma (Just arma) assets = case arma of
     Escavadora -> imagemMinhocaComEscavadoraD assets
     Excalibur -> imagemMinhocaExcalibur assets
 
+-- | Converte a quantidade de munição de uma minhoca numa string para o HUD.
 obterMunicoes :: Minhoca -> Maybe TipoArma -> String
 obterMunicoes _ Nothing = ""
 obterMunicoes m (Just arma) = case arma of
@@ -248,6 +305,7 @@ obterMunicoes m (Just arma) = case arma of
     Escavadora -> show (escavadoraMinhoca m)
     Excalibur -> show (excaliburMinhoca m)
 
+-- | Desenha o ecrã do Menu Principal.
 desenhaMenu :: Assets -> Picture
 desenhaMenu assets = Pictures [
     Color (makeColorI 20 20 30 255) $ rectangleSolid 2000 2000,
@@ -258,17 +316,19 @@ desenhaMenu assets = Pictures [
     Translate 0 (-250) $ Scale 2 2 $ desenhaGema 0 True
     ]
 
+-- | Desenha o ecrã de Seleção de Mapa com as miniaturas interativas.
 desenhaSelecao :: Worms -> Picture
 desenhaSelecao worms = Pictures [
     Color (makeColorI 20 20 30 255) $ rectangleSolid 2000 2000,
     Translate (-700) 300 $ Scale 0.5 0.5 $ Color white $ Text "Select the map:",
     Pictures [desenhaThumbnail (listaImagens !! i) i (wIndiceMapa worms) | i <- [0 .. 6]],
     Translate 0 (-350) $ Scale 0.2 0.2 $ Color white $ Text "Use Arrows [->] [<-] / Enter to Select",
-    Translate 0 (-400) $ Scale 0.2 0.2 $ Color yellow $ Text "Press [M] to return to Menu"
+    Translate 0 (-425) $ Scale 0.2 0.2 $ Color yellow $ Text "Press [M] to return to Menu"
     ]
     where
         listaImagens = imagensMapas (wAssets worms)
 
+-- | Desenha uma miniatura individual no menu de seleção, destacando a selecionada.
 desenhaThumbnail :: Picture -> Int -> Int -> Picture
 desenhaThumbnail img indice indiceSelecionado =
     Translate posX posY $ Pictures [moldura, imagem]
@@ -291,6 +351,7 @@ desenhaThumbnail img indice indiceSelecionado =
 
         imagem = Scale 0.27 0.27 img
 
+-- | Desenha o ecrã de Controlos.
 desenhaControles :: Assets -> Picture
 desenhaControles assets = Pictures [
     Color (makeColorI 20 20 30 255) $ rectangleSolid 2000 2000,
@@ -300,11 +361,12 @@ desenhaControles assets = Pictures [
         Translate 0 (-100) $ Text "2 to 7 - Select Weapon",
         Translate 0 (-300) $ Text "1 - Select Worm",
         Translate 0 (-500) $ Text "0 - Unequip Weapon",
-        Translate 0 (-700) $ Text "TAB - Return to Map Selection",
-        Translate 0 (-900) $ Color yellow $ Text "Press [M] to return to Menu"
+        Translate 0 (-700) $ Text "M - Return to Menu",
+        Translate 0 (-1000) $ Color yellow $ Text "Press [M] to return to Menu"
     ]
     ]
 
+-- | Desenha o ecrã de Créditos.
 desenhaCreditos :: Assets -> Picture
 desenhaCreditos assets = Pictures [
     Color (makeColorI 20 20 30 255) $ rectangleSolid 2000 2000,
@@ -314,6 +376,6 @@ desenhaCreditos assets = Pictures [
         Translate 0 (-100) $ Text "Haskell & Gloss Engine",
         Translate 0 (-300) $ Text "Engenharia Informatica",
         Translate 0 (-500) $ Text "Developed by: Antonio Assares & Cesar Barbosa",
-        Translate 0 (-700) $ Color yellow $ Text "Press [M] to return to Menu"
+        Translate 0 (-800) $ Color yellow $ Text "Press [M] to return to Menu"
     ]
     ]
