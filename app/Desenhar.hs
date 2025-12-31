@@ -124,15 +124,24 @@ desenhaObjeto :: Objeto -> Dimensao -> Assets -> Picture
 desenhaObjeto (Barril pos explode) dim assets =
     let (x, y) = coordenadasElemento dim pos
     in Translate x y $ if explode then imagemBarrilExplode assets else imagemBarril assets
-desenhaObjeto (Disparo pos dir tipo _ _) dim assets =
+
+desenhaObjeto (Disparo pos dir tipo tempo _) dim assets =
     let (x, y) = coordenadasElemento dim pos
         angulo = direcaoParaAngulo dir
-    in case tipo of
-        Bazuca -> Translate x y $ Rotate angulo $ imagemMissil assets
-        Mina -> Translate x y $ Rotate (angulo + 90) $ imagemMina assets
-        Dinamite -> Translate x y $ Rotate (angulo + 90) $ imagemDinamite assets
-        Excalibur -> Translate x y $ Rotate angulo $ imagemCorte assets
-        _ -> Blank
+        
+        imagemBase = case tipo of
+            Bazuca -> Rotate angulo $ imagemMissil assets
+            Mina -> Rotate (angulo + 90) $ imagemMina assets
+            Dinamite -> Rotate (angulo + 90) $ imagemDinamite assets
+            Excalibur -> Rotate angulo $ imagemCorte assets
+            _ -> Blank
+
+        desenhoTimer = case tempo of
+            Just t -> Translate (-10) 25 $ Scale 0.12 0.12 $ Color red $ Text (show t)
+            Nothing -> Blank 
+
+    in Translate x y $ Pictures [imagemBase, desenhoTimer]
+
 desenhaObjeto (ItemEspada pos) dim assets =
     let (x, y) = coordenadasElemento dim pos
     in Translate x y (imagemEspadaItem assets)
@@ -173,11 +182,13 @@ desenhaGema indice ativa = Pictures [
     ]
 
 desenhaInterface :: Worms -> Picture
-desenhaInterface worms = Pictures [
-    Translate posX (posY - (fromIntegral i * 35)) (desenhaBarra i m (i == indiceAtivo) armaParaEstaMinhoca assets)
+desenhaInterface worms = Pictures (
+    [ Translate posX (posY - (fromIntegral i * 35)) (desenhaBarra i m (i == indiceAtivo) armaParaEstaMinhoca assets)
     | (i, m) <- zip [0..] listaMinhocas,
       let armaParaEstaMinhoca = if i == indiceAtivo then armaAtual else Nothing
-    ]
+    ] 
+    ++ [Translate 600 (-500) $ Scale 0.15 0.15 $ Color black $ Text "Press [M] to return to Menu"]
+    )
     where
         listaMinhocas = minhocasEstado (wEstado worms)
         indiceAtivo = wMinhocaAtiva worms
@@ -286,10 +297,11 @@ desenhaControles assets = Pictures [
     Translate (-100) 300 $ Scale 0.5 0.5 $ Color white $ Text "Controls",
     Translate (-500) 150 $ Scale 0.18 0.18 $ Color white $ Pictures [
         Translate 0 100 $ Text "W, A, S, D, Q, E, Z, C - Move / Aim",
-        Translate 0 (-100) $ Text "1 to 7 - Select Weapon",
-        Translate 0 (-300) $ Text "0 - Unequip Weapon",
-        Translate 0 (-500) $ Text "TAB - Return to Map Selection",
-        Translate 0 (-700) $ Color yellow $ Text "Press [M] to return to Menu"
+        Translate 0 (-100) $ Text "2 to 7 - Select Weapon",
+        Translate 0 (-300) $ Text "1 - Select Worm",
+        Translate 0 (-500) $ Text "0 - Unequip Weapon",
+        Translate 0 (-700) $ Text "TAB - Return to Map Selection",
+        Translate 0 (-900) $ Color yellow $ Text "Press [M] to return to Menu"
     ]
     ]
 

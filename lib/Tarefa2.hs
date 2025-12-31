@@ -197,28 +197,24 @@ aplicaJetpack n minhoca destino estado =
 --
 -- A @Escavadora@ pode atravessar @Agua@ e @Ar@, mas não @Pedra@, @Magma@ e @Nuvem@. 
 -- Também verifica se a posição está livre de outras minhocas ou barris.
+-- | Aplica o efeito da Escavadora, restringindo o movimento apenas a blocos de Terra ou Grama.
 aplicaEscavadora :: NumMinhoca -> Minhoca -> Posicao -> Estado -> Estado
 aplicaEscavadora n minhoca destino estado =
-    let mapa = mapaEstado estado 
-        terrenoDestino = encontraPosicaoMatriz destino mapa 
-        movValido = terrenoDestino `notElem` [Just Pedra, Just Magma, Just Nuvem] &&
+    let mapa = mapaEstado estado
+        terrenoDestino = encontraPosicaoMatriz destino mapa
+        movValido = (terrenoDestino == Just Terra || terrenoDestino == Just Grama) &&
                     ePosicaoMatrizValida destino mapa && 
                     ePosicaoMinhocaLivre destino (minhocasEstado estado) && 
                     ePosicaoBarrilLivre destino (objetosEstado estado)
     in 
-        if not movValido then 
-            atualizaMinhocaEstado n minhoca estado
+        if not movValido 
+        then atualizaMinhocaEstado n minhoca estado 
         else 
-            let mapaNovo = if terrenoDestino == Just Terra || terrenoDestino == Just Grama then
-                               destroiPosicao destino mapa
-                           else mapa 
-                novaMinhoca = if terrenoDestino == Just Agua then
-                                minhoca {posicaoMinhoca = Just destino, vidaMinhoca = Morta}
-                              else 
-                                minhoca {posicaoMinhoca = Just destino}
+            let mapaNovo = destroiPosicao destino mapa 
+                novaMinhoca = minhoca {posicaoMinhoca = Just destino}
                 estadoMapaNovo = estado {mapaEstado = mapaNovo}
             in 
-                atualizaMinhocaEstado n novaMinhoca estadoMapaNovo 
+                atualizaMinhocaEstado n novaMinhoca estadoMapaNovo
 
 -- | Cria um novo @Objeto@ do tipo @Disparo@ (arma @Bazuca@).
 --
