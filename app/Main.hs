@@ -281,6 +281,7 @@ main = do
   barraLaranja <- loadBMP "app/assets/barraLaranja.bmp"
   barraVermelha <- loadBMP "app/assets/barraVermelha.bmp"
   barraMorta <- loadBMP "app/assets/barraMorta.bmp"
+  imgTitulo <- loadBMP "app/assets/titulo.bmp"
   m1 <- loadBMP "app/assets/mapa1.bmp"
   m2 <- loadBMP "app/assets/mapa2.bmp"
   m3 <- loadBMP "app/assets/mapa3.bmp"
@@ -327,8 +328,8 @@ main = do
       barraLaranja = barraLaranja, 
       barraVermelha = barraVermelha, 
       barraMorta = barraMorta,
-      imagensMapas = listaImagens
-
+      imagensMapas = listaImagens,
+      imagemTitulo = imgTitulo
   }
 
   let direcoesIniciais = replicate (length (minhocasEstado estado)) Este 

@@ -49,6 +49,7 @@ data Assets = Assets {
     , barraVermelha :: Picture 
     , barraMorta :: Picture 
     , imagensMapas :: [Picture]
+    , imagemTitulo :: Picture
     }
 
 -- | Define as diferentes telas/estados da interface.

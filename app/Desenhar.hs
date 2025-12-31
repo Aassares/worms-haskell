@@ -41,7 +41,7 @@ import Tarefa0_geral
 import Tarefa2
 import Data.Maybe
 import Tarefa0_geral
-import Graphics.Gloss (yellow, Picture (Translate))
+import Graphics.Gloss (yellow, Picture (Translate), makeColor)
 
 -- | Função principal que seleciona o que desenhar com base na cena atual.
 desenha :: Worms -> Picture
@@ -307,22 +307,21 @@ obterMunicoes m (Just arma) = case arma of
 -- | Desenha o ecrã do Menu Principal.
 desenhaMenu :: Assets -> Picture
 desenhaMenu assets = Pictures [
-    Color (makeColorI 20 20 30 255) $ rectangleSolid 2000 2000,
-    Translate (-250) 150 $ Scale 0.8 0.8 $ Color white $ Text "WORMYS",
+    Color (makeColorI 65 32 39 255) $ rectangleSolid 2000 2000,
+    Translate 0 200 $ Scale 0.25 0.25 $ imagemTitulo assets,
     Translate (-200) 0 $ Scale 0.2 0.2 $ Color yellow $ Text "[Enter] Play Game",
-    Translate (-200) (-60) $ Scale 0.2 0.2 $ Color cyan $ Text "[C] Controls",
-    Translate (-200) (-120)$ Scale 0.2 0.2 $ Color cyan $ Text "[R] Credits",
-    Translate 0 (-250) $ Scale 2 2 $ desenhaGema 0 True
+    Translate (-200) (-60) $ Scale 0.2 0.2 $ Color white $ Text "[C] Controls",
+    Translate (-200) (-120)$ Scale 0.2 0.2 $ Color white $ Text "[R] Credits"
     ]
 
 -- | Desenha o ecrã de Seleção de Mapa com as miniaturas interativas.
 desenhaSelecao :: Worms -> Picture
 desenhaSelecao worms = Pictures [
-    Color (makeColorI 20 20 30 255) $ rectangleSolid 2000 2000,
+    Color (makeColorI 65 32 39 255) $ rectangleSolid 2000 2000,
     Translate (-700) 300 $ Scale 0.5 0.5 $ Color white $ Text "Select the map:",
     Pictures [desenhaThumbnail (listaImagens !! i) i (wIndiceMapa worms) | i <- [0 .. 6]],
     Translate 0 (-350) $ Scale 0.2 0.2 $ Color white $ Text "Use Arrows [->] [<-] / Enter to Select",
-    Translate 0 (-425) $ Scale 0.2 0.2 $ Color yellow $ Text "Press [M] to return to Menu"
+    Translate 0 (-400) $ Scale 0.2 0.2 $ Color yellow $ Text "Press [M] to return to Menu"
     ]
     where
         listaImagens = imagensMapas (wAssets worms)
@@ -353,7 +352,7 @@ desenhaThumbnail img indice indiceSelecionado =
 -- | Desenha o ecrã de Controlos.
 desenhaControles :: Assets -> Picture
 desenhaControles assets = Pictures [
-    Color (makeColorI 20 20 30 255) $ rectangleSolid 2000 2000,
+    Color (makeColorI 65 32 39 255) $ rectangleSolid 2000 2000,
     Translate (-100) 300 $ Scale 0.5 0.5 $ Color white $ Text "Controls",
     Translate (-500) 150 $ Scale 0.18 0.18 $ Color white $ Pictures [
         Translate 0 100 $ Text "W, A, S, D, Q, E, Z, C - Move / Aim",
@@ -368,7 +367,7 @@ desenhaControles assets = Pictures [
 -- | Desenha o ecrã de Créditos.
 desenhaCreditos :: Assets -> Picture
 desenhaCreditos assets = Pictures [
-    Color (makeColorI 20 20 30 255) $ rectangleSolid 2000 2000,
+    Color (makeColorI 65 32 39 255) $ rectangleSolid 2000 2000,
     Translate (-100) 300 $ Scale 0.5 0.5 $ Color white $ Text "Credits",
     Translate (-500) 150 $ Scale 0.18 0.18 $ Color white $ Pictures [
         Translate 0 100 $ Text "LI1/LP1 | 2025/2026",
